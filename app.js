@@ -16,7 +16,7 @@ const PT = {
   // navigation & headers
   'Plan':'Plano','Recipes':'Receitas','Groceries':'Compras','Meal plan':'Plano de refeições','Settings':'Definições',
   '☁︎ Synced':'☁︎ Sincronizado','⏳ Offline':'⏳ Offline','Changes are saved on this phone and will sync when you’re back online':'As alterações ficam guardadas neste telemóvel e sincronizam quando voltares a ter ligação',
-  'This week':'Esta semana','Popular':'Populares','people made it':'pessoas fizeram','Popular recipe':'Receita popular','1 person has made it':'1 pessoa já fez','Made by':'Feita por','people':'pessoas',
+  'This week':'Esta semana','Asking to join':'Pedidos de acesso','Invite':'Convidar','Decline':'Recusar','Asking for more invites':'Pedidos de mais convites','invites':'convites','invite':'convite','Users':'Utilizadores','Invite friends':'Convidar amigos','As the admin you can invite as many people as you like.':'Como admin, podes convidar quantas pessoas quiseres.','Prep is invite-only for now. You’ve used':'Para já, o Prep é só por convite. Já usaste','Invites aren’t set up yet — the admin needs to run the update.':'Os convites ainda não estão ativos — o admin tem de correr a atualização.','Friend’s email':'Email do amigo','They get an email with a link to join. They can sign in with that link and set a password afterwards.':'A pessoa recebe um email com um link para entrar. Depois pode criar uma password.','Your request for more invites is with the admin.':'O teu pedido de mais convites está com o admin.','You’ve used all your invites.':'Já usaste todos os teus convites.','Ask for more':'Pedir mais','Your invites':'Os teus convites','Joined':'Já entrou','Joined on':'Entrou em','Hasn’t joined yet':'Ainda não entrou','Send again':'Enviar outra vez','Ask the admin for more invites':'Pedir mais convites ao admin','That person already has an account or was already invited.':'Essa pessoa já tem conta ou já foi convidada.','Check the email address.':'Confirma o email.','Invites need the latest AI function in Supabase.':'Os convites precisam da função de IA mais recente no Supabase.','Couldn’t send the invite — try again.':'Não foi possível enviar o convite — tenta outra vez.','Choose a new password':'Escolhe uma password nova','Password':'Password','With a password you can sign in without waiting for an email code.':'Com uma password entras sem esperar pelo código no email.','New password (at least 8 characters)':'Password nova (pelo menos 8 caracteres)','Save password':'Guardar password','never':'nunca','just now':'agora mesmo','days':'dias','months':'meses','Couldn’t load — run the users update in Supabase first.':'Não foi possível carregar — corre primeiro a atualização dos utilizadores no Supabase.','Not filled in':'Por preencher','active in 7 days':'ativos em 7 dias','active in 30 days':'ativos em 30 dias','new in 30 days':'novos em 30 dias','invited person hasn’t signed in yet':'pessoa convidada ainda não entrou','invited people haven’t signed in yet':'pessoas convidadas ainda não entraram','Where they are':'Onde estão','Everyone':'Todos','active':'ativo','invited':'convidado','No location yet':'Sem localização','Phone':'Telefone','Last sign in':'Último login','Hasn’t signed in yet':'Ainda não entrou','Last activity':'Última atividade','Recipes added':'Receitas adicionadas','public':'públicas','Different recipes planned':'Receitas diferentes planeadas','Invited by':'Convidado por','Invites':'Convites','Phone (optional — only the admin sees it)':'Telefone (opcional — só o admin vê)','Create a password (optional)':'Criar password (opcional)','So you can sign in without an email code':'Para entrares sem código por email','Couldn’t save the password — try again in Settings.':'Não foi possível guardar a password — tenta outra vez nas Definições.','How many?':'Quantos?','Who would you like to invite? (optional)':'Quem gostavas de convidar? (opcional)','Send request':'Enviar pedido','Invite sent again':'Convite reenviado','Invite sent to':'Convite enviado para','Tap again':'Toca outra vez','Request sent to the admin':'Pedido enviado ao admin','Use at least 8 characters':'Usa pelo menos 8 caracteres','Password saved':'Password guardada','That password is too weak — try a longer one.':'Essa password é fraca — experimenta uma mais longa.','Couldn’t save the password — try again.':'Não foi possível guardar a password — tenta outra vez.','Continue with Google':'Continuar com Google','Check your email':'Vê o teu email','We sent a sign-in email to':'Enviámos um email para','Type the code from it below — or tap the link in the email.':'Escreve aqui o código — ou toca no link do email.','Code':'Código','Sign in':'Entrar','Back':'Voltar','Sign in with a code':'Entrar com código','We’ll email you a code — no password needed.':'Enviamos-te um código por email — sem password.','Your email':'O teu email','Email me a code':'Enviar código','Ask to join':'Pedir acesso','Prep is invite-only for now. Tell us who you are and the admin will get back to you by email.':'Para já, o Prep é só por convite. Diz-nos quem és e o admin responde-te por email.','Message (optional)':'Mensagem (opcional)','e.g. who told you about Prep':'ex.: quem te falou do Prep','Request sent':'Pedido enviado','Thanks! If the admin approves it, you’ll get an email with a link to join.':'Obrigado! Se o admin aprovar, recebes um email com um link para entrar.','Recipes, weekly meal plans and a grocery list that writes itself.':'Receitas, plano semanal e uma lista de compras que se escreve sozinha.','Forgot your password?':'Esqueceste-te da password?','or':'ou','Sign in with an email code':'Entrar com código por email','Prep is invite-only. Got an invite? Use the link in the email, or sign in with a code.':'O Prep é só por convite. Recebeste um convite? Usa o link do email ou entra com código.','Don’t have access? Ask to join':'Não tens acesso? Pede para entrar','Google sign-in isn’t available right now.':'O login com Google não está disponível agora.','Type your email first, then tap “Forgot your password?”':'Escreve primeiro o teu email e depois toca em “Esqueceste-te da password?”','If that email has an account, we sent a link to reset the password.':'Se esse email tiver conta, enviámos um link para mudar a password.','Too many emails — wait a minute and try again.':'Demasiados emails — espera um minuto e tenta outra vez.','Something went wrong — try again.':'Algo correu mal — tenta outra vez.','This email doesn’t have access yet. Ask a friend for an invite, or ask to join.':'Este email ainda não tem acesso. Pede um convite a um amigo ou pede para entrar.','Wrong email or password. Never set a password? Sign in with an email code, then create one in Settings.':'Email ou password errados. Nunca criaste password? Entra com código e cria uma nas Definições.','Open the invite email first to confirm your account.':'Abre primeiro o email do convite para confirmar a conta.','That code didn’t work — check it or request a new one.':'Esse código não funcionou — confirma-o ou pede outro.','Popular':'Populares','people made it':'pessoas fizeram','Popular recipe':'Receita popular','1 person has made it':'1 pessoa já fez','Made by':'Feita por','people':'pessoas',
   'Complete your profile':'Completa o teu perfil','Your profile':'O teu perfil','Friends see your name, city and photo on recipes and photos you share.':'Os amigos veem o teu nome, cidade e foto nas receitas e fotos que partilhas.',
   'Change photo':'Mudar foto','Add a photo (optional)':'Adicionar foto (opcional)','Remove':'Remover','Name':'Nome','Your first name':'O teu primeiro nome','Country':'País','City or state':'Cidade ou estado','e.g. Lisbon or Indiana':'ex.: Lisboa ou Indiana',
   'Continue':'Continuar','Save':'Guardar','Saving…':'A guardar…','Couldn’t upload the photo — saved without it.':'Não foi possível enviar a foto — guardado sem ela.','Couldn’t save — try again.':'Não foi possível guardar — tenta outra vez.','Profile saved':'Perfil guardado','Edit':'Editar',
@@ -495,7 +495,7 @@ async function fetchProfiles(ids, names){
 let mode = 'cloud';
 let cloudNote = '';
 let BOOK = { rows:[], ready:false, err:'', loading:false };
-let REVIEW = { recipes:[], photos:[], loaded:false };
+let REVIEW = { recipes:[], photos:[], access:[], more:[], loaded:false };
 const PHOTOS = {};
 // Recipes: everyone sees the admin's recipes and any approved ones; yours can be private, pending or rejected.
 function recipeData(r){ const { photoPreview, owner, status, shared, _dl, reviewNote, ...data } = r; return data; }
@@ -543,11 +543,33 @@ const api = window.PREP_API || {
     sb = createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:true } });
   },
   async session(){ const { data } = await sb.auth.getSession(); return data.session; },
-  onAuth(cb){ sb.auth.onAuthStateChange((_e, s)=>cb(s)); },
+  onAuth(cb){ sb.auth.onAuthStateChange((e, s)=>cb(s, e)); },
   async sendCode(email){
-    const { error } = await sb.auth.signInWithOtp({ email, options:{ shouldCreateUser:true, emailRedirectTo: location.origin + location.pathname } });
+    // invite-only: codes are only sent to people who already have an account
+    const { error } = await sb.auth.signInWithOtp({ email, options:{ shouldCreateUser:false, emailRedirectTo: location.origin + location.pathname } });
     if (error) throw error;
   },
+  async signInPassword(email, password){ const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw error; },
+  async signInGoogle(){ const { error } = await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: location.origin + location.pathname } }); if (error) throw error; },
+  async resetPassword(email){ const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }); if (error) throw error; },
+  async setPassword(password){ const { error } = await sb.auth.updateUser({ password }); if (error) throw error; },
+  async requestAccess(d){
+    const { data, error } = await sb.functions.invoke('ai', { body:{ task:'request_access', ...d }, headers:{ 'x-prep-public':'1' } });
+    if (error) throw error; if (data && data.error) throw new Error(data.error); return data;
+  },
+  async myInvites(){
+    const [a,b]=await Promise.all([sb.rpc('my_invites'), sb.rpc('my_invite_quota')]);
+    if (a.error) throw a.error; const q=(b.data||[])[0]||{used:0, invite_limit:2};
+    const mine=await sb.from('invite_requests').select('id,extra,status,created_at').eq('user_id', ME.id).order('created_at',{ascending:false}).limit(5);
+    return { invites:a.data||[], used:+q.used||0, limit:+q.invite_limit||2, requests:mine.data||[] };
+  },
+  async askMore(extra, reason){ const { error } = await sb.from('invite_requests').insert({ extra, reason:reason||null }); if (error) throw error; },
+  async adminUsers(){ const { data, error } = await sb.rpc('admin_users'); if (error) throw error; return data||[]; },
+  async grantInvites(uid, extra, req){ const { error } = await sb.rpc('admin_grant_invites', { uid, extra, req:req||null }); if (error) throw error; },
+  async decideAccess(id, status){ const { error } = await sb.from('access_requests').update({ status }).eq('id', id); if (error) throw error; },
+  async denyMore(id){ const { error } = await sb.from('invite_requests').update({ status:'denied' }).eq('id', id); if (error) throw error; },
+  async savePhone(phone){ const { error } = await sb.from('profile_private').upsert({ user_id:ME.id, phone:phone||null, updated_at:new Date().toISOString() }); if (error) throw error; },
+  async myPhone(){ const { data } = await sb.from('profile_private').select('phone').eq('user_id', ME.id).maybeSingle(); return data && data.phone || ''; },
   async verifyCode(email, token){
     const { error } = await sb.auth.verifyOtp({ email, token, type:'email' });
     if (error) throw error;
@@ -581,9 +603,13 @@ const api = window.PREP_API || {
       sb.from('recipe_photos').select('id,recipe_id,user_id,url,created_at').eq('status','pending').order('created_at',{ascending:true}),
     ]);
     if (rec.error) throw rec.error; if (ph.error) throw ph.error;
-    const ids=[...new Set([...(rec.data||[]),...(ph.data||[])].map(x=>x.user_id))]; const names={};
+    const [acc, more] = await Promise.all([
+      sb.from('access_requests').select('id,name,email,message,created_at').eq('status','pending').order('created_at',{ascending:true}),
+      sb.from('invite_requests').select('id,user_id,extra,reason,created_at').eq('status','pending').order('created_at',{ascending:true}),
+    ]);
+    const ids=[...new Set([...(rec.data||[]),...(ph.data||[]),...(more.data||[])].map(x=>x.user_id))]; const names={};
     if (ids.length){ await fetchProfiles(ids, names); }
-    return { recipes:rec.data||[], photos:ph.data||[], names };
+    return { recipes:rec.data||[], photos:ph.data||[], access:acc.error? [] : (acc.data||[]), more:more.error? [] : (more.data||[]), names };
   },
   async setStatus(id, st, note){ const { error } = await sb.rpc('admin_set_status', { rid:id, st, note:note||null }); if (error) throw error; },
   async rejectPhoto(id, note){ const { error } = await sb.from('recipe_photos').update({ status:'rejected', review_note:note||null }).eq('id', id); if (error) throw error; },
@@ -733,11 +759,12 @@ async function loadFromServer(){
   render();
   if (!ME.name || (PROFILE_COLS() && (!ME.country || !ME.city))) sheetName();
   syncUses();
+  if (POP_OK && api.myPhone) api.myPhone().then(ph=>{ ME.phone=ph; }).catch(()=>{});
   if (ME.isAdmin){ await refreshReview(); if (/review/.test(location.hash)){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} if (ME.name) sheetReview(); } }
 }
 async function refreshReview(){
   if (!ME.isAdmin) return;
-  try{ const d=await api.loadReview(); REVIEW={recipes:d.recipes||[], photos:d.photos||[], loaded:true}; Object.assign(NAMES, d.names||{}); }catch(e){}
+  try{ const d=await api.loadReview(); REVIEW={recipes:d.recipes||[], photos:d.photos||[], access:d.access||[], more:d.more||[], loaded:true}; Object.assign(NAMES, d.names||{}); }catch(e){}
   if (UI.sheet && UI.sheet.kind==='review') sheetReview(); else if (!UI.sheet) render();
 }
 
@@ -1395,8 +1422,94 @@ async function addCommunityPhoto(rid, file){
   delete PHOTOS[rid]; await loadPhotos(rid); if (ME.isAdmin) refreshReview();
 }
 
+/* ---- Invites ---- */
+let INV=null;
+async function sheetInvites(){
+  openSheet(`<h2>🎟️ ${tr('Invite friends')}</h2><p class="note">${tr('Loading…')}</p>`, {kind:'invites'});
+  try{ INV=await api.myInvites(); }catch(e){ INV={invites:[], used:0, limit:2, requests:[], err:true}; }
+  renderInvites();
+}
+function renderInvites(){
+  if (!UI.sheet || UI.sheet.kind!=='invites') return;
+  const I=INV||{invites:[],used:0,limit:2,requests:[]}; const left=ME.isAdmin? Infinity : Math.max(0, I.limit-I.used);
+  const pendingMore=(I.requests||[]).some(r=>r.status==='pending');
+  let h=`<h2>🎟️ ${tr('Invite friends')}</h2>
+    <p class="sub">${ME.isAdmin? tr('As the admin you can invite as many people as you like.') : `${tr('Prep is invite-only for now. You’ve used')} <b>${I.used}</b> ${tr('of')} <b>${I.limit}</b> ${tr('invites')}.`}</p>`;
+  if (I.err) h+=`<p class="note" style="color:var(--warn)">${tr('Invites aren’t set up yet — the admin needs to run the update.')}</p>`;
+  if (left>0) h+=`<form data-f="invite" class="row mt" style="gap:8px"><input class="search" style="flex:1" name="email" type="email" required placeholder="${esc(tr('Friend’s email'))}" autocomplete="off"><button class="btn primary" type="submit">${tr('Invite')}</button></form>
+    <p class="note">${tr('They get an email with a link to join. They can sign in with that link and set a password afterwards.')}</p>`;
+  else h+=`<div class="macro-box mt"><span>${pendingMore? '⏳ '+tr('Your request for more invites is with the admin.') : tr('You’ve used all your invites.')}</span>${pendingMore?'':`<button class="btn lime sm" data-a="askMoreOpen">${tr('Ask for more')}</button>`}</div>`;
+  if ((I.invites||[]).length) h+=`<h3 class="mt">${tr('Your invites')}</h3><div class="list">${I.invites.map(x=>`<div class="gi" style="cursor:default"><div class="em">${x.joined?'✅':'⏳'}</div><div class="nm"><span data-notr>${esc(x.email)}</span><small>${x.joined? tr('Joined') : tr('Hasn’t joined yet')}</small></div>${x.joined?'':`<button class="btn ghost sm" data-a="reInvite" data-e="${esc(x.email)}">${tr('Send again')}</button>`}</div>`).join('')}</div>`;
+  if (left>0 && !ME.isAdmin && !pendingMore) h+=`<div class="row mt" style="justify-content:center"><button class="btn ghost sm" data-a="askMoreOpen">${tr('Ask the admin for more invites')}</button></div>`;
+  h+=`<div id="askMoreZone"></div>`;
+  openSheet(h, {kind:'invites'});
+}
+function inviteError(e){
+  const m=String(e && e.message || e || '');
+  if (/limit/.test(m)) return tr('You’ve used all your invites.');
+  if (/already/.test(m)) return tr('That person already has an account or was already invited.');
+  if (/bad email/.test(m)) return tr('Check the email address.');
+  if (/SERVICE_ROLE/.test(m)) return tr('Invites need the latest AI function in Supabase.');
+  return tr('Couldn’t send the invite — try again.');
+}
+
+/* ---- Password ---- */
+function sheetPassword(recovery){
+  openSheet(`<h2>🔑 ${recovery? tr('Choose a new password') : tr('Password')}</h2>
+    <p class="sub">${tr('With a password you can sign in without waiting for an email code.')}</p>
+    <form data-f="setPw"><input class="field mt" name="pw" type="password" minlength="8" required autocomplete="new-password" placeholder="${esc(tr('New password (at least 8 characters)'))}">
+    <div class="row mt"><button class="btn primary block" type="submit">${tr('Save password')}</button></div></form>`, {kind:'password'});
+}
+
+/* ---- Admin: users ---- */
+let USERS=null;
+function ago(ts){
+  if (!ts) return tr('never'); const d=(Date.now()-new Date(ts).getTime())/864e5;
+  if (d<1/24) return tr('just now'); if (d<1) return Math.round(d*24)+' h'; if (d<60) return Math.round(d)+' '+tr('days'); return Math.round(d/30)+' '+tr('months');
+}
+function fmtDate(ts){ if (!ts) return '—'; const d=new Date(ts); return d.toLocaleDateString(LANG==='pt'?'pt-PT':'en-US',{day:'numeric',month:'short',year:'numeric'}); }
+async function sheetUsers(){
+  openSheet(`<h2>👥 ${tr('Users')}</h2><p class="note">${tr('Loading…')}</p>`, {kind:'users'});
+  try{ USERS=await api.adminUsers(); }catch(e){ openSheet(`<h2>👥 ${tr('Users')}</h2><p class="note" style="color:var(--warn)">${tr('Couldn’t load — run the users update in Supabase first.')}</p>`, {kind:'users'}); return; }
+  USERS.forEach(u=>{ if (u.name) NAMES[u.id]=u.name; PROFILES[u.id]=Object.assign(PROFILES[u.id]||{}, {id:u.id, name:u.name, country:u.country, city:u.city, avatar:u.avatar}); });
+  const now=Date.now(), within=(ts,d)=>ts && now-new Date(ts).getTime()<d*864e5;
+  const U=USERS, a7=U.filter(u=>within(u.last_active,7)).length, a30=U.filter(u=>within(u.last_active,30)).length, n30=U.filter(u=>within(u.created_at,30)).length;
+  const never=U.filter(u=>!u.last_sign_in_at).length;
+  const byC={}; U.forEach(u=>{ const k=u.country||tr('Not filled in'); byC[k]=(byC[k]||0)+1; });
+  const byCity={}; U.forEach(u=>{ if (u.city) { const k=u.city+(u.country? ', '+u.country:''); byCity[k]=(byCity[k]||0)+1; } });
+  const tile=(n,l)=>`<div class="mt-tile"><b>${n}</b><span>${l}</span></div>`;
+  let h=`<h2>👥 ${tr('Users')}</h2>
+    <div class="tiles">${tile(U.length, tr('people'))}${tile(a7, tr('active in 7 days'))}${tile(a30, tr('active in 30 days'))}${tile(n30, tr('new in 30 days'))}</div>
+    ${never? `<p class="note">⏳ ${never} ${tr(never===1?'invited person hasn’t signed in yet':'invited people haven’t signed in yet')}</p>`:''}
+    <h3 class="mt">🌍 ${tr('Where they are')}</h3>
+    <div class="tags" style="flex-wrap:wrap" data-notr>${Object.entries(byC).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<span class="tag">${esc(k)} · ${n}</span>`).join('')}</div>
+    ${Object.keys(byCity).length? `<div class="tags" style="flex-wrap:wrap;padding-top:0" data-notr>${Object.entries(byCity).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,n])=>`<span class="tag" style="font-size:12px">📍 ${esc(k)} · ${n}</span>`).join('')}</div>`:''}
+    <h3 class="mt">${tr('Everyone')}</h3>
+    <div class="list">${U.map(u=>`<div class="gi" data-a="userOpen" data-id="${esc(u.id)}">${avatarHTML(u.id,38)}<div class="nm"><span data-notr>${esc(u.name||u.email)}${u.is_admin?' 🛡️':''}</span><small data-notr>${esc([u.city,u.country].filter(Boolean).join(', ')||u.email)}</small></div>
+      <div class="q" style="text-align:right;font-size:12px;color:var(--muted)">${u.last_sign_in_at? tr('active')+'<br>'+ago(u.last_active) : '⏳ '+tr('invited')}</div></div>`).join('')}</div>`;
+  openSheet(h, {kind:'users'});
+}
+function sheetUser(id){
+  const u=(USERS||[]).find(x=>x.id===id); if (!u) return sheetUsers();
+  const row=(l,v)=>`<div class="gi" style="cursor:default"><div class="nm"><small>${l}</small><span data-notr>${v}</span></div></div>`;
+  openSheet(`<p class="sub"><a href="#" data-a="users">‹ ${tr('Users')}</a></p>
+    <div class="row mt" style="gap:12px;align-items:center">${avatarHTML(u.id,64)}<div><h2 style="margin:0" data-notr>${esc(u.name||'—')}${u.is_admin?' 🛡️':''}</h2><div class="meta" data-notr>${esc([u.city,u.country].filter(Boolean).join(', ')||tr('No location yet'))}</div></div></div>
+    <div class="list mt">
+      ${row('Email', `<a href="mailto:${esc(u.email)}">${esc(u.email)}</a>`)}
+      ${row(tr('Phone'), u.phone? `<a href="tel:${esc(u.phone.replace(/[^+\d]/g,''))}">${esc(u.phone)}</a>` : '—')}
+      ${row(tr('Joined on'), esc(fmtDate(u.created_at)))}
+      ${row(tr('Last sign in'), u.last_sign_in_at? esc(fmtDate(u.last_sign_in_at))+' · '+ago(u.last_sign_in_at) : tr('Hasn’t signed in yet'))}
+      ${row(tr('Last activity'), u.last_active? ago(u.last_active) : '—')}
+      ${row(tr('Recipes added'), `${u.recipes} · ${u.public_recipes} ${tr('public')}`)}
+      ${row(tr('Different recipes planned'), String(u.planned))}
+      ${row(tr('Invited by'), esc(u.invited_by||'—'))}
+      ${row(tr('Invites'), `${u.invites_used} ${tr('of')} ${u.is_admin? '∞' : u.invite_limit}`)}
+    </div>
+    ${u.is_admin? '' : `<div class="row mt" style="gap:8px"><button class="btn sm" data-a="giveInv" data-id="${esc(u.id)}" data-n="1">＋1 ${tr('invite')}</button><button class="btn sm" data-a="giveInv" data-id="${esc(u.id)}" data-n="2">＋2 ${tr('invites')}</button></div>`}`, {kind:'user', id});
+}
+
 /* ---- Admin: approvals ---- */
-function reviewCount(){ return (REVIEW.recipes||[]).length + (REVIEW.photos||[]).length; }
+function reviewCount(){ return (REVIEW.recipes||[]).length + (REVIEW.photos||[]).length + (REVIEW.access||[]).length + (REVIEW.more||[]).length; }
 function sheetReview(){
   const R=REVIEW.recipes||[], P=REVIEW.photos||[];
   let h=`<h2>🛡️ ${tr('Approvals')}</h2><p class="sub">${tr('Recipes and photos other people sent. Only approved ones are visible to everyone.')}</p>`;
@@ -1409,7 +1522,14 @@ function sheetReview(){
   h+= P.length? `<div class="cgrid">${P.map(p=>{ const r=S.recipes[p.recipe_id]; return `<div class="cph"><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener" style="background-image:url('${esc(p.url)}')"></a>
       <small data-notr>${esc(r? V(r).title : '?')}<br>${esc(NAMES[p.user_id]||'?')}</small>
       <div class="row" style="gap:4px;justify-content:center"><button class="mini" data-a="phApprove" data-id="${esc(p.id)}" data-r="${esc(p.recipe_id)}" title="Approve">✅</button><button class="mini" data-a="rejOpen" data-k="photo" data-id="${esc(p.id)}" data-r="${esc(p.recipe_id)}" data-back="review" title="Reject">❌</button></div></div>`; }).join('')}</div>` : `<p class="note">${tr('Nothing waiting.')}</p>`;
-  h+=`<div class="row mt" style="justify-content:center"><button class="btn ghost sm" data-a="revRefresh">↻ ${tr('Refresh')}</button></div>`;
+  const AC=REVIEW.access||[], MO=REVIEW.more||[];
+  h+=`<h3 class="mt">👋 ${tr('Asking to join')} · ${AC.length}</h3>`;
+  h+= AC.length? `<div class="list">${AC.map(a=>`<div class="gi" style="cursor:default;align-items:flex-start"><div class="nm"><span data-notr>${esc(a.name)}</span><small data-notr>${esc(a.email)}</small>${a.message? `<small data-notr style="white-space:normal">“${esc(a.message)}”</small>`:''}</div>
+      <div style="display:flex;flex-direction:column;gap:4px"><button class="btn primary sm" data-a="accYes" data-id="${esc(a.id)}">✅ ${tr('Invite')}</button><button class="btn ghost sm" data-a="accNo" data-id="${esc(a.id)}">${tr('Decline')}</button></div></div>`).join('')}</div>` : `<p class="note">${tr('Nothing waiting.')}</p>`;
+  h+=`<h3 class="mt">🎟️ ${tr('Asking for more invites')} · ${MO.length}</h3>`;
+  h+= MO.length? `<div class="list">${MO.map(m=>`<div class="gi" style="cursor:default;align-items:flex-start">${avatarHTML(m.user_id,32)}<div class="nm"><span data-notr>${esc(NAMES[m.user_id]||'?')}</span><small>+${m.extra} ${tr('invites')}</small>${m.reason? `<small data-notr style="white-space:normal">“${esc(m.reason)}”</small>`:''}</div>
+      <div style="display:flex;flex-direction:column;gap:4px"><button class="btn primary sm" data-a="moreYes" data-id="${esc(m.id)}">✅ +${m.extra}</button><button class="btn ghost sm" data-a="moreNo" data-id="${esc(m.id)}">${tr('Decline')}</button></div></div>`).join('')}</div>` : `<p class="note">${tr('Nothing waiting.')}</p>`;
+  h+=`<div class="row mt" style="justify-content:center;gap:8px"><button class="btn sm" data-a="users">👥 ${tr('Users')}</button><button class="btn ghost sm" data-a="revRefresh">↻ ${tr('Refresh')}</button></div>`;
   openSheet(h, {kind:'review'});
 }
 const REJECT_REASONS={
@@ -1680,7 +1800,8 @@ function sheetSettings(){
     <label class="lb">Default servings per meal</label><input class="field" type="number" min="1" name="servings" value="${esc(S.settings.servings||2)}" inputmode="numeric">
     <label class="lb">Staples you always have (hidden from the main list)</label><input class="field" name="staples" value="${esc(S.settings.staples||'')}">
     <div class="row mt"><button class="btn primary block" type="submit">Save</button></div></form>
-    ${ME.isAdmin? `<div class="row mt"><button class="btn sm" data-a="review">🛡️ ${tr('Approvals')}${reviewCount()? ' · '+reviewCount():''}</button></div>`:''}
+    <div class="row wrap mt" style="gap:8px"><button class="btn sm" data-a="invites">🎟️ ${tr('Invite friends')}</button><button class="btn sm" data-a="pwOpen">🔑 ${tr('Password')}</button>
+    ${ME.isAdmin? `<button class="btn sm" data-a="review">🛡️ ${tr('Approvals')}${reviewCount()? ' · '+reviewCount():''}</button><button class="btn sm" data-a="users">👥 ${tr('Users')}</button>`:''}</div>
     <h3 class="mt">Account</h3><p class="note">Signed in as <b>${esc(ME.email)}</b>. ${tr('Your plans are private. Recipes you share become visible to everyone once the admin approves them.')}</p>
     <div class="row mt"><button class="btn ghost sm" data-a="signOut">Sign out</button></div>
     <h3 class="mt">Backup</h3><p class="sub">Copy all your data as text, or paste a backup (it's added to what you have). This also moves recipes over from the Claude version of Prep.</p>
@@ -1704,6 +1825,8 @@ function sheetProfile(first){
     <label class="lb">${tr('Country')}</label><input class="field" name="country" maxlength="60" required list="countryList" value="${esc(ME.country||'')}" placeholder="Portugal" autocomplete="country-name">
     <datalist id="countryList">${COUNTRIES.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
     <label class="lb">${tr('City or state')}</label><input class="field" name="city" maxlength="60" required value="${esc(ME.city||'')}" placeholder="${esc(tr('e.g. Lisbon or Indiana'))}" autocomplete="address-level2">
+    <label class="lb">${tr('Phone (optional — only the admin sees it)')}</label><input class="field" name="phone" type="tel" maxlength="40" value="${esc(ME.phone||'')}" placeholder="+351 …" autocomplete="tel">
+    ${first && !ME.hasPw? `<label class="lb">${tr('Create a password (optional)')}</label><input class="field" name="pw" type="password" minlength="8" autocomplete="new-password" placeholder="${esc(tr('So you can sign in without an email code'))}">`:''}
     <div class="row mt"><button class="btn primary block" type="submit">${first? tr('Continue') : tr('Save')}</button></div></form>`, {kind:'profile'});
 }
 
@@ -1720,6 +1843,8 @@ async function saveProfileForm(f){
   try{ if (POP_OK) await api.saveProfile(ME.id, p); else await api.saveName(ME.id, name); }
   catch(e){ btn.disabled=false; btn.textContent=tr('Save'); toast(tr('Couldn’t save — try again.')); return; }
   Object.assign(ME, p); PROFILES[ME.id]={id:ME.id, ...p}; NAMES[ME.id]=name;
+  const phone=String(fd.get('phone')||'').trim(); if (phone!==(ME.phone||'')){ ME.phone=phone; api.savePhone(phone).catch(()=>{}); }
+  const pw=String(fd.get('pw')||''); if (pw.length>=8){ try{ await api.setPassword(pw); ME.hasPw=true; }catch(e){ toast(tr('Couldn’t save the password — try again in Settings.')); } }
   if (old && old!==avatar && isOurPhoto(old) && old.includes('/'+ME.id+'/')) api.deletePhoto(old).catch(()=>{});
   closeSheet(); toast(tr('Profile saved'));
 }
@@ -2046,6 +2171,22 @@ const A={
   fav:t=>{ const r=S.recipes[t.dataset.id]; if (!r) return; const f=toggleFav(r); t.textContent=tr(f?'★ Favorite':'☆ Favorite'); },
   rf:t=>{ UI.rf=t.dataset.v; render(); },
   profile:()=>sheetProfile(false),
+  invites:()=>sheetInvites(),
+  pwOpen:()=>sheetPassword(false),
+  users:()=>sheetUsers(),
+  userOpen:t=>sheetUser(t.dataset.id),
+  giveInv:async t=>{ const id=t.dataset.id, n=+t.dataset.n; t.disabled=true; try{ await api.grantInvites(id, n); const u=USERS.find(x=>x.id===id); if (u) u.invite_limit+=n; toast(`＋${n} ${tr(n===1?'invite':'invites')}`); sheetUser(id); }catch(e){ t.disabled=false; toast(tr('Couldn’t do that — try again.')); } },
+  askMoreOpen:()=>{ const z=$('#askMoreZone'); if (!z) return; z.innerHTML=`<form data-f="askMore" class="day mt" style="padding:12px"><h3 style="margin:0 0 6px">${tr('Ask for more invites')}</h3>
+      <div class="row" style="justify-content:space-between"><span class="meta">${tr('How many?')}</span><select class="field" name="extra" style="width:90px">${[1,2,3,5].map(n=>`<option ${n===2?'selected':''}>${n}</option>`).join('')}</select></div>
+      <textarea class="field mt" name="reason" maxlength="300" placeholder="${esc(tr('Who would you like to invite? (optional)'))}"></textarea>
+      <button class="btn primary block mt" type="submit">${tr('Send request')}</button></form>`; z.scrollIntoView({behavior:'smooth'}); },
+  reInvite:async t=>{ t.disabled=true; try{ await api.ai('invite', { email:t.dataset.e, resend:true }); toast(tr('Invite sent again')); }catch(e){ t.disabled=false; toast(inviteError(e)); } },
+  accYes:async t=>{ const a=REVIEW.access.find(x=>x.id===t.dataset.id); if (!a) return; t.disabled=true; t.innerHTML='<span class="spin"></span>';
+    try{ await api.ai('invite', { email:a.email, request_id:a.id }); REVIEW.access=REVIEW.access.filter(x=>x.id!==a.id); toast('✅ '+tr('Invite sent to')+' '+a.email); sheetReview(); }
+    catch(e){ const m=String(e&&e.message||''); if (/already/.test(m)){ await api.decideAccess(a.id,'approved').catch(()=>{}); REVIEW.access=REVIEW.access.filter(x=>x.id!==a.id); toast(tr('That person already has an account or was already invited.')); sheetReview(); } else { t.disabled=false; t.textContent='✅ '+tr('Invite'); toast(inviteError(e)); } } },
+  accNo:async t=>{ if (!t.dataset.sure){ t.dataset.sure='1'; t.textContent=tr('Tap again'); return; } try{ await api.decideAccess(t.dataset.id,'denied'); REVIEW.access=REVIEW.access.filter(x=>x.id!==t.dataset.id); sheetReview(); }catch(e){ toast(tr('Couldn’t do that — try again.')); } },
+  moreYes:async t=>{ const m=REVIEW.more.find(x=>x.id===t.dataset.id); if (!m) return; t.disabled=true; try{ await api.grantInvites(m.user_id, m.extra, m.id); REVIEW.more=REVIEW.more.filter(x=>x.id!==m.id); toast(`✅ ＋${m.extra} ${tr('invites')}`); sheetReview(); }catch(e){ t.disabled=false; toast(tr('Couldn’t do that — try again.')); } },
+  moreNo:async t=>{ if (!t.dataset.sure){ t.dataset.sure='1'; t.textContent=tr('Tap again'); return; } try{ await api.denyMore(t.dataset.id); REVIEW.more=REVIEW.more.filter(x=>x.id!==t.dataset.id); sheetReview(); }catch(e){ toast(tr('Couldn’t do that — try again.')); } },
   avRemove:()=>{ UI.avatarNew=null; UI.avatarDel=true; const p=$('#avPrev'); p.style.backgroundImage=''; p.classList.remove('has'); p.textContent='🙂'; $('#avRm').classList.add('hide'); },
   submitRecipe:t=>{ const r=S.recipes[t.dataset.id]; if (!r || !isMine(r)) return; r.status='pending'; persist(r.id); notifyAdmin('recipe', r.title); sheetRecipe(r.id, UI.sheet&&UI.sheet.sv, true); toast(tr('Sent to the admin for approval')); },
   review:()=>sheetReview(),
@@ -2261,6 +2402,12 @@ document.addEventListener('submit', ev=>{
     S.settings.mealTimes=times; persist('settings'); UI.cal={prep:!!fd.get('prep'), alarm:!!fd.get('alarm')};
     downloadFile(`prep-${UI.week}.ics`, buildICS(UI.week, UI.cal), 'text/calendar'); toast(tr('Calendar file ready')); return; }
   if (k==='saveProfile'){ saveProfileForm(f); return; }
+  if (k==='invite'){ const btn=f.querySelector('button[type=submit]'); const email=String(new FormData(f).get('email')||'').trim().toLowerCase(); btn.disabled=true; btn.innerHTML='<span class="spin"></span>';
+    api.ai('invite', { email }).then(()=>{ toast('✅ '+tr('Invite sent to')+' '+email); sheetInvites(); }).catch(e=>{ btn.disabled=false; btn.textContent=tr('Invite'); toast(inviteError(e)); }); return; }
+  if (k==='askMore'){ const fd=new FormData(f); const extra=Math.max(1,Math.min(20,parseInt(fd.get('extra'))||2)); const reason=String(fd.get('reason')||'').trim();
+    api.askMore(extra, reason).then(()=>{ api.ai('notify', { kind:'more', title:reason?('“'+reason+'”'):'', name:ME.name||ME.email }).catch(()=>{}); toast(tr('Request sent to the admin')); sheetInvites(); }).catch(()=>toast(tr('Couldn’t do that — try again.'))); return; }
+  if (k==='setPw'){ const pw=String(new FormData(f).get('pw')||''); if (pw.length<8){ toast(tr('Use at least 8 characters')); return; }
+    api.setPassword(pw).then(()=>{ ME.hasPw=true; closeSheet(); toast(tr('Password saved')); }).catch(e=>toast(/weak|short|least/i.test(String(e&&e.message))? tr('That password is too weak — try a longer one.') : tr('Couldn’t save the password — try again.'))); return; }
   if (k==='saveName'){ const name=String(new FormData(f).get('name')||'').trim(); if (!name) return; ME.name=name; api.saveName(ME.id,name).catch(()=>toast('Couldn’t save your name — try again in Settings.')); closeSheet(); }
   if (k==='saveSettings'){ const fd=new FormData(f);
     S.settings.servings=Math.max(1,parseInt(fd.get('servings'))||2); S.settings.staples=String(fd.get('staples')||''); S.settings.healthShortcut=String(fd.get('healthShortcut')||'Prep Health').trim()||'Prep Health'; S.settings.remShortcut=String(fd.get('remShortcut')||'Prep Compras').trim()||'Prep Compras';
@@ -2274,29 +2421,71 @@ document.addEventListener('submit', ev=>{
 const signinEl=$('#signin');
 function showSignin(step, email){
   UI.signinStep=step; document.body.classList.add('signed-out');
-  signinEl.innerHTML = step==='code' ? `
-    <div class="logo">🥒</div><h1>Check your email</h1>
-    <p class="sub">We sent a sign-in email to <b>${esc(email)}</b>. Type the code from it below${'' } — or tap the link in the email.</p>
-    <form data-f="verifyCode"><input class="field mt" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="Code" maxlength="10" required>
-    <div class="row mt"><button class="btn primary block" type="submit">Sign in</button></div></form>
-    <div class="row mt"><button class="btn ghost block" data-a="signinBack">Use a different email</button></div>`
-  : `
-    <div class="logo">🥒</div><h1>Prep</h1><p class="sub">Recipes, weekly meal plans and a grocery list that writes itself.</p>
-    <form data-f="sendCode"><label class="lb">Your email</label><input class="field" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="you@example.com">
-    <div class="row mt"><button class="btn primary block" type="submit">Email me a sign-in code</button></div></form>
-    <p class="note">No password needed. New here? This also creates your account.</p>
-    <p class="sub mt" data-notr><a href="#" data-a="lang" data-v="en">English</a> · <a href="#" data-a="lang" data-v="pt">Português</a></p>`;
+  const langs=`<p class="sub mt" data-notr><a href="#" data-a="lang" data-v="en">English</a> · <a href="#" data-a="lang" data-v="pt">Português</a></p>`;
+  const google=CFG.google? `<button class="btn block mt gbtn" data-a="google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.8 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.2 5.6c4.2-3.9 7.1-9.6 7.1-17z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2 1.4-4.7 2.3-8.7 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg> ${tr('Continue with Google')}</button>` : '';
+  let h='';
+  if (step==='code') h=`
+    <div class="logo">🥒</div><h1>${tr('Check your email')}</h1>
+    <p class="sub">${tr('We sent a sign-in email to')} <b data-notr>${esc(email)}</b>. ${tr('Type the code from it below — or tap the link in the email.')}</p>
+    <form data-f="verifyCode"><input class="field mt" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="${esc(tr('Code'))}" maxlength="10" required>
+    <div class="row mt"><button class="btn primary block" type="submit">${tr('Sign in')}</button></div></form>
+    <div class="row mt"><button class="btn ghost block" data-a="signinBack">${tr('Back')}</button></div>`;
+  else if (step==='codeEmail') h=`
+    <div class="logo">🥒</div><h1>${tr('Sign in with a code')}</h1><p class="sub">${tr('We’ll email you a code — no password needed.')}</p>
+    <form data-f="sendCode"><label class="lb">${tr('Your email')}</label><input class="field" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="you@example.com" value="${esc(UI.signinEmail||'')}">
+    <div class="row mt"><button class="btn primary block" type="submit">${tr('Email me a code')}</button></div></form>
+    <div class="row mt"><button class="btn ghost block" data-a="signinBack">${tr('Back')}</button></div>`;
+  else if (step==='request') h=`
+    <div class="logo">🥒</div><h1>${tr('Ask to join')}</h1><p class="sub">${tr('Prep is invite-only for now. Tell us who you are and the admin will get back to you by email.')}</p>
+    <form data-f="requestAccess"><label class="lb">${tr('Name')}</label><input class="field" name="name" maxlength="60" required autocomplete="name">
+    <label class="lb">Email</label><input class="field" name="email" type="email" maxlength="200" required autocomplete="email" inputmode="email" value="${esc(UI.signinEmail||'')}">
+    <label class="lb">${tr('Message (optional)')}</label><textarea class="field" name="message" maxlength="500" placeholder="${esc(tr('e.g. who told you about Prep'))}"></textarea>
+    <div class="row mt"><button class="btn primary block" type="submit">${tr('Send request')}</button></div></form>
+    <div class="row mt"><button class="btn ghost block" data-a="signinBack">${tr('Back')}</button></div>`;
+  else if (step==='requested') h=`
+    <div class="logo">📬</div><h1>${tr('Request sent')}</h1><p class="sub">${tr('Thanks! If the admin approves it, you’ll get an email with a link to join.')}</p>
+    <div class="row mt"><button class="btn ghost block" data-a="signinBack">${tr('Back')}</button></div>`;
+  else h=`
+    <div class="logo">🥒</div><h1>Prep</h1><p class="sub">${tr('Recipes, weekly meal plans and a grocery list that writes itself.')}</p>
+    <form data-f="signinPw"><label class="lb">Email</label><input class="field" name="email" type="email" autocomplete="username" inputmode="email" required placeholder="you@example.com" value="${esc(UI.signinEmail||'')}">
+    <label class="lb">${tr('Password')}</label><input class="field" name="password" type="password" autocomplete="current-password" required>
+    <div class="row mt"><button class="btn primary block" type="submit">${tr('Sign in')}</button></div></form>
+    <p class="sub" style="text-align:right;margin-top:8px"><a href="#" data-a="forgotPw">${tr('Forgot your password?')}</a></p>
+    <div class="or"><span>${tr('or')}</span></div>
+    <button class="btn block" data-a="codeMode">📧 ${tr('Sign in with an email code')}</button>
+    ${google}
+    <p class="note mt">🔒 ${tr('Prep is invite-only. Got an invite? Use the link in the email, or sign in with a code.')}</p>
+    <p class="sub" style="text-align:center"><a href="#" data-a="askJoin">${tr('Don’t have access? Ask to join')}</a></p>
+    ${langs}`;
+  signinEl.innerHTML=h;
 }
 A.signinBack=()=>showSignin('email');
+A.codeMode=()=>{ const e=$('#signin input[name=email]'); if (e && e.value) UI.signinEmail=e.value.trim().toLowerCase(); showSignin('codeEmail'); };
+A.askJoin=()=>{ const e=$('#signin input[name=email]'); if (e && e.value) UI.signinEmail=e.value.trim().toLowerCase(); showSignin('request'); };
+A.google=async t=>{ t.disabled=true; try{ await api.signInGoogle(); }catch(e){ t.disabled=false; toast(tr('Google sign-in isn’t available right now.')); } };
+A.forgotPw=async ()=>{ const e=$('#signin input[name=email]'); const email=(e&&e.value||'').trim().toLowerCase();
+  if (!email){ toast(tr('Type your email first, then tap “Forgot your password?”')); if (e) e.focus(); return; }
+  try{ await api.resetPassword(email); toast(tr('If that email has an account, we sent a link to reset the password.')); }catch(err){ toast(/rate|seconds/i.test(String(err&&err.message))? tr('Too many emails — wait a minute and try again.') : tr('Something went wrong — try again.')); } };
+function authError(e, k){
+  const m=String(e && e.message || '');
+  if (/rate|seconds|too many/i.test(m)) return tr('Too many emails — wait a minute and try again.');
+  if (/signups? not allowed|not found|user not found/i.test(m)) return tr('This email doesn’t have access yet. Ask a friend for an invite, or ask to join.');
+  if (/invalid login credentials/i.test(m)) return tr('Wrong email or password. Never set a password? Sign in with an email code, then create one in Settings.');
+  if (/email not confirmed/i.test(m)) return tr('Open the invite email first to confirm your account.');
+  if (/expired|invalid/i.test(m)) return tr('That code didn’t work — check it or request a new one.');
+  return tr('Something went wrong — try again.');
+}
 document.addEventListener('submit', async ev=>{
-  const f=ev.target; const k=f.dataset.f; if (k!=='sendCode' && k!=='verifyCode') return;
+  const f=ev.target; const k=f.dataset.f; if (!['sendCode','verifyCode','signinPw','requestAccess'].includes(k)) return;
   const btn=f.querySelector('button[type=submit]'); const label=btn.textContent; btn.disabled=true; btn.innerHTML='<span class="spin"></span>';
+  const fd=new FormData(f);
   try{
-    if (k==='sendCode'){ const email=String(new FormData(f).get('email')||'').trim().toLowerCase(); await api.sendCode(email); UI.signinEmail=email; showSignin('code', email); return; }
-    const code=String(new FormData(f).get('code')||'').replace(/\s/g,''); await api.verifyCode(UI.signinEmail, code);
+    if (k==='sendCode'){ const email=String(fd.get('email')||'').trim().toLowerCase(); UI.signinEmail=email; await api.sendCode(email); showSignin('code', email); return; }
+    if (k==='signinPw'){ const email=String(fd.get('email')||'').trim().toLowerCase(); UI.signinEmail=email; await api.signInPassword(email, String(fd.get('password')||'')); return; }
+    if (k==='requestAccess'){ await api.requestAccess({ name:String(fd.get('name')||'').trim(), email:String(fd.get('email')||'').trim(), message:String(fd.get('message')||'').trim() }); showSignin('requested'); return; }
+    const code=String(fd.get('code')||'').replace(/\s/g,''); await api.verifyCode(UI.signinEmail, code);
   }catch(e){
-    const m=String(e && e.message || '');
-    toast(/rate|seconds|too many/i.test(m)? 'Too many emails — wait a minute and try again.' : /expired|invalid/i.test(m)? 'That code didn’t work — check it or request a new one.' : 'Something went wrong — try again.');
+    toast(k==='requestAccess'? (String(e&&e.message||'').slice(0,140) || tr('Something went wrong — try again.')) : authError(e,k));
     btn.disabled=false; btn.textContent=label;
   }
 });
@@ -2318,7 +2507,9 @@ async function boot(){
     return;
   }
   try{ await api.init(); }catch(e){ signinEl.innerHTML='<p class="sub">Couldn’t load. Check your connection and reload.</p>'; document.body.classList.add('signed-out'); return; }
-  api.onAuth(s=>startSession(s));
+  const hashErr=/error_description=([^&]+)/.exec(location.hash||'') || /error_description=([^&]+)/.exec(location.search||'');
+  if (hashErr){ const m=decodeURIComponent(hashErr[1].replace(/\+/g,' ')); setTimeout(()=>toast(authError({message:m})), 600); try{ history.replaceState(null,'',location.pathname); }catch(e){} }
+  api.onAuth((s, e)=>{ startSession(s); if (e==='PASSWORD_RECOVERY') setTimeout(()=>sheetPassword(true), 800); });
   startSession(await api.session());
   document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState==='visible' && ME.id){ loadFromServer(); } });
 }
