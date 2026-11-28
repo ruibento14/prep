@@ -95,6 +95,7 @@ const PT = {
   'Couldn’t reach the server. Check your connection.':'Sem ligação ao servidor. Verifica a internet.','Couldn’t estimate macros. Try again.':'Não foi possível estimar os macros. Tenta outra vez.',
   'Couldn’t upload the photo — saved without it.':'Não foi possível enviar a foto — guardada sem ela.','Couldn’t save your name — try again in Settings.':'Não foi possível guardar o nome — tenta nas Definições.',
   'That photo couldn’t be used — try another.':'Essa foto não pode ser usada — tenta outra.','That photo couldn’t be read — try a JPG or PNG.':'Não foi possível ler essa foto — tenta um JPG ou PNG.',
+  'The free daily AI limit was reached — it resets at 3 AM Eastern.':'Atingiste o limite diário gratuito da IA — renova às 3h da manhã (hora de Indiana).',
   'The free AI limit was reached — try again in a few minutes.':'Atingiste o limite gratuito da IA — tenta daqui a uns minutos.','AI isn’t set up yet (missing Gemini key).':'A IA ainda não está configurada (falta a chave Gemini).',
   'Couldn’t read a recipe from that. Try Quick parse.':'Não consegui ler uma receita daí. Tenta a leitura rápida.','Couldn’t find a recipe on that page. Try pasting the text instead.':'Não encontrei uma receita nessa página. Tenta colar o texto.',
   'Too many emails — wait a minute and try again.':'Demasiados emails — espera um minuto e tenta outra vez.','That code didn’t work — check it or request a new one.':'Esse código não funcionou — confirma ou pede um novo.',
@@ -650,6 +651,7 @@ const ESTIMATING={};
 function macroLine(m){ return m? `${Math.round(m.cal)} kcal · ${Math.round(m.p)}g protein` : ''; }
 function aiErrorText(e){
   const s=String(e && e.message || '');
+  if (/daily/i.test(s)) return 'The free daily AI limit was reached — it resets at 3 AM Eastern.';
   if (e && e.status===429 || /quota|rate|429/i.test(s)) return 'The free AI limit was reached — try again in a few minutes.';
   if (/not configured|GEMINI_API_KEY/i.test(s)) return 'AI isn’t set up yet (missing Gemini key).';
   return '';
@@ -730,31 +732,45 @@ function trErrorText(e){
   return (LANG==='pt'? 'Não foi possível traduzir: ' : 'Couldn’t translate: ') + (msg || 'erro desconhecido').slice(0,120);
 }
 function queueTr(r, rid){ const k=rid+'|'+LANG; if (trOff || TRQK.has(k)) return; TRQK.add(k); TRQ.push({r, rid, lang:LANG, k}); pumpTr(); }
+let trBatchOK=true;  // the AI function can translate several recipes in one request
+function applyTr(job, res){
+  const arr=x=>Array.isArray(x)? x.map(String) : [];
+  const r=job.r;
+  const t={ title:String(res.title||r.title||''), ingredients:arr(res.ingredients), steps:arr(res.steps), notes:String(res.notes||''), tags:arr(res.tags).map(x=>x.toLowerCase()), sig:contentSig(r) };
+  const own=S.recipes[job.rid];
+  if (own && contentSig(own)===t.sig){ own.tr=Object.assign({}, own.tr||{}, {[job.lang]:t}); if (!own.lang) own.lang = job.lang==='pt'? 'en' : 'pt'; persist(job.rid); }
+  else { TRCACHE[job.k]=t; saveTrCache(); }
+  TRQK.delete(job.k); refreshAfterTr(job.rid);
+}
+const payloadOf = r => ({ title:r.title||'', ingredients:r.ingredients||[], steps:r.steps||[], notes:r.notes||'', tags:r.tags||[] });
 async function pumpTr(){
   if (trBusy || !ME.id) return; trBusy=true;
   while (TRQ.length){
     if (Date.now()<trPauseUntil) await sleep(trPauseUntil-Date.now());
-    const job=TRQ.shift();
-    if (job.lang!==LANG){ TRQK.delete(job.k); continue; }
-    const r=job.r;
+    // take up to 5 waiting recipes for the current language
+    const batch=[];
+    while (TRQ.length && batch.length<(trBatchOK?5:1)){ const j=TRQ.shift(); if (j.lang!==LANG){ TRQK.delete(j.k); continue; } batch.push(j); }
+    if (!batch.length) continue;
     try{
-      const res=await api.ai('translate', { to:job.lang, recipe:{ title:r.title||'', ingredients:r.ingredients||[], steps:r.steps||[], notes:r.notes||'', tags:r.tags||[] } });
-      const arr=x=>Array.isArray(x)? x.map(String) : [];
-      const t={ title:String(res.title||r.title||''), ingredients:arr(res.ingredients), steps:arr(res.steps), notes:String(res.notes||''), tags:arr(res.tags).map(x=>x.toLowerCase()), sig:contentSig(r) };
-      const own=S.recipes[job.rid];
-      if (own && contentSig(own)===t.sig){ own.tr=Object.assign({}, own.tr||{}, {[job.lang]:t}); if (!own.lang) own.lang = job.lang==='pt'? 'en' : 'pt'; persist(job.rid); }
-      else { TRCACHE[job.k]=t; saveTrCache(); }
-      TRQK.delete(job.k); refreshAfterTr(job.rid);
+      if (batch.length>1){
+        const res=await api.ai('translate_many', { to:LANG, recipes:batch.map(j=>payloadOf(j.r)) });
+        const list=(res && Array.isArray(res.recipes))? res.recipes : [];
+        batch.forEach((j,i)=>{ if (list[i]) applyTr(j, list[i]); else { TRQK.delete(j.k); TRQ.push(j); TRQK.add(j.k); } });
+      } else {
+        const res=await api.ai('translate', { to:LANG, recipe:payloadOf(batch[0].r) });
+        applyTr(batch[0], res);
+      }
     }catch(e){
       const msg=String(e && e.message || '');
-      if (e && e.status===429 || /rate|quota/i.test(msg)){ trPauseUntil=Date.now()+60000; TRQ.unshift(job); continue; }
-      if (/unknown task/i.test(msg)){ trOff=true; trGlobal=''; TRQ.length=0; TRQK.clear(); refreshAfterTr(job.rid); break; }
-      if (e && e.status===401 || /sign in|not configured|GEMINI_API_KEY|Gemini error 40[03]/i.test(msg)){ trOff=true; trGlobal=trErrorText(e); TRQ.length=0; TRQK.clear(); toast(trGlobal); refreshAfterTr(job.rid); break; }
-      TRFAIL[job.k]=trErrorText(e); TRQK.delete(job.k);
-      if (!trToasted){ trToasted=true; toast(TRFAIL[job.k]); }
-      refreshAfterTr(job.rid);
+      if (/unknown task/i.test(msg) && batch.length>1){ trBatchOK=false; TRQ.unshift(...batch); continue; }
+      if (/daily/i.test(msg)){ trOff=true; trGlobal = LANG==='pt'? 'Atingiste o limite diário gratuito da IA. Renova às 3h da manhã (hora de Indiana) — as restantes traduzem-se depois.' : 'The free daily AI limit was reached. It resets at 3 AM Eastern — the rest will translate after that.'; TRQ.length=0; TRQK.clear(); toast(trGlobal); refreshAfterTr(batch[0].rid); break; }
+      if (e && e.status===429 || /rate|quota/i.test(msg)){ trPauseUntil=Date.now()+60000; TRQ.unshift(...batch); continue; }
+      if (/unknown task/i.test(msg)){ trOff=true; trGlobal=''; TRQ.length=0; TRQK.clear(); refreshAfterTr(batch[0].rid); break; }
+      if (e && e.status===401 || /sign in|not configured|GEMINI_API_KEY|Gemini error 40[03]/i.test(msg)){ trOff=true; trGlobal=trErrorText(e); TRQ.length=0; TRQK.clear(); toast(trGlobal); refreshAfterTr(batch[0].rid); break; }
+      for (const j of batch){ TRFAIL[j.k]=trErrorText(e); TRQK.delete(j.k); refreshAfterTr(j.rid); }
+      if (!trToasted){ trToasted=true; toast(trErrorText(e)); }
     }
-    await sleep(1200);
+    await sleep(1500);
   }
   trBusy=false;
 }
