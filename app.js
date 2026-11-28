@@ -116,7 +116,7 @@ const PT_RX = [
   [/^✨ Auto-plan (.+)$/, '✨ Planear $1'], [/^Add “(.+)”$/, 'Adicionar “$1”'],
   [/^Only (.+)$/, (m,t)=>`Só ${tr(t.charAt(0).toUpperCase()+t.slice(1)).toLowerCase()}`],
   [/^(.+) recipes · (\d+)$/, (m,t,n)=>`${tr(t)} · ${n}`],
-  [/^by (.+)$/, (m,w)=>`por ${w==='you'?'ti':w}`],
+  [/^by ([^·]+?)( · .*)?$/, (m,w,rest)=>`por ${w.trim()==='you'?'ti':w.trim()}${rest? ' · '+tr(rest.replace(/^ · /,'')) : ''}`],
   [/^Saved from (.+)'s shared recipes\.$/, (m,w)=>`Guardada das receitas partilhadas de ${w==='you'?'ti':w}.`],
   [/^Per serving \(recipe makes (\d+)\) · fiber (\d+)g · estimated from the ingredients, so treat it as a ballpark\.$/, 'Por porção (a receita rende $1) · fibra $2g · estimado a partir dos ingredientes, por isso é um valor aproximado.'],
   [/^Per serving \(recipe makes (.+)\) · fiber (\d+)g · estimated from the ingredients\.$/, 'Por porção (a receita rende $1) · fibra $2g · estimado a partir dos ingredientes.'],
@@ -714,10 +714,21 @@ function V(r, rid){
   const t=getTr(r, rid);
   if (t) return {...r, title:t.title||r.title, ingredients:(t.ingredients&&t.ingredients.length)? t.ingredients : r.ingredients,
     steps:(t.steps&&t.steps.length)? t.steps : r.steps, notes:t.notes!=null? t.notes : r.notes, tags:t.tags||r.tags, _translated:true};
-  if (AI_ON) queueTr(r, rid);
-  return AI_ON? {...r, _translating:true} : r;
+  if (!AI_ON) return r;
+  if (trOff) return {...r, _trError: trGlobal || TROFF_MSG()};
+  const fail=TRFAIL[rid+'|'+LANG]; if (fail) return {...r, _trError: fail};
+  queueTr(r, rid);
+  return {...r, _translating:true};
 }
-const TRQ=[], TRQK=new Set(); let trBusy=false, trPauseUntil=0, trOff=false;
+const TRQ=[], TRQK=new Set(), TRFAIL={}; let trBusy=false, trPauseUntil=0, trOff=false, trToasted=false, trGlobal='';
+const TROFF_MSG = () => LANG==='pt'? 'Tradução indisponível: atualiza a função de IA no Supabase (vê o guia).' : 'Translation unavailable: update the AI function in Supabase (see the guide).';
+function trErrorText(e){
+  const msg=String(e && e.message || ''); const st=e && e.status;
+  if (st===401 || /sign in/i.test(msg)) return LANG==='pt'? 'A IA recusou o pedido (401). No Supabase, abre a função ai e desliga “Verify JWT”.' : 'The AI refused the request (401). In Supabase, open the ai function and turn off “Verify JWT”.';
+  if (/not configured|GEMINI_API_KEY/i.test(msg)) return LANG==='pt'? 'Falta a chave GEMINI_API_KEY nos Secrets da função.' : 'The GEMINI_API_KEY secret is missing.';
+  if (/Gemini error 40[03]/i.test(msg)) return LANG==='pt'? 'A chave do Gemini foi recusada — confirma a GEMINI_API_KEY.' : 'Gemini rejected the key — check GEMINI_API_KEY.';
+  return (LANG==='pt'? 'Não foi possível traduzir: ' : 'Couldn’t translate: ') + (msg || 'erro desconhecido').slice(0,120);
+}
 function queueTr(r, rid){ const k=rid+'|'+LANG; if (trOff || TRQK.has(k)) return; TRQK.add(k); TRQ.push({r, rid, lang:LANG, k}); pumpTr(); }
 async function pumpTr(){
   if (trBusy || !ME.id) return; trBusy=true;
@@ -737,8 +748,11 @@ async function pumpTr(){
     }catch(e){
       const msg=String(e && e.message || '');
       if (e && e.status===429 || /rate|quota/i.test(msg)){ trPauseUntil=Date.now()+60000; TRQ.unshift(job); continue; }
-      if (/unknown task|not configured/i.test(msg)){ trOff=true; TRQ.length=0; TRQK.clear(); toast(LANG==='pt'? 'Para traduzir receitas, atualiza a função de IA (vê o guia).' : 'To translate recipes, update the AI function (see the guide).'); break; }
-      TRQK.delete(job.k);
+      if (/unknown task/i.test(msg)){ trOff=true; trGlobal=''; TRQ.length=0; TRQK.clear(); refreshAfterTr(job.rid); break; }
+      if (e && e.status===401 || /sign in|not configured|GEMINI_API_KEY|Gemini error 40[03]/i.test(msg)){ trOff=true; trGlobal=trErrorText(e); TRQ.length=0; TRQK.clear(); toast(trGlobal); refreshAfterTr(job.rid); break; }
+      TRFAIL[job.k]=trErrorText(e); TRQK.delete(job.k);
+      if (!trToasted){ trToasted=true; toast(TRFAIL[job.k]); }
+      refreshAfterTr(job.rid);
     }
     await sleep(1200);
   }
@@ -976,7 +990,8 @@ function sheetRecipe(id, servingsOverride, keepScroll){
     return `<li><b>${esc(fmtAmount(p.amt*factor,p.unit))}</b><span>${esc(stripQty(line,p))}</span></li>`;
   }).join('');
   const steps=(r.steps||[]).map((s,i)=>`<li data-a="stepDone">${esc(s)}</li>`).join('');
-  const langNote = r._translating? `<p class="sub">${LANG==='pt'?'A traduzir…':'Translating…'}</p>`
+  const langNote = r._trError? `<p class="sub" style="color:var(--warn)">${esc(r._trError)} <a href="#" data-a="retryTr" data-id="${esc(id)}">${LANG==='pt'?'Tentar outra vez':'Try again'}</a></p>`
+    : r._translating? `<p class="sub">${LANG==='pt'?'A traduzir…':'Translating…'}</p>`
     : r._translated? `<p class="sub"><a href="#" data-a="showOrig" data-id="${esc(id)}">${LANG==='pt'?'Ver original':'Show original'}</a></p>`
     : SHOW_ORIGINAL[id]? `<p class="sub"><a href="#" data-a="showOrig" data-id="${esc(id)}">${LANG==='pt'?'Ver tradução':'Show translation'}</a></p>` : '';
   openSheet(`${r.photo? `<div class="photo-hero" style="${artStyle(r.photo,r.id)}"></div>`:''}<div class="hero">${r.photo?'':`<div class="thumb" style="background:${tint(r.id)}">${recipeEmoji(r)}</div>`}
@@ -1016,7 +1031,7 @@ function sheetShared(owner, rid, keepScroll){
     ${r.macros && +r.macros.cal? macroTiles(r.macros)+`<div class="mfine">Per serving (recipe makes ${esc(r.servings||'?')}) · fiber ${Math.round(+r.macros.fiber||0)}g · estimated from the ingredients.</div>`
       : `<div class="macro-box"><span>No macros yet${mine? '' : ' — they’re estimated when you save a copy'}.</span>${mine && AI_ON? `<button class="btn lime sm" data-a="estimateShared" data-id="${esc(rid)}">✨ Estimate</button>`:''}</div>`}
     ${(r.tags||[]).length? `<p class="meta mt">${(r.tags||[]).map(t=>esc(String(t))).join(' · ')}</p>`:''}
-    ${r._translating? `<p class="sub">${LANG==='pt'?'A traduzir…':'Translating…'}</p>`:''}
+    ${r._trError? `<p class="sub" style="color:var(--warn)">${esc(r._trError)} <a href="#" data-a="retryTr" data-id="${esc(rid)}">${LANG==='pt'?'Tentar outra vez':'Try again'}</a></p>` : r._translating? `<p class="sub">${LANG==='pt'?'A traduzir…':'Translating…'}</p>`:''}
     <h3 class="mt">Ingredients</h3><ul class="ing" data-notr>${ings||`<li>${tr('No ingredients listed.')}</li>`}</ul>
     ${steps? `<h3 class="mt">Steps</h3><ol class="steps" data-notr>${steps}</ol>`:''}
     ${r.notes? `<h3 class="mt">Notes</h3><p style="white-space:pre-wrap" data-notr>${esc(r.notes)}</p>`:''}
@@ -1418,6 +1433,8 @@ const A={
   estimateAll:async t=>{ const ids=Object.values(S.recipes).filter(r=>(r.ingredients||[]).length && (!r.macros || r.macros.sig!==macroSig(r))).map(r=>r.id);
     t.disabled=true; let n=0; for (const id of ids){ t.textContent=`Estimating ${++n} of ${ids.length}…`; await estimateMacros(id, true); }
     render(); toast('Macros estimated'); },
+  retryTr:t=>{ const id=t.dataset.id; delete TRFAIL[id+'|'+LANG]; trOff=false; trGlobal=''; trToasted=false;
+    if (UI.sheet && UI.sheet.kind==='shared') sheetShared(UI.sheet.owner, UI.sheet.rid, true); else sheetRecipe(id, UI.sheet&&UI.sheet.sv, true); },
   showOrig:t=>{ const id=t.dataset.id; SHOW_ORIGINAL[id]=!SHOW_ORIGINAL[id]; sheetRecipe(id, UI.sheet&&UI.sheet.sv, true); },
   lang:t=>{ const v=t.dataset.v; setLang(v); S.settings.lang=LANG; if (ME.id){ persist('settings'); render(); } else showSignin(UI.signinStep||'email', UI.signinEmail); },
   importFile:()=>{ const inp=$('#impFile'); if (inp) inp.click(); },
