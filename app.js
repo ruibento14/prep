@@ -16,7 +16,18 @@ const PT = {
   // navigation & headers
   'Plan':'Plano','Recipes':'Receitas','Groceries':'Compras','Meal plan':'Plano de refeições','Settings':'Definições',
   '☁︎ Synced':'☁︎ Sincronizado','⏳ Offline':'⏳ Offline','Changes are saved on this phone and will sync when you’re back online':'As alterações ficam guardadas neste telemóvel e sincronizam quando voltares a ter ligação',
-  'This week':'Esta semana','Week':'Semana','Repeat for':'Repetir durante','weeks in a row':'semanas seguidas','Same days and meals every week, until':'Os mesmos dias e refeições todas as semanas, até','Added to':'Adicionado a','weeks':'semanas','Next week':'Próxima semana','Last week':'Semana passada',
+  'This week':'Esta semana','At home':'Em casa',
+  'List what you have and Prep finds recipes you can make — or creates a new one.':'Lista o que tens e o Prep encontra receitas que podes fazer — ou cria uma nova.',
+  'e.g. chicken, eggs, spinach':'ex.: frango, ovos, espinafres','Separate several with commas.':'Separa vários com vírgulas.','Nothing listed yet':'Ainda não há nada',
+  'Add what’s in your fridge, pantry and freezer. After shopping, you can also add everything you ticked on the grocery list in one tap.':'Adiciona o que tens no frigorífico, na despensa e no congelador. Depois das compras, também podes adicionar tudo o que marcaste na lista de compras com um toque.',
+  'Clear':'Limpar','Show more':'Ver mais','Show fewer':'Ver menos','What can I make?':'O que posso fazer?','None of your recipes use these ingredients yet. Try creating one with AI below.':'Nenhuma das tuas receitas usa estes ingredientes. Experimenta criar uma com IA em baixo.',
+  'You have everything':'Tens tudo','You have':'Tens','missing':'falta','Plan it':'Planear','Create a new recipe with what I have':'Criar uma receita nova com o que tenho',
+  'The AI invents a recipe from your list. You can check it and save it like any other recipe.':'A IA inventa uma receita com a tua lista. Podes revê-la e guardá-la como qualquer outra receita.',
+  'Lunch/Dinner':'Almoço/Jantar','Only what I have (plus salt, oil, spices)':'Só o que tenho (mais sal, azeite, especiarias)','Create recipe':'Criar receita','Creating…':'A criar…',
+  'Check it over, then save':'Revê e depois guarda','Couldn’t create a recipe — try again.':'Não foi possível criar uma receita — tenta outra vez.',
+  'Put ticked items at home':'Pôr os marcados em casa','ALREADY AT HOME':'JÁ TENS EM CASA','You listed these in At home. Check you have enough.':'Listaste estes em Em casa. Confirma que tens quantidade suficiente.',
+  'item added to At home':'item adicionado a Em casa','items added to At home':'itens adicionados a Em casa','Already at home':'Já está em casa','Already on the list':'Já está na lista',
+  'Moved to':'Movido para','Remove everything from this section?':'Remover tudo desta secção?','Week':'Semana','Repeat for':'Repetir durante','weeks in a row':'semanas seguidas','Same days and meals every week, until':'Os mesmos dias e refeições todas as semanas, até','Added to':'Adicionado a','weeks':'semanas','Next week':'Próxima semana','Last week':'Semana passada',
   // plan
   '✨ Auto-plan':'✨ Planear','🛒 List':'🛒 Lista','meals to cook':'refeições para cozinhar','meal to cook':'refeição para cozinhar',
   'Prep day':'Dia de prep','Today':'Hoje','＋ Add meal':'＋ Adicionar refeição','Clear this week':'Limpar esta semana','Tap again to clear':'Toca outra vez para limpar',
@@ -880,6 +891,98 @@ function sheetHealth(){
     <p class="note">${tr('First time: create the “Prep Health” shortcut on your iPhone (see the guide). Log each day once, ideally at the end of the day — logging twice adds it twice.')}</p>`, {kind:'health'});
 }
 
+/* ============ At home (fridge / pantry / freezer) ============ */
+const LOCS=[['fridge','Fridge','🧊'],['pantry','Pantry','🥫'],['freezer','Freezer','❄️']];
+function locLabel(k){ const L=LOCS.find(l=>l[0]===k)||LOCS[1]; return LANG==='pt'? {fridge:'Frigorífico',pantry:'Despensa',freezer:'Congelador'}[L[0]] : L[1]; }
+function pantry(){ if (!Array.isArray(S.settings.pantry)) S.settings.pantry=[]; return S.settings.pantry; }
+function tokens(k){ return String(k||'').split(' ').filter(w=>w.length>1); }
+function homeKeys(){ return pantry().map(x=>normName(parseIng(x.name).name||x.name)||normName(x.name)).filter(Boolean); }
+function haveMatch(key, keys){
+  if (!key) return false; const kt=tokens(key);
+  return keys.some(h=>{ if (h===key) return true; const ht=tokens(h); if (!ht.length||!kt.length) return false;
+    return ht.every(w=>kt.includes(w)) || kt.every(w=>ht.includes(w)); });
+}
+function guessLoc(key, aisle){
+  aisle=aisle||aisleOf(key, new Set());
+  return aisle==='Frozen'? 'freezer' : ['Produce','Meat & Seafood','Dairy & Eggs'].includes(aisle)? 'fridge' : 'pantry';
+}
+function addHome(names, loc){
+  const P=pantry(), keys=new Set(homeKeys()); let n=0;
+  for (let raw of names){ raw=String(raw||'').trim(); if (!raw) continue;
+    const k=normName(parseIng(raw).name||raw)||normName(raw); if (!k || keys.has(k)) continue;
+    keys.add(k); P.push({id:uid('h'), name:raw.replace(/^\w/,c=>c.toUpperCase()), loc:loc||guessLoc(k), added:Date.now()}); n++; }
+  if (n) persist('settings'); return n;
+}
+// Rank saved recipes by how much of them you already have
+function cookable(type){
+  const keys=homeKeys(), staples=staplesSet(); if (!keys.length) return [];
+  const out=[];
+  for (const r of Object.values(S.recipes)){
+    if (type && !mealTypes(r).includes(type)) continue;
+    const vr=V(r), orig=r.ingredients||[], shown=vr.ingredients||orig;
+    let total=0, have=0; const missing=[];
+    shown.forEach((line,i)=>{ const a=parseIng(line), b=parseIng(orig[i]||'');
+      if (!a.key && !b.key) return;
+      if (staples.has(a.key)||staples.has(b.key)) return;
+      total++;
+      if (haveMatch(a.key,keys)||haveMatch(b.key,keys)) have++; else missing.push(a.name||a.key); });
+    if (!total || !have) continue;
+    out.push({r, have, total, missing, score:have/total + have*0.01});
+  }
+  return out.sort((a,b)=>b.score-a.score).slice(0,25);
+}
+function viewHome(){
+  const P=pantry();
+  let html=header('At home');
+  html+=`<p class="sub" style="margin:-6px 0 12px">${tr('List what you have and Prep finds recipes you can make — or creates a new one.')}</p>`;
+  const loc=UI.hloc||'fridge';
+  html+=`<form class="day" data-f="homeAdd" style="padding:12px">
+    <div class="seg">${LOCS.map(([k,l,e])=>`<button type="button" data-a="hLoc" data-v="${k}" class="${k===loc?'on':''}" data-notr>${e} ${locLabel(k)}</button>`).join('')}</div>
+    <div class="row mt" style="gap:8px"><input id="homeIn" class="search" style="flex:1" placeholder="${tr('e.g. chicken, eggs, spinach')}" autocomplete="off"><button class="btn primary" type="submit">${tr('Add')}</button></div>
+    <p class="note" style="margin-top:6px">${tr('Separate several with commas.')}</p></form>`;
+  if (!P.length){
+    html+=`<div class="empty"><div class="e">🧺</div><h3>${tr('Nothing listed yet')}</h3><p>${tr('Add what’s in your fridge, pantry and freezer. After shopping, you can also add everything you ticked on the grocery list in one tap.')}</p></div>`;
+    return html;
+  }
+  for (const [k,l,e] of LOCS){
+    const items=P.filter(x=>(x.loc||'pantry')===k).sort((a,b)=>a.name.localeCompare(b.name));
+    if (!items.length) continue;
+    html+=`<div class="day"><div class="day-h"><div class="d" data-notr>${e} ${locLabel(k).toUpperCase()} <b>${items.length}</b></div><button class="mini" style="width:auto;padding:0 10px;font-size:12px" data-a="hClear" data-v="${k}">${tr('Clear')}</button></div>
+      <div class="tags" style="flex-wrap:wrap;padding:4px 0 2px">${items.map(x=>`<span class="tag" data-notr style="display:inline-flex;gap:6px;align-items:center">${esc(x.name)}<button data-a="hMove" data-id="${x.id}" aria-label="Move" style="border:0;background:none;padding:0;cursor:pointer;font-size:12px">↔</button><button data-a="hDel" data-id="${x.id}" aria-label="Remove" style="border:0;background:none;padding:0;cursor:pointer;color:var(--muted)">✕</button></span>`).join('')}</div></div>`;
+  }
+  // What can I make
+  const type=UI.htype||'';
+  const list=cookable(type);
+  html+=`<h3 class="mt">🍳 ${tr('What can I make?')}</h3>${typeChips(type,'hType')}`;
+  if (!list.length) html+=`<p class="note">${tr('None of your recipes use these ingredients yet. Try creating one with AI below.')}</p>`;
+  const shown=UI.hmore? list : list.slice(0,10);
+  if (list.length) html+=`<div class="list">${shown.map(({r,have,total,missing})=>`<div class="gi" data-a="openRecipe" data-id="${esc(r.id)}">
+      <div class="thumb" style="width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;${artStyle(r.photo,r.id)}">${r.photo?'':recipeEmoji(r)}</div>
+      <div class="nm"><span data-notr>${esc(V(r).title)}</span><small>${have===total? '✅ '+tr('You have everything') : `${tr('You have')} ${have}/${total} · ${tr('missing')}: <span data-notr>${esc(missing.slice(0,4).join(', '))}${missing.length>4?'…':''}</span>`}</small></div>
+      <button class="btn sm" data-a="planRecipe" data-id="${esc(r.id)}">${tr('Plan it')}</button></div>`).join('')}</div>`;
+  if (list.length>10) html+=`<div class="row mt" style="justify-content:center"><button class="btn ghost sm" data-a="hMore">${UI.hmore? tr('Show fewer') : tr('Show more')+' ('+(list.length-10)+')'}</button></div>`;
+  if (AI_ON){
+    const m=UI.hmeal||'main';
+    html+=`<div class="day mt" style="padding:14px"><h3 style="margin:0 0 4px">✨ ${tr('Create a new recipe with what I have')}</h3>
+      <p class="note" style="margin:0 0 8px">${tr('The AI invents a recipe from your list. You can check it and save it like any other recipe.')}</p>
+      <div class="seg">${[['breakfast','Breakfast'],['main','Lunch/Dinner'],['snack','Snack']].map(([k,l])=>`<button data-a="hMeal" data-v="${k}" class="${k===m?'on':''}">${tr(l)}</button>`).join('')}</div>
+      <label class="row mt" style="gap:8px;align-items:center"><input type="checkbox" id="hStrict" ${UI.hstrict===false?'':'checked'}> <span>${tr('Only what I have (plus salt, oil, spices)')}</span></label>
+      <button class="btn lime block mt" id="hAiBtn" data-a="hAI">✨ ${tr('Create recipe')}</button></div>`;
+  }
+  return html;
+}
+async function homeAI(){
+  const btn=$('#hAiBtn'); const strict=!!($('#hStrict')||{}).checked; UI.hstrict=strict;
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span> '+tr('Creating…');
+  try{
+    const avoid=Object.values(S.recipes).map(r=>V(r).title).slice(0,40);
+    const val=await api.ai('pantry', { items:pantry().map(x=>x.name), meal:UI.hmeal||'main', strict, lang:LANG, servings:S.settings.servings>1? 4 : 2, avoid });
+    if (!val || val.error) throw new Error((val&&val.error)||'No recipe');
+    const r=recipeFromAI(val); r.tags=[...new Set([...(r.tags||[]), LANG==='pt'?'despensa':'pantry'])]; r.lang=LANG;
+    sheetEditor(r); toast(tr('Check it over, then save'));
+  }catch(e){ btn.disabled=false; btn.textContent='✨ '+tr('Create recipe'); toast(aiErrorText(e) || tr('Couldn’t create a recipe — try again.')); }
+}
+
 /* ============ Grocery list ============ */
 function staplesSet(){ return new Set((String(S.settings.staples||'')+', sal, pimenta, água, spray de azeite, sal e pimenta').split(',').map(x=>normName(x)).filter(Boolean)); }
 function weekMeals(wk){
@@ -907,7 +1010,7 @@ function buildGrocery(wk){
       else { const fam=p.unit||'count'; const pt=it.parts[fam] || (it.parts[fam]={fam, n:0, unit:p.unit}); pt.n+=a; }
     }
   }
-  const staples=staplesSet();
+  const staples=staplesSet(), hk=homeKeys();
   const list=Object.values(items).map(it=>{
     const parts=Object.values(it.parts).map(pt=>{
       if (pt.fam==='vol'||pt.fam==='wt'){ const [v,u]=bestUnit(pt.fam, pt.base, pt.unit); return fmtAmount(v,u); }
@@ -916,7 +1019,7 @@ function buildGrocery(wk){
       return fmtAmount(n, pt.unit);
     }).filter(Boolean);
     const aisle=aisleOf(it.key, it.units);
-    return {key:it.key, name:it.name, qty:parts.join(' + '), aisle, emoji:emojiOf(it.key,aisle), from:[...it.from], staple:staples.has(it.key)};
+    return {key:it.key, name:it.name, qty:parts.join(' + '), aisle, emoji:emojiOf(it.key,aisle), from:[...it.from], staple:staples.has(it.key), home:haveMatch(it.key,hk)};
   });
   return {meals, list};
 }
@@ -927,7 +1030,7 @@ function render(){
   if (UI.tab==='plan' || UI.tab==='grocery') ensureWeek();
   const ae=document.activeElement; let f=null;
   if (ae && ae.id && main.contains(ae)) f={id:ae.id, s:ae.selectionStart, e:ae.selectionEnd};
-  main.innerHTML = UI.tab==='plan'? viewPlan() : UI.tab==='recipes'? viewRecipes() : viewGrocery();
+  main.innerHTML = UI.tab==='plan'? viewPlan() : UI.tab==='recipes'? viewRecipes() : UI.tab==='home'? viewHome() : viewGrocery();
   if (f){ const el=document.getElementById(f.id); if (el){ el.focus(); try{ el.setSelectionRange(f.s,f.e); }catch(e){} } }
   document.querySelectorAll('#tabs button').forEach(b=>{ b.classList.toggle('on', b.dataset.t===UI.tab); const l=b.dataset.label||(b.dataset.label=b.lastChild.nodeValue); b.lastChild.nodeValue=LANG==='pt'? tr(l) : l; });
 }
@@ -1057,14 +1160,15 @@ function viewGrocery(){
   if (!meals.length && !extras.length){
     return html+`<div class="empty"><div class="e">🛒</div><h3>Nothing planned this week</h3><p>Plan some meals and your list writes itself.</p><button class="btn primary" data-a="tab" data-t="plan">Go to plan</button></div>`+addRow();
   }
-  const main_=list.filter(i=>!i.staple), staples=list.filter(i=>i.staple);
+  const main_=list.filter(i=>!i.staple && !i.home), staples=list.filter(i=>i.staple && !i.home), athome=list.filter(i=>i.home);
   const total=main_.length+extras.length;
   const done=main_.filter(i=>checked[i.key]).length+extras.filter(x=>checked['x:'+x.id]).length;
   html+=`<details class="meals-cooking"><summary><span>Cooking ${meals.length} meal${meals.length===1?'':'s'}</span><span style="color:var(--muted)">${done}/${total} in cart ▾</span></summary>
     <ul data-notr>${meals.map(m=>`<li>${tr(DAYS[m.di])} · ${esc(V(m.r).title)} (${m.e.servings} ${tr('serv.')})</li>`).join('')}</ul></details>`;
   html+=`<div class="row wrap mt"><button class="btn sm" data-a="copyList">📋 Copy list</button>
     <button class="btn sm ${UI.hideChecked?'primary':''}" data-a="hideChecked">${UI.hideChecked?'Show':'Hide'} checked</button>
-    ${done? '<button class="btn ghost sm" data-a="uncheckAll">Uncheck all</button>':''}</div>`;
+    ${done? '<button class="btn ghost sm" data-a="uncheckAll">Uncheck all</button>':''}
+    ${done? `<button class="btn sm" data-a="toHome">🏠 ${tr('Put ticked items at home')}</button>`:''}</div>`;
   const row=(key,emoji,name,sub,qty)=>{
     const on=!!checked[key]; if (on && UI.hideChecked) return '';
     return `<div class="gi ${on?'done':''}" data-a="check" data-k="${esc(key)}"><div class="box">${on?'✓':''}</div><div class="em">${emoji}</div>
@@ -1079,6 +1183,11 @@ function viewGrocery(){
   if (extras.length){
     const rows=extras.map(x=>row('x:'+x.id,'📝',x.text,'',' ')).join('');
     if (rows) html+=`<div class="aisle"><div class="aisle-h"><span>EXTRAS</span><span>${extras.length}</span></div><div class="list">${rows}</div></div>`;
+  }
+  if (athome.length){
+    html+=`<details class="aisle"><summary class="aisle-h" style="cursor:pointer;list-style:none"><span>🏠 ${tr('ALREADY AT HOME')} ▾</span><span>${athome.length}</span></summary>
+      <p class="note" style="margin:4px 0 6px">${tr('You listed these in At home. Check you have enough.')}</p>
+      <div class="list">${athome.map(i=>row(i.key,i.emoji,i.name,'',i.qty)).join('')}</div></details>`;
   }
   if (staples.length){
     html+=`<details class="aisle"><summary class="aisle-h" style="cursor:pointer;list-style:none"><span>PROBABLY ALREADY HAVE ▾</span><span>${staples.length}</span></summary>
@@ -1700,6 +1809,18 @@ const A={
     UI.week=P.week; UI.tab='plan'; closeSheet(); toast(P.reps>1? tr('Added to')+' '+P.reps+' '+tr('weeks') : 'Added to your plan'); },
   prWk:t=>{ const P=UI.pr; P.week=addDays(P.week, 7*(+t.dataset.d)); sheetPlanRecipe(P.id, true); },
   splitOpen:t=>sheetSplit(t.dataset.id),
+  hLoc:t=>{ UI.hloc=t.dataset.v; segOn(t); setTimeout(()=>{ const i=$('#homeIn'); if (i) i.focus(); }); },
+  hDel:t=>{ const P=pantry(); const k=P.findIndex(x=>x.id===t.dataset.id); if (k>=0){ P.splice(k,1); persist('settings'); render(); } },
+  hMove:t=>{ const x=pantry().find(x=>x.id===t.dataset.id); if (!x) return; const order=LOCS.map(l=>l[0]); x.loc=order[(order.indexOf(x.loc||'pantry')+1)%3]; persist('settings'); render(); toast(tr('Moved to')+' '+locLabel(x.loc)); },
+  hClear:t=>{ const loc=t.dataset.v; if (!confirm(tr('Remove everything from this section?'))) return; S.settings.pantry=pantry().filter(x=>(x.loc||'pantry')!==loc); persist('settings'); render(); },
+  hType:t=>{ UI.htype=t.dataset.v; render(); },
+  hMore:()=>{ UI.hmore=!UI.hmore; render(); },
+  hMeal:t=>{ UI.hmeal=t.dataset.v; segOn(t); },
+  hAI:()=>homeAI(),
+  toHome:()=>{ const {list}=buildGrocery(UI.week); const ck=S.grocery.checked[UI.week]||{}; let n=0;
+    const byLoc={}; list.filter(i=>ck[i.key] && !i.staple).forEach(i=>{ const l=guessLoc(i.key,i.aisle); (byLoc[l]=byLoc[l]||[]).push(i.name); });
+    for (const [l,names] of Object.entries(byLoc)) n+=addHome(names,l);
+    toast(n? `🏠 ${n} ${tr(n===1?'item added to At home':'items added to At home')}` : tr('Already at home')); render(); },
   calOpen:()=>sheetCalendar(),
   healthWeek:()=>sheetHealth(),
   healthDay:t=>{ const i=+t.dataset.i; const tt=dayTotals(UI.week,i); sendToHealth({date:addDays(UI.week,i), kcal:tt.kcal, protein:tt.protein, carbs:tt.carbs, fat:tt.fat}); },
@@ -1807,6 +1928,8 @@ document.addEventListener('change', async ev=>{
 document.addEventListener('submit', ev=>{
   const f=ev.target; const k=f.dataset.f; if (!k) return; ev.preventDefault();
   if (k==='saveRecipe') saveRecipeFromForm(f);
+  if (k==='homeAdd'){ const inp=$('#homeIn'); const v=inp.value.trim(); if (!v) return;
+    const n=addHome(v.split(/[,;\n]+/), UI.hloc||'fridge'); inp.value=''; render(); const i2=$('#homeIn'); if (i2) i2.focus(); if (!n) toast(tr('Already on the list')); return; }
   if (k==='addExtra'){ const inp=$('#extra'); const v=inp.value.trim(); if (!v) return;
     const list=S.grocery.extras[UI.week]||(S.grocery.extras[UI.week]=[]); list.push({id:uid('x'), text:v}); persist('grocery'); inp.value=''; render(); }
   if (k==='calSave'){ const fd=new FormData(f); const times={}; for (const s of ['Breakfast','Lunch','Snack','Dinner','Prep']) times[s]=String(fd.get('t-'+s)||DEFAULT_TIMES[s]);
