@@ -141,6 +141,12 @@ label.lb{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:
 .spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp 0.8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 .hide{display:none!important}
+.mgrid{display:grid;grid-template-columns:40px repeat(4,1fr);gap:5px;align-items:center}
+.mgrid .mh{font-size:11px;font-weight:700;color:var(--muted);text-align:center}
+.mgrid .md{font-size:12px;font-weight:700}
+.mc{height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:#fff;font-weight:800;position:relative}
+.mc.on{background:var(--green);border-color:var(--green)}
+.mc.taken::after{content:'•';position:absolute;top:1px;right:6px;color:var(--lime);font-size:14px}
 #signin{display:none;max-width:420px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 48px) 22px 40px}
 #signin .logo{font-size:56px;text-align:center}#signin h1{text-align:center;margin:6px 0}#signin .sub{text-align:center}
 body.signed-out #signin{display:block}
