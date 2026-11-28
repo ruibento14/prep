@@ -29,7 +29,14 @@ const PT = {
   '1 day':'1 dia','2 days':'2 dias','3 days':'3 dias','Keep meals I already planned':'Manter as refeições que já planeei',
   'Favorites come up more often, recipes from last week less often, and it mixes up tags for variety. You can swap any meal after.':'As favoritas aparecem mais vezes, as da semana passada menos, e mistura etiquetas para dar variedade. Podes trocar qualquer refeição depois.',
   'Plan my week':'Planear a minha semana','Add a few recipes first — auto-plan picks from your library.':'Adiciona algumas receitas primeiro — o planeamento escolhe a partir delas.',
-  'Days':'Dias','Add to plan':'Adicionar ao plano','🗓️ Add to plan':'🗓️ Adicionar ao plano','All recipes':'Todas as receitas','Show all':'Mostrar todas',
+  'Days':'Dias','Cook':'Cozinhar','portion':'porção','portions':'porções','planned':'planeadas','Batch':'Lote','Batch cooking':'Cozinhar em lote',
+  'Cook once & split':'Cozinhar uma vez e dividir','Separate meals':'Refeições separadas','Cook on':'Cozinhar em','Portions to cook':'Porções a cozinhar','recipe makes':'a receita rende',
+  'Eat on':'Comer em','Portions per meal':'Porções por refeição','Pick the days you will eat it.':'Escolhe os dias em que vais comer.','of':'de','portions planned':'porções planeadas',
+  'left for later':'sobram para depois','more than you will cook':'mais do que vais cozinhar','Each day is cooked separately, so each one goes on the grocery list.':'Cada dia é cozinhado à parte, por isso cada um entra na lista de compras.',
+  'already planned':'já planeadas','left':'sobram','remaining portions':'porções que sobram','Add portions':'Adicionar porções','Split into days':'Dividir pelos dias',
+  'Removing the cook also removes its portions.':'Ao remover o cozinhado, as porções também saem do plano.','from your batch':'do teu lote','Portions':'Porções',
+  'Comes from your batch cooking, so it adds nothing extra to the grocery list.':'Vem do que cozinhaste em lote, por isso não acrescenta nada à lista de compras.',
+  'Move to':'Mudar para','From your batch cooking':'Do que cozinhaste em lote','portions left':'porções por planear','Add to plan':'Adicionar ao plano','🗓️ Add to plan':'🗓️ Adicionar ao plano','All recipes':'Todas as receitas','Show all':'Mostrar todas',
   'You don\'t have any recipes yet.':'Ainda não tens receitas.','Add recipes':'Adicionar receitas','No matches.':'Sem resultados.','Search':'Pesquisar',
   // slots & meal types & days
   'Breakfast':'Pequeno-almoço','Lunch':'Almoço','Dinner':'Jantar','Snack':'Snack','Lunch/Dinner':'Almoço/Jantar',
@@ -134,6 +141,7 @@ const PT_RX = [
   [/^No (.+) recipes yet — using all recipes\.$/, (m,t)=>`Ainda não há receitas de ${tr(t.charAt(0).toUpperCase()+t.slice(1)).toLowerCase()} — a usar todas.`],
   [/^Estimating (\d+) of (\d+)…$/, 'A estimar $1 de $2…'],
   [/^(\d+) min · (\d+) servings$/, '$1 min · $2 porções'],
+  [/^Add “(.+)”$/, 'Adicionar “$1”'],
   [/^(\d+) servings?$/, (m,n)=>`${n} porç${n==='1'?'ão':'ões'}`],
   [/^Per serving \(recipe makes (.+)\)\.$/, 'Por porção (a receita rende $1).'],
   [/^([^·]+?) · (.+)$/, (m,a,b)=>{ const x=tr(a.trim()), y=tr(b); return (x!==a.trim()||y!==b)? `${x} · ${y}` : m; }],
@@ -425,7 +433,7 @@ function getWeek(wk, create){
   if (w && (!Array.isArray(w.days) || w.days.length!==7)) w.days=[[],[],[],[],[],[],[]];
   return w || {days:[[],[],[],[],[],[],[]]};
 }
-function slotIdx(s){ const i=SLOTS.indexOf(s); return i<0?9:i; }
+function slotIdx(s){ if (s==='Prep') return -1; const i=SLOTS.indexOf(s); return i<0?9:i; }
 
 /* ============ Backend (Supabase) ============ */
 const CFG = window.PREP_CONFIG || {};
@@ -791,6 +799,10 @@ function weekMeals(wk){
   week.days.forEach((list,di)=>list.forEach(e=>{ const r=S.recipes[e.rid]; if (r && !e.leftover) out.push({e,r,di}); }));
   return out;
 }
+// Batch cooking: one "cook" entry (batch:true) and portion entries that point to it (leftover:true, of:cookId)
+function batchUsed(week, cookId){ let n=0; week.days.forEach(l=>l.forEach(x=>{ if (x.of===cookId) n+=(+x.servings||0); })); return n; }
+function findEntry(week, id){ for (let di=0; di<7; di++){ const e=week.days[di].find(x=>x.id===id); if (e) return {e, di}; } return null; }
+function weekBatches(week){ const out=[]; week.days.forEach((l,di)=>l.forEach(e=>{ if (e.batch) out.push({e, di, used:batchUsed(week,e.id)}); })); return out; }
 function buildGrocery(wk){
   const meals=weekMeals(wk); const items={};
   for (const {e,r} of meals){
@@ -846,7 +858,7 @@ function weekNav(){
 
 function weekMacros(week){
   let t={cal:0,p:0,c:0,f:0}, meals=0, miss=0; const days=new Set();
-  week.days.forEach((list,di)=>list.forEach(e=>{ const r=S.recipes[e.rid]; if (!r) return; meals++;
+  week.days.forEach((list,di)=>list.forEach(e=>{ const r=S.recipes[e.rid]; if (!r || e.batch) return; meals++;
     const m=r.macros; if (!m){ miss++; return; } t.cal+=m.cal; t.p+=m.p; t.c+=m.c; t.f+=m.f; days.add(di); }));
   if (!meals) return '';
   if (!t.cal) return `<div class="macro-box" style="margin:0 0 10px"><span>Weekly macros appear once your recipes have estimates.</span>${AI_ON?`<button class="btn lime sm" data-a="tab" data-t="recipes">Estimate</button>`:''}</div>`;
@@ -871,7 +883,7 @@ function viewPlan(){
   week.days.forEach((list,di)=>{
     const dk=addDays(UI.week,di); const d=parseYmd(dk);
     const items=[...list].sort((a,b)=>slotIdx(a.slot)-slotIdx(b.slot));
-    let kc=0, pr=0, miss=0; items.forEach(e=>{ const m=S.recipes[e.rid] && S.recipes[e.rid].macros; if (m){ kc+=m.cal; pr+=m.p; } else miss++; });
+    let kc=0, pr=0, miss=0; items.filter(e=>!e.batch).forEach(e=>{ const m=S.recipes[e.rid] && S.recipes[e.rid].macros; if (m){ kc+=m.cal; pr+=m.p; } else miss++; });
     const dm = kc? `<span class="daymac" title="Per person, one serving of each meal">≈ ${Math.round(kc).toLocaleString()} kcal · ${Math.round(pr)}g protein${miss?' +':''}</span>` : '';
     html+=`<div class="day ${dk===todayKey?'today':''}"><div class="day-h"><div class="d">${DAYS[di].toUpperCase()} <b>${d.getDate()}</b>${di===0?' <span class="pill left">Prep day</span>':''}${dk===todayKey?' <span class="pill">Today</span>':''}</div>${dm}</div>`;
     for (const e of items){
@@ -879,7 +891,9 @@ function viewPlan(){
       const title=r? V(r).title : 'Deleted recipe';
       html+=`<div class="entry" data-a="entry" data-di="${di}" data-id="${esc(e.id)}">
         <div class="thumb" style="${artStyle(r&&r.photo,e.rid)}">${r? (r.photo?'':recipeEmoji(r)):'❔'}</div>
-        <div class="t"><b data-notr>${esc(title)}</b><small>${esc(e.slot||'Dinner')}${e.leftover? ' <span class="pill left">Leftovers</span>' : ` · ${e.servings} serving${e.servings==1?'':'s'}`}</small></div>
+        <div class="t"><b data-notr>${esc(title)}</b><small>${e.batch? `🍳 <span>${tr('Cook')}</span> ${e.servings} <span>${tr(e.servings==1?'portion':'portions')}</span> · <span>${batchUsed(week,e.id)}/${e.servings} ${tr('planned')}</span>`
+          : e.of? `<span>${tr(e.slot||'Dinner')}</span> · ${e.servings} <span>${tr(e.servings==1?'portion':'portions')}</span> <span class="pill left">${tr('Batch')}</span>`
+          : e.leftover? `${esc(e.slot||'Dinner')} <span class="pill left">Leftovers</span>` : `${esc(e.slot||'Dinner')} · ${e.servings} serving${e.servings==1?'':'s'}`}</small></div>
         <button class="mini" data-a="swap" data-di="${di}" data-id="${esc(e.id)}" aria-label="Swap">↻</button></div>`;
     }
     html+=`<button class="add-meal" data-a="addMeal" data-di="${di}">＋ Add meal</button></div>`;
@@ -1122,6 +1136,9 @@ function sheetPicker(di){
   openSheet(`<h2>Add to ${DAYS[di]} ${d.getDate()}</h2>
     ${recipes.length? `<div class="seg" id="slotSeg">${SLOTS.map(s=>`<button data-a="pickSlot" data-v="${s}" class="${s===slot?'on':''}">${s}</button>`).join('')}</div>
     <div class="row mt" style="justify-content:space-between"><span class="meta">Servings</span>${stepper('pick', UI.pick.servings)}</div>
+    ${(()=>{ const wk=getWeek(UI.week,false); const bs=weekBatches(wk).filter(b=>b.used<b.e.servings && S.recipes[b.e.rid]);
+      return bs.length? `<label class="lb">🍳 ${tr('From your batch cooking')}</label>`+bs.map(b=>{ const rr=S.recipes[b.e.rid];
+        return `<button class="pick" data-a="pickPortion" data-id="${esc(b.e.id)}"><div class="thumb" style="${artStyle(rr.photo,rr.id)}">${rr.photo?'':recipeEmoji(rr)}</div><div><b data-notr>${esc(V(rr).title)}</b><div class="meta">${b.e.servings-b.used} ${tr('portions left')}</div></div></button>`; }).join('') : ''; })()}
     <input class="search mt" id="pickQ" placeholder="Search" data-in="pickQ" autocomplete="off">
     <div class="mt" id="pickList">${pickList('')}</div>` :
     `<div class="empty"><p>You don't have any recipes yet.</p><button class="btn primary" data-a="goRecipes">Add recipes</button></div>`}`, {kind:'picker'});
@@ -1145,14 +1162,29 @@ function sheetEntry(di,id){
   const week=getWeek(UI.week,false); const e=week.days[di].find(x=>x.id===id); if (!e) return;
   const r=S.recipes[e.rid];
   UI.entry={di,id};
-  openSheet(`<div class="hero"><div class="thumb" style="${artStyle(r&&r.photo,e.rid)}">${r?(r.photo?'':recipeEmoji(r)):'❔'}</div><div><h2 style="margin:0" data-notr>${esc(r?V(r).title:'Deleted recipe')}</h2>
-    <div class="meta">${DAYS[di]} · ${esc(e.slot||'Dinner')}${e.leftover?' · leftovers':''}</div></div></div>
-    ${e.leftover? `<p class="note">This is leftovers from an earlier cook, so it doesn't add anything to the grocery list.</p>` :
-      `<div class="row mt" style="justify-content:space-between"><span class="meta">Servings to cook</span>${stepper('entry', e.servings||1)}</div>`}
-    <label class="lb">Meal</label><div class="seg">${SLOTS.map(s=>`<button data-a="entrySlot" data-v="${s}" class="${s===(e.slot||'Dinner')?'on':''}">${s}</button>`).join('')}</div>
-    <div class="row wrap mt">${r?`<button class="btn sm" data-a="openRecipe" data-id="${esc(r.id)}">📖 View recipe</button>`:''}
+  const head=`<div class="hero"><div class="thumb" style="${artStyle(r&&r.photo,e.rid)}">${r?(r.photo?'':recipeEmoji(r)):'❔'}</div><div><h2 style="margin:0" data-notr>${esc(r?V(r).title:'Deleted recipe')}</h2>`;
+  const actions=`<div class="row wrap mt">${r?`<button class="btn sm" data-a="openRecipe" data-id="${esc(r.id)}">📖 View recipe</button>`:''}
       <button class="btn sm" data-a="swap" data-di="${di}" data-id="${esc(id)}">↻ Swap</button>
-      <button class="btn danger sm" data-a="removeEntry">Remove</button></div>`, {kind:'entry'});
+      <button class="btn danger sm" data-a="removeEntry">Remove</button></div>`;
+  if (e.batch){
+    const used=batchUsed(week,id), portions=[];
+    week.days.forEach((l,d)=>l.forEach(x=>{ if (x.of===id) portions.push(`${DAYS[d]} · ${tr(x.slot||'Dinner')} · ${x.servings}`); }));
+    openSheet(`${head}<div class="meta">${DAYS[di]} · 🍳 ${tr('Batch cooking')}</div></div></div>
+      <div class="row mt" style="justify-content:space-between"><span class="meta">${tr('Portions to cook')}</span>${stepper('entry', e.servings||1)}</div>
+      <p class="note"><b>${used}/${e.servings}</b> ${tr('portions planned')}${portions.length? ':<br>'+portions.map(esc).join('<br>') : ''}</p>
+      <div class="row mt"><button class="btn primary block" data-a="splitOpen" data-id="${esc(id)}">➕ ${tr('Split into days')}</button></div>
+      <label class="lb">${tr('Cook on')}</label><div class="daypick">${DAYS.map((d,i)=>`<button data-a="moveEntry" data-i="${i}" class="${i===di?'on':''}">${d}</button>`).join('')}</div>
+      <p class="sub">${tr('Removing the cook also removes its portions.')}</p>${actions}`, {kind:'entry'});
+    return;
+  }
+  const portion=!!e.of;
+  openSheet(`${head}<div class="meta">${DAYS[di]} · ${esc(e.slot||'Dinner')}${portion? ' · '+tr('from your batch') : e.leftover?' · leftovers':''}</div></div></div>
+    ${portion? `<div class="row mt" style="justify-content:space-between"><span class="meta">${tr('Portions')}</span>${stepper('entry', e.servings||1)}</div><p class="note">${tr('Comes from your batch cooking, so it adds nothing extra to the grocery list.')}</p>`
+      : e.leftover? `<p class="note">This is leftovers from an earlier cook, so it doesn't add anything to the grocery list.</p>`
+      : `<div class="row mt" style="justify-content:space-between"><span class="meta">Servings to cook</span>${stepper('entry', e.servings||1)}</div>`}
+    <label class="lb">Meal</label><div class="seg">${SLOTS.map(s=>`<button data-a="entrySlot" data-v="${s}" class="${s===(e.slot||'Dinner')?'on':''}">${s}</button>`).join('')}</div>
+    <label class="lb">${tr('Move to')}</label><div class="daypick">${DAYS.map((d,i)=>`<button data-a="moveEntry" data-i="${i}" class="${i===di?'on':''}">${d}</button>`).join('')}</div>
+    ${actions}`, {kind:'entry'});
 }
 
 function sheetAuto(){
@@ -1169,14 +1201,47 @@ function sheetAuto(){
     <div class="row mt"><button class="btn primary block" data-a="runAuto" ${n?'':'disabled'}>Plan my week</button></div>`, {kind:'auto'});
 }
 
-function sheetPlanRecipe(id){
-  UI.pr={id, days:[], slot:S.settings.autoSlot||'Dinner', servings:S.settings.servings||2};
-  const r=S.recipes[id];
-  openSheet(`<h2>Add “${esc(r.title)}”</h2><p class="sub">${relWeek(UI.week)} · ${weekLabel(UI.week)}</p>
-    <label class="lb">Days</label><div class="daypick">${DAYS.map((d,i)=>`<button data-a="prDay" data-i="${i}">${d}</button>`).join('')}</div>
-    <label class="lb">Meal</label><div class="seg">${SLOTS.map(x=>`<button data-a="prSlot" data-v="${x}" class="${x===UI.pr.slot?'on':''}">${x}</button>`).join('')}</div>
-    <div class="row mt" style="justify-content:space-between"><span class="meta">Servings</span>${stepper('pr', UI.pr.servings)}</div>
+function sheetPlanRecipe(id, keep){
+  const r=S.recipes[id]; if (!r) return;
+  if (!keep || !UI.pr || UI.pr.id!==id) UI.pr={id, mode:'batch', cookDay:0, cook:r.servings||4, days:[], slot:S.settings.autoSlot||'Dinner', per:S.settings.servings||1, servings:S.settings.servings||2};
+  const P=UI.pr, planned=P.days.length*P.per;
+  const daypick=(action, sel)=>`<div class="daypick">${DAYS.map((d,i)=>`<button data-a="${action}" data-i="${i}" class="${sel(i)?'on':''}">${d}</button>`).join('')}</div>`;
+  const summary = !P.days.length? `<p class="note">${tr('Pick the days you will eat it.')}</p>`
+    : `<p class="note"><b>${planned}</b> ${tr('of')} <b>${P.cook}</b> ${tr('portions planned')}${planned<P.cook? ` · ${P.cook-planned} ${tr('left for later')}` : planned>P.cook? ` · <span style="color:var(--warn)">${tr('more than you will cook')}</span>` : ' ✓'}</p>`;
+  const body = P.mode==='batch'? `
+    <label class="lb">${tr('Cook on')}</label>${daypick('prCook', i=>i===P.cookDay)}
+    <div class="row mt" style="justify-content:space-between"><span class="meta">${tr('Portions to cook')} <small>(${tr('recipe makes')} ${esc(r.servings||'?')})</small></span>${stepper('prc', P.cook)}</div>
+    <label class="lb">${tr('Eat on')}</label>${daypick('prDay', i=>P.days.includes(i))}
+    <label class="lb">${tr('Meal')}</label><div class="seg">${SLOTS.map(x=>`<button data-a="prSlot" data-v="${x}" class="${x===P.slot?'on':''}">${tr(x)}</button>`).join('')}</div>
+    <div class="row mt" style="justify-content:space-between"><span class="meta">${tr('Portions per meal')}</span>${stepper('prp', P.per)}</div>
+    ${summary}`
+  : `
+    <label class="lb">Days</label>${daypick('prDay', i=>P.days.includes(i))}
+    <label class="lb">Meal</label><div class="seg">${SLOTS.map(x=>`<button data-a="prSlot" data-v="${x}" class="${x===P.slot?'on':''}">${x}</button>`).join('')}</div>
+    <div class="row mt" style="justify-content:space-between"><span class="meta">Servings</span>${stepper('pr', P.servings)}</div>
+    <p class="note">${tr('Each day is cooked separately, so each one goes on the grocery list.')}</p>`;
+  const scroll=sheet.scrollTop;
+  openSheet(`<h2 data-notr>${tr('Add')} “${esc(V(r).title)}”</h2><p class="sub">${relWeek(UI.week)} · ${weekLabel(UI.week)}</p>
+    <div class="seg mt"><button data-a="prMode" data-v="batch" class="${P.mode==='batch'?'on':''}">🍳 ${tr('Cook once & split')}</button><button data-a="prMode" data-v="each" class="${P.mode!=='batch'?'on':''}">${tr('Separate meals')}</button></div>
+    ${body}
     <div class="row mt"><button class="btn primary block" data-a="prSave">Add to plan</button></div>`, {kind:'planRecipe'});
+  if (keep) sheet.scrollTop=scroll;
+}
+// Split an existing batch into more days
+function sheetSplit(cookId, keep){
+  const week=getWeek(UI.week,true); const f=findEntry(week, cookId); if (!f) return;
+  const r=S.recipes[f.e.rid];
+  if (!keep || !UI.split || UI.split.id!==cookId) UI.split={id:cookId, days:[], slot:S.settings.autoSlot||'Dinner', per:S.settings.servings||1};
+  const P=UI.split, used=batchUsed(week,cookId), left=f.e.servings-used, planned=P.days.length*P.per;
+  const scroll=sheet.scrollTop;
+  openSheet(`<h2 data-notr>${esc(r? V(r).title : '')}</h2>
+    <p class="sub">🍳 ${tr('Cook')} ${f.e.servings} ${tr('portions')} · ${used} ${tr('already planned')} · <b>${left}</b> ${tr('left')}</p>
+    <label class="lb">${tr('Eat on')}</label><div class="daypick">${DAYS.map((d,i)=>`<button data-a="spDay" data-i="${i}" class="${P.days.includes(i)?'on':''}">${d}</button>`).join('')}</div>
+    <label class="lb">${tr('Meal')}</label><div class="seg">${SLOTS.map(x=>`<button data-a="spSlot" data-v="${x}" class="${x===P.slot?'on':''}">${tr(x)}</button>`).join('')}</div>
+    <div class="row mt" style="justify-content:space-between"><span class="meta">${tr('Portions per meal')}</span>${stepper('spp', P.per)}</div>
+    ${P.days.length? `<p class="note"><b>${planned}</b> ${tr('of')} <b>${left}</b> ${tr('remaining portions')}${planned>left? ` · <span style="color:var(--warn)">${tr('more than you will cook')}</span>`:''}</p>`:''}
+    <div class="row mt"><button class="btn primary block" data-a="spSave">${tr('Add portions')}</button></div>`, {kind:'split'});
+  if (keep) sheet.scrollTop=scroll;
 }
 
 function sheetSettings(){
@@ -1416,7 +1481,10 @@ const A={
     if (n==='pick'){ UI.pick.servings=Math.max(1,UI.pick.servings+d); $('#st-pick').textContent=UI.pick.servings; }
     if (n==='auto'){ UI.auto.servings=Math.max(1,UI.auto.servings+d); $('#st-auto').textContent=UI.auto.servings; }
     if (n==='pr'){ UI.pr.servings=Math.max(1,UI.pr.servings+d); $('#st-pr').textContent=UI.pr.servings; }
-    if (n==='entry'){ const e=curEntry(); if (!e) return; e.servings=Math.max(1,(e.servings||1)+d); $('#st-entry').textContent=e.servings; persist('plan'); }
+    if (n==='prc'){ UI.pr.cook=Math.max(1,UI.pr.cook+d); sheetPlanRecipe(UI.pr.id, true); }
+    if (n==='prp'){ UI.pr.per=Math.max(1,UI.pr.per+d); sheetPlanRecipe(UI.pr.id, true); }
+    if (n==='spp'){ UI.split.per=Math.max(1,UI.split.per+d); sheetSplit(UI.split.id, true); }
+    if (n==='entry'){ const e=curEntry(); if (!e) return; e.servings=Math.max(1,(e.servings||1)+d); persist('plan'); sheetEntry(UI.entry.di, UI.entry.id); }
   },
   addMeal:t=>sheetPicker(+t.dataset.di),
   pickSlot:t=>{ UI.pick.slot=t.dataset.v; UI.pick.all=false; segOn(t); $('#pickList').innerHTML=pickList(($('#pickQ')||{}).value); },
@@ -1482,9 +1550,31 @@ const A={
     let changed=false; for (const w of Object.values(S.plan.weeks)) w.days=w.days.map(l=>l.filter(e=>{ if (e.rid===id){changed=true;return false;} return true; }));
     if (changed) persist('plan'); closeSheet(); toast('Deleted'); },
   planRecipe:t=>sheetPlanRecipe(t.dataset.id),
-  prDay:t=>{ const i=+t.dataset.i; const a=UI.pr.days; const k=a.indexOf(i); if (k<0) a.push(i); else a.splice(k,1); t.classList.toggle('on'); },
+  prDay:t=>{ const i=+t.dataset.i; const a=UI.pr.days; const k=a.indexOf(i); if (k<0) a.push(i); else a.splice(k,1); sheetPlanRecipe(UI.pr.id, true); },
+  prCook:t=>{ UI.pr.cookDay=+t.dataset.i; sheetPlanRecipe(UI.pr.id, true); },
+  prMode:t=>{ UI.pr.mode=t.dataset.v; sheetPlanRecipe(UI.pr.id, true); },
   prSlot:t=>{ UI.pr.slot=t.dataset.v; segOn(t); },
-  prSave:()=>{ if (!UI.pr.days.length){ toast('Pick a day'); return; } addEntries(UI.pr.days, UI.pr.id, UI.pr.slot, UI.pr.servings); UI.tab='plan'; closeSheet(); toast('Added to your plan'); },
+  prSave:()=>{ const P=UI.pr; if (!P.days.length){ toast('Pick a day'); return; }
+    if (P.mode==='batch'){
+      const week=getWeek(UI.week,true); const cookId=uid('e');
+      week.days[P.cookDay].push({id:cookId, rid:P.id, batch:true, slot:'Prep', servings:P.cook});
+      [...P.days].sort((a,b)=>a-b).forEach(d=>week.days[d].push({id:uid('e'), rid:P.id, slot:P.slot, servings:P.per, leftover:true, of:cookId}));
+      persist('plan');
+    } else addEntries(P.days, P.id, P.slot, P.servings);
+    UI.tab='plan'; closeSheet(); toast('Added to your plan'); },
+  splitOpen:t=>sheetSplit(t.dataset.id),
+  spDay:t=>{ const i=+t.dataset.i; const a=UI.split.days; const k=a.indexOf(i); if (k<0) a.push(i); else a.splice(k,1); sheetSplit(UI.split.id, true); },
+  spSlot:t=>{ UI.split.slot=t.dataset.v; segOn(t); },
+  spSave:()=>{ const P=UI.split; if (!P.days.length){ toast('Pick a day'); return; }
+    const week=getWeek(UI.week,true); const f=findEntry(week, P.id); if (!f) return;
+    [...P.days].sort((a,b)=>a-b).forEach(d=>week.days[d].push({id:uid('e'), rid:f.e.rid, slot:P.slot, servings:P.per, leftover:true, of:P.id}));
+    persist('plan'); closeSheet(); toast('Added to your plan'); },
+  pickPortion:t=>{ const week=getWeek(UI.week,true); const f=findEntry(week, t.dataset.id); if (!f) return;
+    week.days[UI.pick.di].push({id:uid('e'), rid:f.e.rid, slot:UI.pick.slot, servings:UI.pick.servings, leftover:true, of:f.e.id});
+    persist('plan'); closeSheet(); },
+  moveEntry:t=>{ const to=+t.dataset.i; const {di,id}=UI.entry; if (to===di) return; const week=getWeek(UI.week,true);
+    const k=week.days[di].findIndex(x=>x.id===id); if (k<0) return; const [e]=week.days[di].splice(k,1); week.days[to].push(e);
+    persist('plan'); UI.entry={di:to,id}; sheetEntry(to,id); },
   check:t=>{ const k=t.dataset.k; const c=(S.grocery.checked[UI.week]||{})[k]; setChecked(k,!c); render(); },
   hideChecked:()=>{ UI.hideChecked=!UI.hideChecked; render(); },
   uncheckAll:()=>{ S.grocery.checked[UI.week]={}; persist('grocery'); render(); },
