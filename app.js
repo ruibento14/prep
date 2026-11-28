@@ -16,7 +16,7 @@ const PT = {
   // navigation & headers
   'Plan':'Plano','Recipes':'Receitas','Groceries':'Compras','Meal plan':'Plano de refeições','Settings':'Definições',
   '☁︎ Synced':'☁︎ Sincronizado','⏳ Offline':'⏳ Offline','Changes are saved on this phone and will sync when you’re back online':'As alterações ficam guardadas neste telemóvel e sincronizam quando voltares a ter ligação',
-  'This week':'Esta semana','Contact us':'Contactar','A question, an idea, something that doesn’t work? Tell us — the admin reads every message and answers here.':'Uma dúvida, uma ideia, algo que não funciona? Diz-nos — o admin lê todas as mensagens e responde aqui.','What is it about?':'Sobre o quê?','Question':'Dúvida','Suggestion':'Sugestão','Bug':'Erro','Improvement':'Melhoria','Something else':'Outro assunto','Your message':'A tua mensagem','What happened, and what were you doing just before?':'O que aconteceu, e o que estavas a fazer antes?','Write your message here':'Escreve aqui a tua mensagem','Add a screenshot (optional)':'Juntar screenshot (opcional)','Send':'Enviar','Your messages':'As tuas mensagens','Received':'Recebida','Being looked at':'Em análise','Resolved':'Resolvida','Reply from the admin':'Resposta do admin','You haven’t sent any messages yet.':'Ainda não enviaste mensagens.','Contact isn’t set up yet — the admin needs to run the update.':'O contacto ainda não está ativo — o admin tem de correr a atualização.','Messages':'Mensagens','Couldn’t load — run the contact update in Supabase first.':'Não foi possível carregar — corre primeiro a atualização do contacto no Supabase.','Open':'Em aberto','New':'Novas','All':'Todas','Reply (the person sees it in Contact us)':'Resposta (a pessoa vê-a em Contactar)','Reply & resolve':'Responder e resolver','your message':'a tua mensagem','Nothing here.':'Nada aqui.','Marked as resolved':'Marcada como resolvida','Saved':'Guardado','Thanks! Message sent.':'Obrigado! Mensagem enviada.','Couldn’t send — try again.':'Não foi possível enviar — tenta outra vez.','Screenshot added':'Screenshot adicionado','What’s new in Prep':'Novidades no Prep','Got it — let’s go!':'Fixe, vamos lá!','What’s new':'Novidades','The admin replied to your message — see Settings → Contact us':'O admin respondeu à tua mensagem — vê em Definições → Contactar','Asking to join':'Pedidos de acesso','Invite':'Convidar','Decline':'Recusar','Asking for more invites':'Pedidos de mais convites','invites':'convites','invite':'convite','Users':'Utilizadores','Invite friends':'Convidar amigos','As the admin you can invite as many people as you like.':'Como admin, podes convidar quantas pessoas quiseres.','Prep is invite-only for now. You’ve used':'Para já, o Prep é só por convite. Já usaste','Invites aren’t set up yet — the admin needs to run the update.':'Os convites ainda não estão ativos — o admin tem de correr a atualização.','Friend’s email':'Email do amigo','They get an email with a link to join. They can sign in with that link and set a password afterwards.':'A pessoa recebe um email com um link para entrar. Depois pode criar uma password.','Your request for more invites is with the admin.':'O teu pedido de mais convites está com o admin.','You’ve used all your invites.':'Já usaste todos os teus convites.','Ask for more':'Pedir mais','Your invites':'Os teus convites','Joined':'Já entrou','Joined on':'Entrou em','Hasn’t joined yet':'Ainda não entrou','Send again':'Enviar outra vez','Ask the admin for more invites':'Pedir mais convites ao admin','That person already has an account or was already invited.':'Essa pessoa já tem conta ou já foi convidada.','Check the email address.':'Confirma o email.','Invites need the latest AI function in Supabase.':'Os convites precisam da função de IA mais recente no Supabase.','Couldn’t send the invite — try again.':'Não foi possível enviar o convite — tenta outra vez.','Choose a new password':'Escolhe uma password nova','Password':'Password','With a password you can sign in without waiting for an email code.':'Com uma password entras sem esperar pelo código no email.','New password (at least 8 characters)':'Password nova (pelo menos 8 caracteres)','Save password':'Guardar password','never':'nunca','just now':'agora mesmo','days':'dias','months':'meses','Couldn’t load — run the users update in Supabase first.':'Não foi possível carregar — corre primeiro a atualização dos utilizadores no Supabase.','Not filled in':'Por preencher','active in 7 days':'ativos em 7 dias','active in 30 days':'ativos em 30 dias','new in 30 days':'novos em 30 dias','invited person hasn’t signed in yet':'pessoa convidada ainda não entrou','invited people haven’t signed in yet':'pessoas convidadas ainda não entraram','Where they are':'Onde estão','Everyone':'Todos','active':'ativo','invited':'convidado','No location yet':'Sem localização','Phone':'Telefone','Last sign in':'Último login','Hasn’t signed in yet':'Ainda não entrou','Last activity':'Última atividade','Recipes added':'Receitas adicionadas','public':'públicas','Different recipes planned':'Receitas diferentes planeadas','Invited by':'Convidado por','Invites':'Convites','Phone (optional — only the admin sees it)':'Telefone (opcional — só o admin vê)','Create a password (optional)':'Criar password (opcional)','So you can sign in without an email code':'Para entrares sem código por email','Couldn’t save the password — try again in Settings.':'Não foi possível guardar a password — tenta outra vez nas Definições.','How many?':'Quantos?','Who would you like to invite? (optional)':'Quem gostavas de convidar? (opcional)','Send request':'Enviar pedido','Invite sent again':'Convite reenviado','Invite sent to':'Convite enviado para','Tap again':'Toca outra vez','Request sent to the admin':'Pedido enviado ao admin','Use at least 8 characters':'Usa pelo menos 8 caracteres','Password saved':'Password guardada','That password is too weak — try a longer one.':'Essa password é fraca — experimenta uma mais longa.','Couldn’t save the password — try again.':'Não foi possível guardar a password — tenta outra vez.','Continue with Google':'Continuar com Google','Check your email':'Vê o teu email','We sent a sign-in email to':'Enviámos um email para','Type the code from it below — or tap the link in the email.':'Escreve aqui o código — ou toca no link do email.','Code':'Código','Sign in':'Entrar','Back':'Voltar','Sign in with a code':'Entrar com código','We’ll email you a code — no password needed.':'Enviamos-te um código por email — sem password.','Your email':'O teu email','Email me a code':'Enviar código','Ask to join':'Pedir acesso','Prep is invite-only for now. Tell us who you are and the admin will get back to you by email.':'Para já, o Prep é só por convite. Diz-nos quem és e o admin responde-te por email.','Message (optional)':'Mensagem (opcional)','e.g. who told you about Prep':'ex.: quem te falou do Prep','Request sent':'Pedido enviado','Thanks! If the admin approves it, you’ll get an email with a link to join.':'Obrigado! Se o admin aprovar, recebes um email com um link para entrar.','Recipes, weekly meal plans and a grocery list that writes itself.':'Receitas, plano semanal e uma lista de compras que se escreve sozinha.','Forgot your password?':'Esqueceste-te da password?','or':'ou','Sign in with an email code':'Entrar com código por email','Prep is invite-only. Got an invite? Use the link in the email, or sign in with a code.':'O Prep é só por convite. Recebeste um convite? Usa o link do email ou entra com código.','Don’t have access? Ask to join':'Não tens acesso? Pede para entrar','Google sign-in isn’t available right now.':'O login com Google não está disponível agora.','Type your email first, then tap “Forgot your password?”':'Escreve primeiro o teu email e depois toca em “Esqueceste-te da password?”','If that email has an account, we sent a link to reset the password.':'Se esse email tiver conta, enviámos um link para mudar a password.','Too many emails — wait a minute and try again.':'Demasiados emails — espera um minuto e tenta outra vez.','Something went wrong — try again.':'Algo correu mal — tenta outra vez.','This email doesn’t have access yet. Ask a friend for an invite, or ask to join.':'Este email ainda não tem acesso. Pede um convite a um amigo ou pede para entrar.','Wrong email or password. Never set a password? Sign in with an email code, then create one in Settings.':'Email ou password errados. Nunca criaste password? Entra com código e cria uma nas Definições.','Open the invite email first to confirm your account.':'Abre primeiro o email do convite para confirmar a conta.','That code didn’t work — check it or request a new one.':'Esse código não funcionou — confirma-o ou pede outro.','Popular':'Populares','people made it':'pessoas fizeram','Popular recipe':'Receita popular','1 person has made it':'1 pessoa já fez','Made by':'Feita por','people':'pessoas',
+  'This week':'Esta semana','Contact us':'Contactar','A question, an idea, something that doesn’t work? Tell us — the admin reads every message and answers here.':'Uma dúvida, uma ideia, algo que não funciona? Diz-nos — o admin lê todas as mensagens e responde aqui.','What is it about?':'Sobre o quê?','Question':'Dúvida','Suggestion':'Sugestão','Bug':'Erro','Improvement':'Melhoria','Something else':'Outro assunto','Your message':'A tua mensagem','What happened, and what were you doing just before?':'O que aconteceu, e o que estavas a fazer antes?','Write your message here':'Escreve aqui a tua mensagem','Add a screenshot (optional)':'Juntar screenshot (opcional)','Send':'Enviar','Your messages':'As tuas mensagens','Received':'Recebida','Being looked at':'Em análise','Resolved':'Resolvida','Reply from the admin':'Resposta do admin','You haven’t sent any messages yet.':'Ainda não enviaste mensagens.','Contact isn’t set up yet — the admin needs to run the update.':'O contacto ainda não está ativo — o admin tem de correr a atualização.','Messages':'Mensagens','Couldn’t load — run the contact update in Supabase first.':'Não foi possível carregar — corre primeiro a atualização do contacto no Supabase.','Open':'Em aberto','New':'Novas','All':'Todas','Reply (the person sees it in Contact us)':'Resposta (a pessoa vê-a em Contactar)','Reply & resolve':'Responder e resolver','your message':'a tua mensagem','Nothing here.':'Nada aqui.','Marked as resolved':'Marcada como resolvida','Saved':'Guardado','Thanks! Message sent.':'Obrigado! Mensagem enviada.','Couldn’t send — try again.':'Não foi possível enviar — tenta outra vez.','Screenshot added':'Screenshot adicionado','Already planned this week':'Já planeado nesta semana','Days that already have a':'Dias que já têm','You already have':'Já tens','here — it will be added as well':'nesta refeição — vai ser adicionado na mesma','Clear search':'Limpar pesquisa','Close':'Fechar','What’s new in Prep':'Novidades no Prep','Got it — let’s go!':'Fixe, vamos lá!','What’s new':'Novidades','The admin replied to your message — see Settings → Contact us':'O admin respondeu à tua mensagem — vê em Definições → Contactar','Asking to join':'Pedidos de acesso','Invite':'Convidar','Decline':'Recusar','Asking for more invites':'Pedidos de mais convites','invites':'convites','invite':'convite','Users':'Utilizadores','Invite friends':'Convidar amigos','As the admin you can invite as many people as you like.':'Como admin, podes convidar quantas pessoas quiseres.','Prep is invite-only for now. You’ve used':'Para já, o Prep é só por convite. Já usaste','Invites aren’t set up yet — the admin needs to run the update.':'Os convites ainda não estão ativos — o admin tem de correr a atualização.','Friend’s email':'Email do amigo','They get an email with a link to join. They can sign in with that link and set a password afterwards.':'A pessoa recebe um email com um link para entrar. Depois pode criar uma password.','Your request for more invites is with the admin.':'O teu pedido de mais convites está com o admin.','You’ve used all your invites.':'Já usaste todos os teus convites.','Ask for more':'Pedir mais','Your invites':'Os teus convites','Joined':'Já entrou','Joined on':'Entrou em','Hasn’t joined yet':'Ainda não entrou','Send again':'Enviar outra vez','Ask the admin for more invites':'Pedir mais convites ao admin','That person already has an account or was already invited.':'Essa pessoa já tem conta ou já foi convidada.','Check the email address.':'Confirma o email.','Invites need the latest AI function in Supabase.':'Os convites precisam da função de IA mais recente no Supabase.','Couldn’t send the invite — try again.':'Não foi possível enviar o convite — tenta outra vez.','Choose a new password':'Escolhe uma password nova','Password':'Password','With a password you can sign in without waiting for an email code.':'Com uma password entras sem esperar pelo código no email.','New password (at least 8 characters)':'Password nova (pelo menos 8 caracteres)','Save password':'Guardar password','never':'nunca','just now':'agora mesmo','days':'dias','months':'meses','Couldn’t load — run the users update in Supabase first.':'Não foi possível carregar — corre primeiro a atualização dos utilizadores no Supabase.','Not filled in':'Por preencher','active in 7 days':'ativos em 7 dias','active in 30 days':'ativos em 30 dias','new in 30 days':'novos em 30 dias','invited person hasn’t signed in yet':'pessoa convidada ainda não entrou','invited people haven’t signed in yet':'pessoas convidadas ainda não entraram','Where they are':'Onde estão','Everyone':'Todos','active':'ativo','invited':'convidado','No location yet':'Sem localização','Phone':'Telefone','Last sign in':'Último login','Hasn’t signed in yet':'Ainda não entrou','Last activity':'Última atividade','Recipes added':'Receitas adicionadas','public':'públicas','Different recipes planned':'Receitas diferentes planeadas','Invited by':'Convidado por','Invites':'Convites','Phone (optional — only the admin sees it)':'Telefone (opcional — só o admin vê)','Create a password (optional)':'Criar password (opcional)','So you can sign in without an email code':'Para entrares sem código por email','Couldn’t save the password — try again in Settings.':'Não foi possível guardar a password — tenta outra vez nas Definições.','How many?':'Quantos?','Who would you like to invite? (optional)':'Quem gostavas de convidar? (opcional)','Send request':'Enviar pedido','Invite sent again':'Convite reenviado','Invite sent to':'Convite enviado para','Tap again':'Toca outra vez','Request sent to the admin':'Pedido enviado ao admin','Use at least 8 characters':'Usa pelo menos 8 caracteres','Password saved':'Password guardada','That password is too weak — try a longer one.':'Essa password é fraca — experimenta uma mais longa.','Couldn’t save the password — try again.':'Não foi possível guardar a password — tenta outra vez.','Continue with Google':'Continuar com Google','Check your email':'Vê o teu email','We sent a sign-in email to':'Enviámos um email para','Type the code from it below — or tap the link in the email.':'Escreve aqui o código — ou toca no link do email.','Code':'Código','Sign in':'Entrar','Back':'Voltar','Sign in with a code':'Entrar com código','We’ll email you a code — no password needed.':'Enviamos-te um código por email — sem password.','Your email':'O teu email','Email me a code':'Enviar código','Ask to join':'Pedir acesso','Prep is invite-only for now. Tell us who you are and the admin will get back to you by email.':'Para já, o Prep é só por convite. Diz-nos quem és e o admin responde-te por email.','Message (optional)':'Mensagem (opcional)','e.g. who told you about Prep':'ex.: quem te falou do Prep','Request sent':'Pedido enviado','Thanks! If the admin approves it, you’ll get an email with a link to join.':'Obrigado! Se o admin aprovar, recebes um email com um link para entrar.','Recipes, weekly meal plans and a grocery list that writes itself.':'Receitas, plano semanal e uma lista de compras que se escreve sozinha.','Forgot your password?':'Esqueceste-te da password?','or':'ou','Sign in with an email code':'Entrar com código por email','Prep is invite-only. Got an invite? Use the link in the email, or sign in with a code.':'O Prep é só por convite. Recebeste um convite? Usa o link do email ou entra com código.','Don’t have access? Ask to join':'Não tens acesso? Pede para entrar','Google sign-in isn’t available right now.':'O login com Google não está disponível agora.','Type your email first, then tap “Forgot your password?”':'Escreve primeiro o teu email e depois toca em “Esqueceste-te da password?”','If that email has an account, we sent a link to reset the password.':'Se esse email tiver conta, enviámos um link para mudar a password.','Too many emails — wait a minute and try again.':'Demasiados emails — espera um minuto e tenta outra vez.','Something went wrong — try again.':'Algo correu mal — tenta outra vez.','This email doesn’t have access yet. Ask a friend for an invite, or ask to join.':'Este email ainda não tem acesso. Pede um convite a um amigo ou pede para entrar.','Wrong email or password. Never set a password? Sign in with an email code, then create one in Settings.':'Email ou password errados. Nunca criaste password? Entra com código e cria uma nas Definições.','Open the invite email first to confirm your account.':'Abre primeiro o email do convite para confirmar a conta.','That code didn’t work — check it or request a new one.':'Esse código não funcionou — confirma-o ou pede outro.','Popular':'Populares','people made it':'pessoas fizeram','Popular recipe':'Receita popular','1 person has made it':'1 pessoa já fez','Made by':'Feita por','people':'pessoas',
   'Complete your profile':'Completa o teu perfil','Your profile':'O teu perfil','Friends see your name, city and photo on recipes and photos you share.':'Os amigos veem o teu nome, cidade e foto nas receitas e fotos que partilhas.',
   'Change photo':'Mudar foto','Add a photo (optional)':'Adicionar foto (opcional)','Remove':'Remover','Name':'Nome','Your first name':'O teu primeiro nome','Country':'País','City or state':'Cidade ou estado','e.g. Lisbon or Indiana':'ex.: Lisboa ou Indiana',
   'Continue':'Continuar','Save':'Guardar','Saving…':'A guardar…','Couldn’t upload the photo — saved without it.':'Não foi possível enviar a foto — guardado sem ela.','Couldn’t save — try again.':'Não foi possível guardar — tenta outra vez.','Profile saved':'Perfil guardado','Edit':'Editar',
@@ -471,9 +471,25 @@ function getWeek(wk, create){
 }
 const SLOT_SHORT={Breakfast:'Bkfst',Lunch:'Lunch',Dinner:'Dinner',Snack:'Snack'};
 // A days × meals grid of toggles; sel(dayIndex, slot) says which cells are on.
-function mealGrid(action, sel){
+// occ (optional): Map "day|slot" -> [recipe titles already planned there]
+function mealGrid(action, sel, occ){
   return `<div class="mgrid"><div></div>${SLOTS.map(s=>`<div class="mh">${tr(SLOT_SHORT[s])}</div>`).join('')}`+
-    DAYS.map((d,i)=>`<div class="md">${d}</div>`+SLOTS.map(s=>`<button type="button" data-a="${action}" data-i="${i}" data-s="${s}" class="mc ${sel(i,s)?'on':''}">${sel(i,s)?'✓':''}</button>`).join('')).join('')+`</div>`;
+    DAYS.map((d,i)=>`<div class="md">${d}</div>`+SLOTS.map(s=>{ const on=sel(i,s), o=occ && occ.get(i+'|'+s);
+      const label=o? `${d} ${tr(SLOT_SHORT[s])}: ${o.join(', ')}` : '';
+      return `<button type="button" data-a="${action}" data-i="${i}" data-s="${s}" class="mc ${on?'on':''} ${o?'occ':''}" ${o? `title="${esc(label)}" aria-label="${esc(label)}"`:''}>${on?'✓':''}</button>`; }).join('')).join('')+`</div>`;
+}
+// What's already on the plan for a week, by "day|slot" (cooking sessions left out)
+function occupiedMeals(wk){
+  const m=new Map(), w=S.plan.weeks[wk]; if (!w) return m;
+  (w.days||[]).forEach((l,d)=>l.forEach(e=>{ if (e.batch) return; const r=S.recipes[e.rid]; const k=d+'|'+e.slot;
+    (m.get(k)||m.set(k,[]).get(k)).push(r? V(r).title : tr('Deleted recipe')); }));
+  return m;
+}
+function occupiedLegend(occ, cells){
+  if (!occ.size) return '';
+  const rows=[...occ.entries()].sort((a,b)=>{ const [ad,as]=a[0].split('|'), [bd,bs]=b[0].split('|'); return ad-bd || slotIdx(as)-slotIdx(bs); });
+  return `<div class="occ-legend"><span class="occ-dot"></span> ${tr('Already planned this week')}:
+    <span data-notr>${rows.map(([k,t])=>{ const [d,sl]=k.split('|'); const both=cells && cells.includes(k); return `<b${both?' style="color:var(--warn)"':''}>${DAYS[+d]} ${esc(tr(SLOT_SHORT[sl]))}</b> ${esc(t.join(', '))}`; }).join(' · ')}</span></div>`;
 }
 function toggleCell(arr, i, s){ const k=i+'|'+s; const j=arr.indexOf(k); if (j<0) arr.push(k); else arr.splice(j,1); }
 function sortCells(arr){ return arr.map(k=>{ const [i,s]=k.split('|'); return {di:+i, s}; }).sort((a,b)=>a.di-b.di || slotIdx(a.s)-slotIdx(b.s)); }
@@ -1238,7 +1254,7 @@ function viewRecipes(){
   const recipes=allRecipes();
   const mineN=recipes.filter(isMine).length, favN=recipes.filter(isFav).length;
   let html=header('Recipes');
-  html+=`<div class="row"><input id="q" class="search" placeholder="Search recipes or ingredients" value="${esc(UI.q)}" data-in="q" autocomplete="off"></div>`;
+  html+=`<div class="row"><div class="sbox"><input id="q" class="search" type="search" enterkeyhint="search" placeholder="Search recipes or ingredients" value="${esc(UI.q)}" data-in="q" autocomplete="off"><button type="button" class="sclear ${UI.q?'':'hide'}" data-a="clearQ" aria-label="Clear search">✕</button></div></div>`;
   html+=`<div class="tags"><button class="tag ${!UI.rf?'on':''}" data-a="rf" data-v="">📖 ${tr('All')} · ${recipes.length}</button>${popRank().length? `<button class="tag ${UI.rf==='pop'?'on':''}" data-a="rf" data-v="pop">🔥 ${tr('Popular')}</button>`:''}<button class="tag ${UI.rf==='fav'?'on':''}" data-a="rf" data-v="fav">★ ${tr('Favorites')} · ${favN}</button>${!ME.isAdmin || mineN<recipes.length? `<button class="tag ${UI.rf==='mine'?'on':''}" data-a="rf" data-v="mine">👤 ${tr('Added by me')} · ${mineN}</button>`:''}</div>`;
   html+=typeChips(UI.mtype||'', 'mtype');
   html+=`<div class="row mt"><button class="btn primary sm" data-a="newRecipe">＋ New recipe</button><button class="btn sm" data-a="importRecipe">✨ Import</button></div>`;
@@ -1361,8 +1377,38 @@ function addRow(){
 
 /* ============ Sheets ============ */
 const sheet=$('#sheet'), sheetBody=$('#sheetBody'), scrim=$('#scrim');
-function openSheet(html, ctx){ UI.sheet=ctx||{}; sheetBody.innerHTML=html; sheet.scrollTop=0; sheet.classList.add('on'); scrim.classList.add('on'); }
-function closeSheet(){ sheet.classList.remove('on'); scrim.classList.remove('on'); UI.sheet=null; render(); if (UI.newsPending){ UI.newsPending=false; setTimeout(()=>{ if (!UI.sheet) maybeNews(); }, 350); } }
+let SHEET_HIST=false, BACK_PENDING=false, PUSH_AFTER=false, SCROLL_Y=0;
+function pushSheetState(){ try{ history.pushState({prepSheet:1}, ''); SHEET_HIST=true; }catch(e){} }
+function lockPage(on){
+  const b=document.body;
+  if (on && !b.classList.contains('sheet-open')){ SCROLL_Y=window.scrollY; b.style.top=(-SCROLL_Y)+'px'; b.classList.add('sheet-open'); }
+  else if (!on && b.classList.contains('sheet-open')){ b.classList.remove('sheet-open'); b.style.top=''; window.scrollTo(0, SCROLL_Y); }
+}
+function openSheet(html, ctx){
+  UI.sheet=ctx||{}; sheetBody.innerHTML=html; sheet.scrollTop=0; sheet.style.transform=''; sheet.classList.add('on'); scrim.classList.add('on'); lockPage(true);
+  // the phone's Back button / back swipe closes the sheet instead of leaving the page
+  if (!SHEET_HIST){ if (BACK_PENDING) PUSH_AFTER=true; else pushSheetState(); }
+}
+function closeSheet(fromHistory){
+  sheet.classList.remove('on'); scrim.classList.remove('on'); sheet.style.transform=''; UI.sheet=null; lockPage(false);
+  if (SHEET_HIST && !fromHistory){ SHEET_HIST=false; BACK_PENDING=true; try{ history.back(); }catch(e){ BACK_PENDING=false; } }
+  SHEET_HIST=false; PUSH_AFTER=false;
+  render(); if (UI.newsPending){ UI.newsPending=false; setTimeout(()=>{ if (!UI.sheet) maybeNews(); }, 350); }
+}
+window.addEventListener('popstate', ()=>{
+  if (BACK_PENDING){ BACK_PENDING=false; if (PUSH_AFTER && UI.sheet){ PUSH_AFTER=false; pushSheetState(); } return; }  // our own history.back()
+  if (UI.sheet){ SHEET_HIST=false; closeSheet(true); }
+});
+// Swipe the sheet down to close it (from the handle, or anywhere once it's scrolled to the top)
+(()=>{
+  let y0=null, x0=0, dy=0, fromTop=false;
+  sheet.addEventListener('touchstart', e=>{ if (e.touches.length!==1) return; const t=e.target; if (t.closest('input,textarea,select,.mgrid')) { y0=null; return; }
+    fromTop = sheet.scrollTop<=0 || !!t.closest('.grab,.sheet-x'); y0=e.touches[0].clientY; x0=e.touches[0].clientX; dy=0; }, {passive:true});
+  sheet.addEventListener('touchmove', e=>{ if (y0==null || !fromTop) return; dy=e.touches[0].clientY-y0; const dx=Math.abs(e.touches[0].clientX-x0);
+    if (dy>0 && dy>dx && sheet.scrollTop<=0){ sheet.style.transition='none'; sheet.style.transform=`translateY(${dy}px)`; if (e.cancelable) e.preventDefault(); } }, {passive:false});
+  sheet.addEventListener('touchend', ()=>{ if (y0==null) return; sheet.style.transition='';
+    if (fromTop && dy>110) closeSheet(); else sheet.style.transform=''; y0=null; dy=0; });
+})();
 
 function stepper(name, val){ return `<span class="stepper"><button type="button" data-a="step" data-n="${name}" data-d="-1">−</button><b id="st-${name}">${val}</b><button type="button" data-a="step" data-n="${name}" data-d="1">＋</button></span>`; }
 
@@ -1730,7 +1776,7 @@ function sheetPicker(di){
     ${(()=>{ const wk=getWeek(UI.week,false); const bs=weekBatches(wk).filter(b=>b.used<b.e.servings && S.recipes[b.e.rid]);
       return bs.length? `<label class="lb">🍳 ${tr('From your batch cooking')}</label>`+bs.map(b=>{ const rr=S.recipes[b.e.rid];
         return `<button class="pick" data-a="pickPortion" data-id="${esc(b.e.id)}"><div class="thumb" style="${artStyle(rr.photo,rr.id)}">${rr.photo?'':recipeEmoji(rr)}</div><div><b data-notr>${esc(V(rr).title)}</b><div class="meta">${b.e.servings-b.used} ${tr('portions left')}</div></div></button>`; }).join('') : ''; })()}
-    <input class="search mt" id="pickQ" placeholder="Search" data-in="pickQ" autocomplete="off">
+    <div class="sbox mt"><input class="search" id="pickQ" type="search" enterkeyhint="search" placeholder="Search" data-in="pickQ" autocomplete="off"><button type="button" class="sclear hide" data-a="clearPickQ" aria-label="Clear search">✕</button></div>
     <div class="mt" id="pickList">${pickList('')}</div>` :
     `<div class="empty"><p>You don't have any recipes yet.</p><button class="btn primary" data-a="goRecipes">Add recipes</button></div>`}`, {kind:'picker'});
 }
@@ -1805,18 +1851,19 @@ function sheetAuto(keep){
 function sheetPlanRecipe(id, keep){
   const r=S.recipes[id]; if (!r) return;
   if (!keep || !UI.pr || UI.pr.id!==id) UI.pr={id, week:(UI.week && UI.week>=weekKey(new Date()))? UI.week : weekKey(new Date()), reps:1, mode:'batch', cookDay:0, cook:r.servings||4, cells:[], days:[], slot:S.settings.autoSlot||'Dinner', per:S.settings.servings||1, servings:S.settings.servings||2};
-  const P=UI.pr, planned=P.cells.length*P.per;
-  const daypick=(action, sel)=>`<div class="daypick">${DAYS.map((d,i)=>`<button data-a="${action}" data-i="${i}" class="${sel(i)?'on':''}">${d}</button>`).join('')}</div>`;
+  const P=UI.pr, planned=P.cells.length*P.per, occ=occupiedMeals(P.week);
+  const daypick=(action, sel, mark)=>`<div class="daypick">${DAYS.map((d,i)=>`<button data-a="${action}" data-i="${i}" class="${sel(i)?'on':''} ${mark&&mark(i)?'occ':''}">${d}</button>`).join('')}</div>`;
   const summary = !P.cells.length? `<p class="note">${tr('Tap the meals where you will eat it.')}</p>`
     : `<p class="note"><b>${planned}</b> ${tr('of')} <b>${P.cook}</b> ${tr('portions planned')}${planned<P.cook? ` · ${P.cook-planned} ${tr('left for later')}` : planned>P.cook? ` · <span style="color:var(--warn)">${tr('more than you will cook')}</span>` : ' ✓'}</p>`;
   const body = P.mode==='batch'? `
     <label class="lb">${tr('Cook on')}</label>${daypick('prCook', i=>i===P.cookDay)}
     <div class="row mt" style="justify-content:space-between"><span class="meta">${tr('Portions to cook')} <small>(${tr('recipe makes')} ${esc(r.servings||'?')})</small></span>${stepper('prc', P.cook)}</div>
-    <label class="lb">${tr('Eat on')}</label>${mealGrid('prCell', (i,s)=>P.cells.includes(i+'|'+s))}
+    <label class="lb">${tr('Eat on')}</label>${mealGrid('prCell', (i,s)=>P.cells.includes(i+'|'+s), occ)}${occupiedLegend(occ, P.cells)}
     <div class="row mt" style="justify-content:space-between"><span class="meta">${tr('Portions per meal')}</span>${stepper('prp', P.per)}</div>
     ${summary}`
   : `
-    <label class="lb">Days</label>${daypick('prDay', i=>P.days.includes(i))}
+    <label class="lb">Days</label>${daypick('prDay', i=>P.days.includes(i), i=>occ.has(i+'|'+P.slot))}
+    ${[...occ.keys()].some(k=>k.endsWith('|'+P.slot))? `<p class="note"><span class="occ-dot"></span> ${tr('Days that already have a')} ${esc(tr(P.slot).toLowerCase())}: <span data-notr>${DAYS.map((d,i)=>occ.has(i+'|'+P.slot)? `<b>${d}</b> ${esc(occ.get(i+'|'+P.slot).join(', '))}` : '').filter(Boolean).join(' · ')}</span></p>`:''}
     <label class="lb">Meal</label><div class="seg">${SLOTS.map(x=>`<button data-a="prSlot" data-v="${x}" class="${x===P.slot?'on':''}">${x}</button>`).join('')}</div>
     <div class="row mt" style="justify-content:space-between"><span class="meta">Servings</span>${stepper('pr', P.servings)}</div>
     <p class="note">${tr('Each day is cooked separately, so each one goes on the grocery list.')}</p>`;
@@ -1844,7 +1891,7 @@ function sheetSplit(cookId, keep){
   const scroll=sheet.scrollTop;
   openSheet(`<h2 data-notr>${esc(r? V(r).title : '')}</h2>
     <p class="sub">🍳 ${tr('Cook')} ${f.e.servings} ${tr('portions')} · ${used} ${tr('already planned')} · <b>${left}</b> ${tr('left')}</p>
-    <label class="lb">${tr('Eat on')} <small style="font-weight:400">(${tr('already planned meals are marked •')})</small></label>${mealGrid('spCell', (i,s)=>P.cells.includes(i+'|'+s)).replace(/data-i="(\d)" data-s="(\w+)" class="mc /g, (m,i,s)=> taken.has(i+'|'+s)? m+'taken ' : m)}
+    <label class="lb">${tr('Eat on')}</label>${mealGrid('spCell', (i,s)=>P.cells.includes(i+'|'+s), occupiedMeals(UI.week))}${occupiedLegend(occupiedMeals(UI.week), P.cells)}
     <div class="row mt" style="justify-content:space-between"><span class="meta">${tr('Portions per meal')}</span>${stepper('spp', P.per)}</div>
     ${P.cells.length? `<p class="note"><b>${planned}</b> ${tr('of')} <b>${left}</b> ${tr('remaining portions')}${planned>left? ` · <span style="color:var(--warn)">${tr('more than you will cook')}</span>`:''}</p>`:''}
     <div class="row mt"><button class="btn primary block" data-a="spSave">${tr('Add portions')}</button></div>`, {kind:'split'});
@@ -1914,6 +1961,11 @@ async function saveProfileForm(f){
 // Newest first. Add an entry with every release that brings something people should know about.
 // id = release date (YYYY-MM-DD, plus a letter if there are two in one day). Everyone sees each entry once.
 const WHATS_NEW=[
+  { id:'2026-11-28b', items:[
+    ['🔍','A pesquisa tem um ✕ para apagar tudo de uma vez.','Search has an ✕ to clear it in one tap.'],
+    ['🟡','Ao planear uma receita, as refeições que já tens nessa semana aparecem marcadas na grelha.','When you plan a recipe, meals you already have that week are marked in the grid.'],
+    ['👇','Fecha qualquer janela deslizando para baixo, com o ✕ ou com o botão Voltar do telemóvel — e a página de trás já não se mexe.','Close any window by swiping down, with the ✕ or with your phone’s Back button — and the page behind no longer scrolls.'],
+  ]},
   { id:'2026-11-28', items:[
     ['💬','Contactar: envia dúvidas, sugestões, erros ou ideias ao admin, com screenshot, e vê a resposta aqui mesmo (Definições → Contactar).','Contact us: send questions, suggestions, bugs or ideas to the admin, with a screenshot, and see the reply right here (Settings → Contact us).'],
     ['🔑','Entra com Google ou com password, além do código por email.','Sign in with Google or a password, as well as an email code.'],
@@ -2271,6 +2323,8 @@ const A={
   profile:()=>sheetProfile(false),
   invites:()=>sheetInvites(),
   contact:()=>sheetContact(),
+  clearQ:()=>{ UI.q=''; render(); const q=$('#q'); if (q) q.focus(); },
+  clearPickQ:()=>{ const q=$('#pickQ'); if (!q) return; q.value=''; $('#pickList').innerHTML=pickList(''); q.parentElement.querySelector('.sclear').classList.add('hide'); q.focus(); },
   news:()=>sheetNews(true),
   newsOk:()=>closeSheet(),
   inbox:()=>sheetInbox(),
@@ -2359,11 +2413,14 @@ const A={
     let changed=false; for (const w of Object.values(S.plan.weeks)) w.days=w.days.map(l=>l.filter(e=>{ if (e.rid===id){changed=true;return false;} return true; }));
     if (changed) persist('plan'); closeSheet(); toast('Deleted'); },
   planRecipe:t=>sheetPlanRecipe(t.dataset.id),
-  prDay:t=>{ const i=+t.dataset.i; const a=UI.pr.days; const k=a.indexOf(i); if (k<0) a.push(i); else a.splice(k,1); sheetPlanRecipe(UI.pr.id, true); },
+  prDay:t=>{ const i=+t.dataset.i; const a=UI.pr.days; const k=a.indexOf(i);
+    { const o=occupiedMeals(UI.pr.week).get(i+'|'+UI.pr.slot); if (o && k<0) toast(`${tr('You already have')} ${o.join(', ')} ${tr('here — it will be added as well')}`); } if (k<0) a.push(i); else a.splice(k,1); sheetPlanRecipe(UI.pr.id, true); },
   prCook:t=>{ UI.pr.cookDay=+t.dataset.i; sheetPlanRecipe(UI.pr.id, true); },
   prMode:t=>{ UI.pr.mode=t.dataset.v; sheetPlanRecipe(UI.pr.id, true); },
   prSlot:t=>{ UI.pr.slot=t.dataset.v; segOn(t); },
-  prCell:t=>{ const P=UI.pr; toggleCell(P.cells, +t.dataset.i, t.dataset.s); if (!P.cookTouched) P.cook=Math.max(1, P.cells.length*P.per || (S.recipes[P.id]||{}).servings || 1); sheetPlanRecipe(P.id, true); },
+  prCell:t=>{ const P=UI.pr; const k=t.dataset.i+'|'+t.dataset.s; const o=occupiedMeals(P.week).get(k);
+    if (o && !P.cells.includes(k)) toast(`${tr('You already have')} ${o.join(', ')} ${tr('here — it will be added as well')}`);
+    toggleCell(P.cells, +t.dataset.i, t.dataset.s); if (!P.cookTouched) P.cook=Math.max(1, P.cells.length*P.per || (S.recipes[P.id]||{}).servings || 1); sheetPlanRecipe(P.id, true); },
   prSave:()=>{ const P=UI.pr;
     if (P.mode==='batch'){
       if (!P.cells.length){ toast('Pick a day'); return; }
@@ -2478,6 +2535,7 @@ document.addEventListener('input', ev=>{
   const t=ev.target; const k=t.dataset && t.dataset.in; if (!k) return;
   if (k==='q'){ UI.q=t.value; render(); }
   if (k==='pickQ'){ $('#pickList').innerHTML=pickList(t.value); }
+  const cb=t.parentElement && t.parentElement.querySelector('.sclear'); if (cb) cb.classList.toggle('hide', !t.value);
 });
 document.addEventListener('change', async ev=>{
   const t=ev.target;
