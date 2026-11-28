@@ -16,7 +16,7 @@ const PT = {
   // navigation & headers
   'Plan':'Plano','Recipes':'Receitas','Groceries':'Compras','Meal plan':'Plano de refeições','Settings':'Definições',
   '☁︎ Synced':'☁︎ Sincronizado','⏳ Offline':'⏳ Offline','Changes are saved on this phone and will sync when you’re back online':'As alterações ficam guardadas neste telemóvel e sincronizam quando voltares a ter ligação',
-  'This week':'Esta semana','Contact us':'Contactar','A question, an idea, something that doesn’t work? Tell us — the admin reads every message and answers here.':'Uma dúvida, uma ideia, algo que não funciona? Diz-nos — o admin lê todas as mensagens e responde aqui.','What is it about?':'Sobre o quê?','Question':'Dúvida','Suggestion':'Sugestão','Bug':'Erro','Improvement':'Melhoria','Something else':'Outro assunto','Your message':'A tua mensagem','What happened, and what were you doing just before?':'O que aconteceu, e o que estavas a fazer antes?','Write your message here':'Escreve aqui a tua mensagem','Add a screenshot (optional)':'Juntar screenshot (opcional)','Send':'Enviar','Your messages':'As tuas mensagens','Received':'Recebida','Being looked at':'Em análise','Resolved':'Resolvida','Reply from the admin':'Resposta do admin','You haven’t sent any messages yet.':'Ainda não enviaste mensagens.','Contact isn’t set up yet — the admin needs to run the update.':'O contacto ainda não está ativo — o admin tem de correr a atualização.','Messages':'Mensagens','Couldn’t load — run the contact update in Supabase first.':'Não foi possível carregar — corre primeiro a atualização do contacto no Supabase.','Open':'Em aberto','New':'Novas','All':'Todas','Reply (the person sees it in Contact us)':'Resposta (a pessoa vê-a em Contactar)','Reply & resolve':'Responder e resolver','your message':'a tua mensagem','Nothing here.':'Nada aqui.','Marked as resolved':'Marcada como resolvida','Saved':'Guardado','Thanks! Message sent.':'Obrigado! Mensagem enviada.','Couldn’t send — try again.':'Não foi possível enviar — tenta outra vez.','Screenshot added':'Screenshot adicionado','Already planned this week':'Já planeado nesta semana','Days that already have a':'Dias que já têm','You already have':'Já tens','here — it will be added as well':'nesta refeição — vai ser adicionado na mesma','Clear search':'Limpar pesquisa','Close':'Fechar','What’s new in Prep':'Novidades no Prep','Got it — let’s go!':'Fixe, vamos lá!','What’s new':'Novidades','The admin replied to your message — see Settings → Contact us':'O admin respondeu à tua mensagem — vê em Definições → Contactar','Asking to join':'Pedidos de acesso','Invite':'Convidar','Decline':'Recusar','Asking for more invites':'Pedidos de mais convites','invites':'convites','invite':'convite','Users':'Utilizadores','Invite friends':'Convidar amigos','As the admin you can invite as many people as you like.':'Como admin, podes convidar quantas pessoas quiseres.','Prep is invite-only for now. You’ve used':'Para já, o Prep é só por convite. Já usaste','Invites aren’t set up yet — the admin needs to run the update.':'Os convites ainda não estão ativos — o admin tem de correr a atualização.','Friend’s email':'Email do amigo','They get an email with a link to join. They can sign in with that link and set a password afterwards.':'A pessoa recebe um email com um link para entrar. Depois pode criar uma password.','Your request for more invites is with the admin.':'O teu pedido de mais convites está com o admin.','You’ve used all your invites.':'Já usaste todos os teus convites.','Ask for more':'Pedir mais','Your invites':'Os teus convites','Joined':'Já entrou','Joined on':'Entrou em','Hasn’t joined yet':'Ainda não entrou','Send again':'Enviar outra vez','Ask the admin for more invites':'Pedir mais convites ao admin','That person already has an account or was already invited.':'Essa pessoa já tem conta ou já foi convidada.','Check the email address.':'Confirma o email.','Invites need the latest AI function in Supabase.':'Os convites precisam da função de IA mais recente no Supabase.','Couldn’t send the invite — try again.':'Não foi possível enviar o convite — tenta outra vez.','Choose a new password':'Escolhe uma password nova','Password':'Password','With a password you can sign in without waiting for an email code.':'Com uma password entras sem esperar pelo código no email.','New password (at least 8 characters)':'Password nova (pelo menos 8 caracteres)','Save password':'Guardar password','never':'nunca','just now':'agora mesmo','days':'dias','months':'meses','Couldn’t load — run the users update in Supabase first.':'Não foi possível carregar — corre primeiro a atualização dos utilizadores no Supabase.','Not filled in':'Por preencher','active in 7 days':'ativos em 7 dias','active in 30 days':'ativos em 30 dias','new in 30 days':'novos em 30 dias','invited person hasn’t signed in yet':'pessoa convidada ainda não entrou','invited people haven’t signed in yet':'pessoas convidadas ainda não entraram','Where they are':'Onde estão','Everyone':'Todos','active':'ativo','invited':'convidado','No location yet':'Sem localização','Phone':'Telefone','Last sign in':'Último login','Hasn’t signed in yet':'Ainda não entrou','Last activity':'Última atividade','Recipes added':'Receitas adicionadas','public':'públicas','Different recipes planned':'Receitas diferentes planeadas','Invited by':'Convidado por','Invites':'Convites','Phone (optional — only the admin sees it)':'Telefone (opcional — só o admin vê)','Create a password (optional)':'Criar password (opcional)','So you can sign in without an email code':'Para entrares sem código por email','Couldn’t save the password — try again in Settings.':'Não foi possível guardar a password — tenta outra vez nas Definições.','How many?':'Quantos?','Who would you like to invite? (optional)':'Quem gostavas de convidar? (opcional)','Send request':'Enviar pedido','Invite sent again':'Convite reenviado','Invite sent to':'Convite enviado para','Tap again':'Toca outra vez','Request sent to the admin':'Pedido enviado ao admin','Use at least 8 characters':'Usa pelo menos 8 caracteres','Password saved':'Password guardada','That password is too weak — try a longer one.':'Essa password é fraca — experimenta uma mais longa.','Couldn’t save the password — try again.':'Não foi possível guardar a password — tenta outra vez.','Continue with Google':'Continuar com Google','Check your email':'Vê o teu email','We sent a sign-in email to':'Enviámos um email para','Type the code from it below — or tap the link in the email.':'Escreve aqui o código — ou toca no link do email.','Code':'Código','Sign in':'Entrar','Back':'Voltar','Sign in with a code':'Entrar com código','We’ll email you a code — no password needed.':'Enviamos-te um código por email — sem password.','Your email':'O teu email','Email me a code':'Enviar código','Ask to join':'Pedir acesso','Prep is invite-only for now. Tell us who you are and the admin will get back to you by email.':'Para já, o Prep é só por convite. Diz-nos quem és e o admin responde-te por email.','Message (optional)':'Mensagem (opcional)','e.g. who told you about Prep':'ex.: quem te falou do Prep','Request sent':'Pedido enviado','Thanks! If the admin approves it, you’ll get an email with a link to join.':'Obrigado! Se o admin aprovar, recebes um email com um link para entrar.','Recipes, weekly meal plans and a grocery list that writes itself.':'Receitas, plano semanal e uma lista de compras que se escreve sozinha.','Forgot your password?':'Esqueceste-te da password?','or':'ou','Sign in with an email code':'Entrar com código por email','Prep is invite-only. Got an invite? Use the link in the email, or sign in with a code.':'O Prep é só por convite. Recebeste um convite? Usa o link do email ou entra com código.','Don’t have access? Ask to join':'Não tens acesso? Pede para entrar','Google sign-in isn’t available right now.':'O login com Google não está disponível agora.','Type your email first, then tap “Forgot your password?”':'Escreve primeiro o teu email e depois toca em “Esqueceste-te da password?”','If that email has an account, we sent a link to reset the password.':'Se esse email tiver conta, enviámos um link para mudar a password.','Too many emails — wait a minute and try again.':'Demasiados emails — espera um minuto e tenta outra vez.','Something went wrong — try again.':'Algo correu mal — tenta outra vez.','This email doesn’t have access yet. Ask a friend for an invite, or ask to join.':'Este email ainda não tem acesso. Pede um convite a um amigo ou pede para entrar.','Wrong email or password. Never set a password? Sign in with an email code, then create one in Settings.':'Email ou password errados. Nunca criaste password? Entra com código e cria uma nas Definições.','Open the invite email first to confirm your account.':'Abre primeiro o email do convite para confirmar a conta.','That code didn’t work — check it or request a new one.':'Esse código não funcionou — confirma-o ou pede outro.','Popular':'Populares','people made it':'pessoas fizeram','Popular recipe':'Receita popular','1 person has made it':'1 pessoa já fez','Made by':'Feita por','people':'pessoas',
+  'This week':'Esta semana','This recipe has no steps yet.':'Esta receita ainda não tem passos.','A timer is running — tap ✕ to leave cooking mode.':'Há um temporizador a contar — toca no ✕ para sair do modo cozinhar.','Time’s up!':'Tempo esgotado!','Step':'Passo','Done!':'Pronto!','Ingredients':'Ingredientes','Steps':'Passos','For':'Para','Next':'A seguir','Last step — enjoy!':'Último passo — bom apetite!','Finish':'Terminar','Tip: your screen may still dim on this browser — tap it now and then.':'Dica: neste browser o ecrã pode apagar-se — toca nele de vez em quando.','Cook mode':'Modo cozinhar','A timer is still running. Leave cooking mode?':'Ainda há um temporizador a contar. Sair do modo cozinhar?','timer started':'temporizador iniciado','Ratings':'Avaliações','Ratings aren’t set up yet — the admin needs to run the update.':'As avaliações ainda não estão ativas — o admin tem de correr a atualização.','Your rating':'A tua avaliação','Made it? Rate it':'Já fizeste? Avalia','A short comment (optional) — e.g. “made it with less salt”':'Um comentário curto (opcional) — ex.: “fiz com menos sal”','Update':'Atualizar','Send rating':'Enviar avaliação','Thanks for rating!':'Obrigado pela avaliação!','Save this week as a template':'Guardar esta semana como modelo','Reuse it later in any week with one tap.':'Reutiliza-a mais tarde em qualquer semana, com um toque.','e.g. High-protein week':'ex.: Semana proteica','Save template':'Guardar modelo','Week templates':'Modelos de semana','Put a saved week into':'Pôr uma semana guardada em','No templates yet. Plan a week you like, then tap “Save as template” on the Plan page.':'Ainda não tens modelos. Planeia uma semana de que gostes e toca em “Guardar como modelo” no Plano.','meals':'refeições','Use (replace week)':'Usar (substituir semana)','Add to week':'Juntar à semana','meals added':'refeições adicionadas','skipped (recipe deleted)':'ignoradas (receita apagada)','Replace everything planned this week?':'Substituir tudo o que está planeado nesta semana?','Template saved':'Modelo guardado','Save as template':'Guardar como modelo','Templates':'Modelos','Daily macro goals':'Metas diárias de macros','Per person, per day. The plan shows a bar for each day — green when you’re within 10% — and auto-plan picks recipes that fit.':'Por pessoa, por dia. O plano mostra uma barra em cada dia — verde quando estás a menos de 10% da meta — e o plano automático escolhe receitas que encaixam.','Calories':'Calorias','Protein':'Proteína','Carbs':'Hidratos','Fat':'Gordura','Leave a box empty to not track it. Not sure what to aim for? A doctor or nutritionist can help you set them.':'Deixa vazio o que não queres seguir. Não sabes que valores usar? Um médico ou nutricionista pode ajudar.','Save goals':'Guardar metas','Goals saved':'Metas guardadas','Macro goals':'Metas de macros','Set daily macro goals':'Definir metas diárias de macros','Goal':'Meta','change':'mudar','a day':'por dia','Using your goals':'A usar as tuas metas','protein':'proteína','Recipes without macros are picked less often.':'Receitas sem macros são escolhidas menos vezes.','and auto-plan will aim for them.':'e o plano automático tenta chegar lá.','ingredient at home is running out':'ingrediente em casa está a acabar','ingredients at home are running out':'ingredientes em casa estão a acabar','See recipes':'Ver receitas','expired':'expirado','today':'hoje','tomorrow':'amanhã','When does it go off? Prep warns you 3 days before and suggests recipes to use it.':'Quando é que se estraga? O Prep avisa-te 3 dias antes e sugere receitas para o usares.','Remove date':'Remover data','Use by (optional)':'Validade (opcional)','Separate several with commas. The date applies to everything you add now.':'Separa vários com vírgulas. A data aplica-se a tudo o que adicionares agora.','USE FIRST':'USA PRIMEIRO','Uses':'Usa','of these':'destes','you have':'tens','None of your recipes use these yet.':'Nenhuma das tuas receitas usa estes ingredientes.','Try “Create recipe” below.':'Experimenta “Criar receita” em baixo.','Contact us':'Contactar','A question, an idea, something that doesn’t work? Tell us — the admin reads every message and answers here.':'Uma dúvida, uma ideia, algo que não funciona? Diz-nos — o admin lê todas as mensagens e responde aqui.','What is it about?':'Sobre o quê?','Question':'Dúvida','Suggestion':'Sugestão','Bug':'Erro','Improvement':'Melhoria','Something else':'Outro assunto','Your message':'A tua mensagem','What happened, and what were you doing just before?':'O que aconteceu, e o que estavas a fazer antes?','Write your message here':'Escreve aqui a tua mensagem','Add a screenshot (optional)':'Juntar screenshot (opcional)','Send':'Enviar','Your messages':'As tuas mensagens','Received':'Recebida','Being looked at':'Em análise','Resolved':'Resolvida','Reply from the admin':'Resposta do admin','You haven’t sent any messages yet.':'Ainda não enviaste mensagens.','Contact isn’t set up yet — the admin needs to run the update.':'O contacto ainda não está ativo — o admin tem de correr a atualização.','Messages':'Mensagens','Couldn’t load — run the contact update in Supabase first.':'Não foi possível carregar — corre primeiro a atualização do contacto no Supabase.','Open':'Em aberto','New':'Novas','All':'Todas','Reply (the person sees it in Contact us)':'Resposta (a pessoa vê-a em Contactar)','Reply & resolve':'Responder e resolver','your message':'a tua mensagem','Nothing here.':'Nada aqui.','Marked as resolved':'Marcada como resolvida','Saved':'Guardado','Thanks! Message sent.':'Obrigado! Mensagem enviada.','Couldn’t send — try again.':'Não foi possível enviar — tenta outra vez.','Screenshot added':'Screenshot adicionado','Already planned this week':'Já planeado nesta semana','Days that already have a':'Dias que já têm','You already have':'Já tens','here — it will be added as well':'nesta refeição — vai ser adicionado na mesma','Clear search':'Limpar pesquisa','Close':'Fechar','What’s new in Prep':'Novidades no Prep','Got it — let’s go!':'Fixe, vamos lá!','What’s new':'Novidades','The admin replied to your message — see Settings → Contact us':'O admin respondeu à tua mensagem — vê em Definições → Contactar','Asking to join':'Pedidos de acesso','Invite':'Convidar','Decline':'Recusar','Asking for more invites':'Pedidos de mais convites','invites':'convites','invite':'convite','Users':'Utilizadores','Invite friends':'Convidar amigos','As the admin you can invite as many people as you like.':'Como admin, podes convidar quantas pessoas quiseres.','Prep is invite-only for now. You’ve used':'Para já, o Prep é só por convite. Já usaste','Invites aren’t set up yet — the admin needs to run the update.':'Os convites ainda não estão ativos — o admin tem de correr a atualização.','Friend’s email':'Email do amigo','They get an email with a link to join. They can sign in with that link and set a password afterwards.':'A pessoa recebe um email com um link para entrar. Depois pode criar uma password.','Your request for more invites is with the admin.':'O teu pedido de mais convites está com o admin.','You’ve used all your invites.':'Já usaste todos os teus convites.','Ask for more':'Pedir mais','Your invites':'Os teus convites','Joined':'Já entrou','Joined on':'Entrou em','Hasn’t joined yet':'Ainda não entrou','Send again':'Enviar outra vez','Ask the admin for more invites':'Pedir mais convites ao admin','That person already has an account or was already invited.':'Essa pessoa já tem conta ou já foi convidada.','Check the email address.':'Confirma o email.','Invites need the latest AI function in Supabase.':'Os convites precisam da função de IA mais recente no Supabase.','Couldn’t send the invite — try again.':'Não foi possível enviar o convite — tenta outra vez.','Choose a new password':'Escolhe uma password nova','Password':'Password','With a password you can sign in without waiting for an email code.':'Com uma password entras sem esperar pelo código no email.','New password (at least 8 characters)':'Password nova (pelo menos 8 caracteres)','Save password':'Guardar password','never':'nunca','just now':'agora mesmo','days':'dias','months':'meses','Couldn’t load — run the users update in Supabase first.':'Não foi possível carregar — corre primeiro a atualização dos utilizadores no Supabase.','Not filled in':'Por preencher','active in 7 days':'ativos em 7 dias','active in 30 days':'ativos em 30 dias','new in 30 days':'novos em 30 dias','invited person hasn’t signed in yet':'pessoa convidada ainda não entrou','invited people haven’t signed in yet':'pessoas convidadas ainda não entraram','Where they are':'Onde estão','Everyone':'Todos','active':'ativo','invited':'convidado','No location yet':'Sem localização','Phone':'Telefone','Last sign in':'Último login','Hasn’t signed in yet':'Ainda não entrou','Last activity':'Última atividade','Recipes added':'Receitas adicionadas','public':'públicas','Different recipes planned':'Receitas diferentes planeadas','Invited by':'Convidado por','Invites':'Convites','Phone (optional — only the admin sees it)':'Telefone (opcional — só o admin vê)','Create a password (optional)':'Criar password (opcional)','So you can sign in without an email code':'Para entrares sem código por email','Couldn’t save the password — try again in Settings.':'Não foi possível guardar a password — tenta outra vez nas Definições.','How many?':'Quantos?','Who would you like to invite? (optional)':'Quem gostavas de convidar? (opcional)','Send request':'Enviar pedido','Invite sent again':'Convite reenviado','Invite sent to':'Convite enviado para','Tap again':'Toca outra vez','Request sent to the admin':'Pedido enviado ao admin','Use at least 8 characters':'Usa pelo menos 8 caracteres','Password saved':'Password guardada','That password is too weak — try a longer one.':'Essa password é fraca — experimenta uma mais longa.','Couldn’t save the password — try again.':'Não foi possível guardar a password — tenta outra vez.','Continue with Google':'Continuar com Google','Check your email':'Vê o teu email','We sent a sign-in email to':'Enviámos um email para','Type the code from it below — or tap the link in the email.':'Escreve aqui o código — ou toca no link do email.','Code':'Código','Sign in':'Entrar','Back':'Voltar','Sign in with a code':'Entrar com código','We’ll email you a code — no password needed.':'Enviamos-te um código por email — sem password.','Your email':'O teu email','Email me a code':'Enviar código','Ask to join':'Pedir acesso','Prep is invite-only for now. Tell us who you are and the admin will get back to you by email.':'Para já, o Prep é só por convite. Diz-nos quem és e o admin responde-te por email.','Message (optional)':'Mensagem (opcional)','e.g. who told you about Prep':'ex.: quem te falou do Prep','Request sent':'Pedido enviado','Thanks! If the admin approves it, you’ll get an email with a link to join.':'Obrigado! Se o admin aprovar, recebes um email com um link para entrar.','Recipes, weekly meal plans and a grocery list that writes itself.':'Receitas, plano semanal e uma lista de compras que se escreve sozinha.','Forgot your password?':'Esqueceste-te da password?','or':'ou','Sign in with an email code':'Entrar com código por email','Prep is invite-only. Got an invite? Use the link in the email, or sign in with a code.':'O Prep é só por convite. Recebeste um convite? Usa o link do email ou entra com código.','Don’t have access? Ask to join':'Não tens acesso? Pede para entrar','Google sign-in isn’t available right now.':'O login com Google não está disponível agora.','Type your email first, then tap “Forgot your password?”':'Escreve primeiro o teu email e depois toca em “Esqueceste-te da password?”','If that email has an account, we sent a link to reset the password.':'Se esse email tiver conta, enviámos um link para mudar a password.','Too many emails — wait a minute and try again.':'Demasiados emails — espera um minuto e tenta outra vez.','Something went wrong — try again.':'Algo correu mal — tenta outra vez.','This email doesn’t have access yet. Ask a friend for an invite, or ask to join.':'Este email ainda não tem acesso. Pede um convite a um amigo ou pede para entrar.','Wrong email or password. Never set a password? Sign in with an email code, then create one in Settings.':'Email ou password errados. Nunca criaste password? Entra com código e cria uma nas Definições.','Open the invite email first to confirm your account.':'Abre primeiro o email do convite para confirmar a conta.','That code didn’t work — check it or request a new one.':'Esse código não funcionou — confirma-o ou pede outro.','Popular':'Populares','people made it':'pessoas fizeram','Popular recipe':'Receita popular','1 person has made it':'1 pessoa já fez','Made by':'Feita por','people':'pessoas',
   'Complete your profile':'Completa o teu perfil','Your profile':'O teu perfil','Friends see your name, city and photo on recipes and photos you share.':'Os amigos veem o teu nome, cidade e foto nas receitas e fotos que partilhas.',
   'Change photo':'Mudar foto','Add a photo (optional)':'Adicionar foto (opcional)','Remove':'Remover','Name':'Nome','Your first name':'O teu primeiro nome','Country':'País','City or state':'Cidade ou estado','e.g. Lisbon or Indiana':'ex.: Lisboa ou Indiana',
   'Continue':'Continuar','Save':'Guardar','Saving…':'A guardar…','Couldn’t upload the photo — saved without it.':'Não foi possível enviar a foto — guardado sem ela.','Couldn’t save — try again.':'Não foi possível guardar — tenta outra vez.','Profile saved':'Perfil guardado','Edit':'Editar',
@@ -590,6 +590,11 @@ const api = window.PREP_API || {
   async adminFeedback(){ const { data, error } = await sb.from('feedback').select('*').order('created_at',{ascending:false}).limit(300); if (error) throw error;
     const ids=[...new Set((data||[]).map(x=>x.user_id))]; const names={}; if (ids.length) await fetchProfiles(ids, names); return { rows:data||[], names }; },
   async updateFeedback(id, patch){ const { error } = await sb.from('feedback').update(patch).eq('id', id); if (error) throw error; },
+  async ratingStats(){ const { data, error } = await sb.rpc('recipe_rating_stats'); if (error) throw error; return data||[]; },
+  async listRatings(rid){ const { data, error } = await sb.from('recipe_ratings').select('recipe_id,user_id,stars,comment,updated_at').eq('recipe_id', rid).order('updated_at',{ascending:false}).limit(100); if (error) throw error;
+    const ids=[...new Set((data||[]).map(x=>x.user_id))]; const names={}; if (ids.length) await fetchProfiles(ids, names); return { rows:data||[], names }; },
+  async rate(rid, stars, comment){ const { error } = await sb.from('recipe_ratings').upsert({ recipe_id:rid, user_id:ME.id, stars, comment:comment||null }, { onConflict:'recipe_id,user_id' }); if (error) throw error; },
+  async unrate(rid, uid){ const { error } = await sb.from('recipe_ratings').delete().eq('recipe_id', rid).eq('user_id', uid||ME.id); if (error) throw error; },
   async myPhone(){ const { data } = await sb.from('profile_private').select('phone').eq('user_id', ME.id).maybeSingle(); return data && data.phone || ''; },
   async verifyCode(email, token){
     const { error } = await sb.auth.verifyOtp({ email, token, type:'email' });
@@ -783,6 +788,7 @@ async function loadFromServer(){
   if (!ME.name || (PROFILE_COLS() && (!ME.country || !ME.city))) sheetName();
   setTimeout(maybeNews, 600);
   syncUses();
+  if (POP_OK && api.ratingStats) loadRatingStats();
   if (POP_OK && api.myPhone) api.myPhone().then(ph=>{ ME.phone=ph; }).catch(()=>{});
   if (POP_OK && api.myFeedback) api.myFeedback().then(rows=>{ const seen=+(localStorage.getItem('prep.fbseen.'+ME.id)||0);
     const fresh=rows.filter(r=>r.reply && new Date(r.updated_at).getTime()>seen); if (fresh.length) setTimeout(()=>toast('💬 '+tr('The admin replied to your message — see Settings → Contact us')), 1500); }).catch(()=>{});
@@ -1062,11 +1068,33 @@ function guessLoc(key, aisle){
   aisle=aisle||aisleOf(key, new Set());
   return aisle==='Frozen'? 'freezer' : ['Produce','Meat & Seafood','Dairy & Eggs'].includes(aisle)? 'fridge' : 'pantry';
 }
-function addHome(names, loc){
+function daysLeft(exp){ if (!exp) return null; return Math.round((parseYmd(exp)-parseYmd(ymd(new Date())))/864e5); }
+function expiringItems(within){ return pantry().filter(x=>x.exp && daysLeft(x.exp)<=within).sort((a,b)=>a.exp.localeCompare(b.exp)); }
+function expBadge(x){
+  const d=daysLeft(x.exp); if (d==null) return '';
+  const cls=d<0? 'bad' : d<=3? 'soon' : 'ok';
+  const txt=d<0? tr('expired') : d===0? tr('today') : d===1? tr('tomorrow') : d<=7? `${d} ${tr('days')}` : parseYmd(x.exp).toLocaleDateString(LANG==='pt'?'pt-PT':'en-US',{day:'numeric',month:'short'});
+  return `<span class="exp ${cls}">${d<=3?'⏰ ':''}${esc(txt)}</span>`;
+}
+// recipes that use the ingredients that are running out
+function useFirstRecipes(items){
+  const keys=items.map(x=>normName(parseIng(x.name).name||x.name)||normName(x.name)).filter(Boolean);
+  return cookable('').map(c=>{ const r=c.r, orig=r.ingredients||[], shown=V(r).ingredients||orig; let hits=0;
+      shown.forEach((line,i)=>{ const a=parseIng(line), b=parseIng(orig[i]||''); if (haveMatch(a.key,keys)||haveMatch(b.key,keys)) hits++; });
+      return {...c, hits}; }).filter(c=>c.hits).sort((a,b)=>b.hits-a.hits || b.score-a.score).slice(0,6);
+}
+function sheetExp(id){
+  const x=pantry().find(y=>y.id===id); if (!x) return; UI.expFor=id;
+  openSheet(`<h2 data-notr>📅 ${esc(x.name)}</h2><p class="sub">${tr('When does it go off? Prep warns you 3 days before and suggests recipes to use it.')}</p>
+    <form data-f="homeExp"><input class="field mt" type="date" name="exp" value="${esc(x.exp||'')}">
+    <div class="row mt" style="gap:8px"><button class="btn primary block" type="submit">${tr('Save')}</button></div></form>
+    ${x.exp? `<div class="row mt" style="justify-content:center"><button class="btn ghost sm" data-a="expClear" data-id="${esc(id)}">${tr('Remove date')}</button></div>`:''}`, {kind:'exp'});
+}
+function addHome(names, loc, exp){
   const P=pantry(), keys=new Set(homeKeys()); let n=0;
   for (let raw of names){ raw=String(raw||'').trim(); if (!raw) continue;
     const k=normName(parseIng(raw).name||raw)||normName(raw); if (!k || keys.has(k)) continue;
-    keys.add(k); P.push({id:uid('h'), name:raw.replace(/^\w/,c=>c.toUpperCase()), loc:loc||guessLoc(k), added:Date.now()}); n++; }
+    keys.add(k); const it={id:uid('h'), name:raw.replace(/^\w/,c=>c.toUpperCase()), loc:loc||guessLoc(k), added:Date.now()}; if (exp) it.exp=exp; P.push(it); n++; }
   if (n) persist('settings'); return n;
 }
 // Rank saved recipes by how much of them you already have
@@ -1095,7 +1123,17 @@ function viewHome(){
   html+=`<form class="day" data-f="homeAdd" style="padding:12px">
     <div class="seg">${LOCS.map(([k,l,e])=>`<button type="button" data-a="hLoc" data-v="${k}" class="${k===loc?'on':''}" data-notr>${e} ${locLabel(k)}</button>`).join('')}</div>
     <div class="row mt" style="gap:8px"><input id="homeIn" class="search" style="flex:1" placeholder="${tr('e.g. chicken, eggs, spinach')}" autocomplete="off"><button class="btn primary" type="submit">${tr('Add')}</button></div>
-    <p class="note" style="margin-top:6px">${tr('Separate several with commas.')}</p></form>`;
+    <div class="row mt" style="gap:8px;align-items:center"><label for="homeExpIn" class="meta" style="white-space:nowrap">📅 ${tr('Use by (optional)')}</label><input id="homeExpIn" class="field" type="date" style="flex:1;padding:8px 10px"></div>
+    <p class="note" style="margin-top:6px">${tr('Separate several with commas. The date applies to everything you add now.')}</p></form>`;
+  const urgent=expiringItems(3);
+  if (urgent.length){
+    const recs=useFirstRecipes(urgent);
+    html+=`<div class="day usefirst"><div class="day-h"><div class="d">⏰ ${tr('USE FIRST')} <b>${urgent.length}</b></div></div>
+      <div class="tags" style="flex-wrap:wrap;padding:4px 0 2px">${urgent.map(x=>`<button class="tag" data-a="hExp" data-id="${x.id}" data-notr>${esc(x.name)} ${expBadge(x)}</button>`).join('')}</div>
+      ${recs.length? `<div class="list mt">${recs.map(({r,hits,have,total})=>`<div class="gi" data-a="openRecipe" data-id="${esc(r.id)}"><div class="thumb" style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;${artStyle(r.photo,r.id)}">${r.photo?'':recipeEmoji(r)}</div>
+        <div class="nm"><span data-notr>${esc(V(r).title)}</span><small>${tr('Uses')} ${hits} ${tr(hits===1?'of these':'of these')} · ${tr('you have')} ${have}/${total}</small></div><button class="btn sm" data-a="planRecipe" data-id="${esc(r.id)}">${tr('Plan it')}</button></div>`).join('')}</div>`
+      : `<p class="note">${tr('None of your recipes use these yet.')}${AI_ON? ' '+tr('Try “Create recipe” below.'):''}</p>`}</div>`;
+  }
   if (!P.length){
     html+=`<div class="empty"><div class="e">🧺</div><h3>${tr('Nothing listed yet')}</h3><p>${tr('Add what’s in your fridge, pantry and freezer. After shopping, you can also add everything you ticked on the grocery list in one tap.')}</p></div>`;
     return html;
@@ -1104,7 +1142,7 @@ function viewHome(){
     const items=P.filter(x=>(x.loc||'pantry')===k).sort((a,b)=>a.name.localeCompare(b.name));
     if (!items.length) continue;
     html+=`<div class="day"><div class="day-h"><div class="d" data-notr>${e} ${locLabel(k).toUpperCase()} <b>${items.length}</b></div><button class="mini" style="width:auto;padding:0 10px;font-size:12px" data-a="hClear" data-v="${k}">${tr('Clear')}</button></div>
-      <div class="tags" style="flex-wrap:wrap;padding:4px 0 2px">${items.map(x=>`<span class="tag" data-notr style="display:inline-flex;gap:6px;align-items:center">${esc(x.name)}<button data-a="hMove" data-id="${x.id}" aria-label="Move" style="border:0;background:none;padding:0;cursor:pointer;font-size:12px">↔</button><button data-a="hDel" data-id="${x.id}" aria-label="Remove" style="border:0;background:none;padding:0;cursor:pointer;color:var(--muted)">✕</button></span>`).join('')}</div></div>`;
+      <div class="tags" style="flex-wrap:wrap;padding:4px 0 2px">${items.map(x=>`<span class="tag" data-notr style="display:inline-flex;gap:6px;align-items:center">${esc(x.name)}${expBadge(x)}<button data-a="hExp" data-id="${x.id}" aria-label="Use-by date" style="border:0;background:none;padding:0;cursor:pointer;font-size:12px">📅</button><button data-a="hMove" data-id="${x.id}" aria-label="Move" style="border:0;background:none;padding:0;cursor:pointer;font-size:12px">↔</button><button data-a="hDel" data-id="${x.id}" aria-label="Remove" style="border:0;background:none;padding:0;cursor:pointer;color:var(--muted)">✕</button></span>`).join('')}</div></div>`;
   }
   // What can I make
   const type=UI.htype||'';
@@ -1132,7 +1170,8 @@ async function homeAI(){
   btn.disabled=true; btn.innerHTML='<span class="spin"></span> '+tr('Creating…');
   try{
     const avoid=allRecipes().map(r=>V(r).title).slice(0,40);
-    const val=await api.ai('pantry', { items:pantry().map(x=>x.name), meal:UI.hmeal||'main', strict, lang:LANG, servings:S.settings.servings>1? 4 : 2, avoid });
+    const urg=new Set(expiringItems(3).map(x=>x.id));
+    const val=await api.ai('pantry', { items:pantry().slice().sort((a,b)=>(urg.has(b.id)?1:0)-(urg.has(a.id)?1:0)).map(x=>urg.has(x.id)? x.name+' (USE FIRST — expires soon)' : x.name), meal:UI.hmeal||'main', strict, lang:LANG, servings:S.settings.servings>1? 4 : 2, avoid });
     if (!val || val.error) throw new Error((val&&val.error)||'No recipe');
     const r=recipeFromAI(val); r.tags=[...new Set([...(r.tags||[]), LANG==='pt'?'despensa':'pantry'])]; r.lang=LANG;
     sheetEditor(r); toast(tr('Check it over, then save'));
@@ -1212,6 +1251,7 @@ function weekMacros(week){
   const nd=days.size||1;
   return `<div class="day"><div class="day-h"><div class="d">WEEK TOTAL <b>· per person</b></div><span class="daymac">${meals} meal${meals===1?'':'s'}</span></div>
     ${macroTiles({cal:t.cal,p:t.p,c:t.c,f:t.f}).replace('class="macros"','class="macros" style="margin-top:4px"')}
+    ${goals().kcal? `<div class="mfine">🎯 ${tr('Goal')}: <b>${goals().kcal.toLocaleString()} kcal${goals().protein? ' · '+goals().protein+'g protein':''}</b> · <a href="#" data-a="goalsOpen">${tr('change')}</a></div>`:''}
     <div class="mfine">Average per planned day (${nd}): <b>${Math.round(t.cal/nd).toLocaleString()} kcal · ${Math.round(t.p/nd)}g protein · ${Math.round(t.c/nd)}g carbs · ${Math.round(t.f/nd)}g fat</b>.
     Counts one serving of every meal, leftovers included${miss? ` · ${miss} meal${miss===1?'':'s'} without macros not counted`:''}.</div></div>`;
 }
@@ -1226,13 +1266,18 @@ function viewPlan(){
       <small>${servings} servings · ${filled}/7 days planned</small><div class="bar"><i style="width:${Math.round(filled/7*100)}%"></i></div></div>
       <div style="display:flex;flex-direction:column;gap:6px"><button class="btn lime sm" data-a="autoplan">✨ Auto-plan</button>
       ${meals.length? `<button class="btn sm" style="background:rgba(255,255,255,.12);color:#fff;box-shadow:none" data-a="tab" data-t="grocery">🛒 List</button>`:''}</div></div>`;
+  const urgent=expiringItems(3);
+  if (urgent.length) html+=`<div class="macro-box" style="margin:0 0 10px"><span>⏰ ${urgent.length} ${tr(urgent.length===1?'ingredient at home is running out':'ingredients at home are running out')}: <span data-notr>${esc(urgent.slice(0,3).map(x=>x.name).join(', '))}${urgent.length>3?'…':''}</span></span><button class="btn lime sm" data-a="tab" data-t="home">${tr('See recipes')}</button></div>`;
   html+=weekMacros(week);
+  const G0=goals(); if (!G0.kcal && !G0.protein && meals.length) html+=`<p class="note" style="text-align:right;margin:-4px 0 8px"><a href="#" data-a="goalsOpen">🎯 ${tr('Set daily macro goals')}</a></p>`;
   week.days.forEach((list,di)=>{
     const dk=addDays(UI.week,di); const d=parseYmd(dk);
     const items=[...list].sort((a,b)=>slotIdx(a.slot)-slotIdx(b.slot));
     let kc=0, pr=0, miss=0; items.filter(e=>!e.batch).forEach(e=>{ const m=S.recipes[e.rid] && S.recipes[e.rid].macros; if (m){ kc+=m.cal; pr+=m.p; } else miss++; });
+    const G=goals();
     const dm = kc? `<span class="daymac" title="Per person, one serving of each meal">≈ ${Math.round(kc).toLocaleString()} kcal · ${Math.round(pr)}g protein${miss?' +':''}</span>` : '';
-    html+=`<div class="day ${dk===todayKey?'today':''}"><div class="day-h"><div class="d">${DAYS[di].toUpperCase()} <b>${d.getDate()}</b>${di===0?' <span class="pill left">Prep day</span>':''}${dk===todayKey?' <span class="pill">Today</span>':''}</div>${dm}</div>`;
+    const gb = kc && (G.kcal||G.protein)? `<div class="gbars">${goalBar(kc,G.kcal,' kcal','🔥')}${goalBar(pr,G.protein,' g','💪')}</div>` : '';
+    html+=`<div class="day ${dk===todayKey?'today':''}"><div class="day-h"><div class="d">${DAYS[di].toUpperCase()} <b>${d.getDate()}</b>${di===0?' <span class="pill left">Prep day</span>':''}${dk===todayKey?' <span class="pill">Today</span>':''}</div>${G.kcal||G.protein? '' : dm}</div>${gb}`;
     for (const e of items){
       const r=S.recipes[e.rid];
       const title=r? V(r).title : 'Deleted recipe';
@@ -1245,6 +1290,7 @@ function viewPlan(){
     }
     html+=`<button class="add-meal" data-a="addMeal" data-di="${di}">＋ Add meal</button></div>`;
   });
+  html+=`<div class="row wrap" style="justify-content:center;margin-top:6px;gap:8px">${week.days.some(l=>l.length)? `<button class="btn sm" data-a="tplSave">💾 ${tr('Save as template')}</button>`:''}<button class="btn sm" data-a="tplOpen">📋 ${tr('Templates')}${templates().length? ' · '+templates().length:''}</button></div>`;
   if (week.days.some(l=>l.length)) html+=`<div class="row wrap" style="justify-content:center;margin-top:6px;gap:8px"><button class="btn sm" data-a="calOpen">📅 ${tr('Add to calendar')}</button>${isIOS()? `<button class="btn sm" data-a="healthWeek">❤️ ${tr('Apple Health')}</button>`:''}<button class="btn ghost sm" data-a="clearWeek">Clear this week</button></div>`;
   return html;
 }
@@ -1281,7 +1327,7 @@ function viewRecipes(){
   const popSet=new Set(popRank());
   html+=`<div class="grid">`+list.map(r=>`<button class="rcard" data-a="openRecipe" data-id="${esc(r.id)}">
       <div class="img" style="${artStyle(r.photo,r.id)}">${r.photo?'':recipeEmoji(r)}${isFav(r)?'<span class="fav">★</span>':''}${statusBadge(r)}${popSet.has(r.id)?`<span class="pbadge" data-notr>🔥 ${LANG==='pt'?'Popular':'Popular'}</span>`:''}</div>
-      <div class="body"><b data-notr>${esc(V(r).title)}</b>${popCount(r)>=2? `<small class="pop">👥 ${popCount(r)} ${tr('people made it')}</small>`:''}<small>${mealTypes(r).map(typeLabel).join(' · ')} · ${r.time? esc(r.time)+' min':(r.servings||'?')+' serv.'}</small>${r.macros?`<small style="display:block;color:var(--green2);font-weight:700">${macroLine(r.macros)}</small>`:''}</div></button>`).join('')+`</div>`;
+      <div class="body"><b data-notr>${esc(V(r).title)}</b>${RATING[r.id]? `<small class="rt">${starsHTML(RATING[r.id].avg,12)} ${RATING[r.id].avg.toFixed(1)} (${RATING[r.id].n})</small>`:''}${popCount(r)>=2? `<small class="pop">👥 ${popCount(r)} ${tr('people made it')}</small>`:''}<small>${mealTypes(r).map(typeLabel).join(' · ')} · ${r.time? esc(r.time)+' min':(r.servings||'?')+' serv.'}</small>${r.macros?`<small style="display:block;color:var(--green2);font-weight:700">${macroLine(r.macros)}</small>`:''}</div></button>`).join('')+`</div>`;
   return html;
 }
 
@@ -1430,6 +1476,7 @@ function sheetRecipe(id, servingsOverride, keepScroll){
   openSheet(`${r.photo? `<div class="photo-hero" style="${artStyle(r.photo,r.id)}"></div>`:''}<div class="hero">${r.photo?'':`<div class="thumb" style="background:${tint(r.id)}">${recipeEmoji(r)}</div>`}
       <div><h2 style="margin:0" data-notr>${esc(r.title)}</h2><div class="meta">${mealTypes(r).map(typeLabel).join(' · ')}${r.time? ' · '+esc(r.time)+' min':''}${(r.tags||[]).length? ' · '+(r.tags||[]).map(esc).join(' · '):''}</div>${langNote}</div></div>
     <div class="row wrap"><button class="btn primary sm" data-a="planRecipe" data-id="${esc(r.id)}">🗓️ Add to plan</button>
+      ${(r.steps||[]).length? `<button class="btn lime sm" data-a="cook" data-id="${esc(r.id)}">👩‍🍳 ${tr('Cook mode')}</button>`:''}
       <button class="btn sm" data-a="fav" data-id="${esc(r.id)}">${isFav(r0)?'★ Favorite':'☆ Favorite'}</button>
       ${canWrite(r0)? `<button class="btn sm" data-a="editRecipe" data-id="${esc(r.id)}">✏️ Edit</button>`:''}
       <button class="btn sm" data-a="copyRecipe" data-id="${esc(r.id)}">📋 Copy</button></div>
@@ -1441,10 +1488,12 @@ function sheetRecipe(id, servingsOverride, keepScroll){
     ${steps? `<h3 class="mt">Steps</h3><ol class="steps" data-notr>${steps}</ol><p class="sub">Tap a step to mark it done.</p>`:''}
     ${r.notes? `<h3 class="mt">Notes</h3><p style="white-space:pre-wrap" data-notr>${esc(r.notes)}</p>`:''}
     ${r.source? `<p class="mt"><a href="${esc(safeUrl(r.source))}" target="_blank" rel="noopener">Original source ↗</a></p>`:''}
+    ${r0.status==='public'? `<div id="rateZone" class="mt">${rateZone(id)}</div>`:''}
     ${r0.status==='public' || isMine(r0)? `<div id="photoZone" class="mt">${photoZone(id)}</div>`:''}
     ${canWrite(r0)? `<div class="mt" id="delZone"><button class="btn danger sm" data-a="askDelete" data-id="${esc(r.id)}">Delete recipe</button></div>`:''}`, {kind:'recipe', id, sv:servingsOverride});
   if (keepScroll) sheet.scrollTop=scroll;
   if ((r0.status==='public' || isMine(r0)) && !PHOTOS[id]) loadPhotos(id);
+  if (r0.status==='public' && RATINGS[id]===undefined) loadRatings(id);
 }
 /* ---- Photos from the community ---- */
 async function loadPhotos(rid){
@@ -1844,6 +1893,7 @@ function sheetAuto(keep){
     ${o.slots.includes('Snack')? vrow('snack','Snack'):''}
     <label class="row mt" style="gap:10px;cursor:pointer"><input type="checkbox" id="autoKeep" ${o.keep?'checked':''} style="width:20px;height:20px"> <span>Keep meals I already planned</span></label>
     <p class="note">${tr('Favorites come up more often and last week’s recipes less often. Batch-cooked recipes alternate between lunch and dinner so you don’t eat the same thing twice in a day. You can swap or move anything after.')}</p>
+    ${goals().kcal||goals().protein? `<p class="note">🎯 ${tr('Using your goals')}: ${goals().kcal? goals().kcal.toLocaleString()+' kcal':''}${goals().kcal&&goals().protein?' · ':''}${goals().protein? goals().protein+'g '+tr('protein'):''}. ${tr('Recipes without macros are picked less often.')}</p>` : `<p class="note"><a href="#" data-a="goalsOpen">🎯 ${tr('Set daily macro goals')}</a> ${tr('and auto-plan will aim for them.')}</p>`}
     <div class="row mt"><button class="btn primary block" data-a="runAuto" ${n?'':'disabled'}>Plan my week</button></div>`, {kind:'auto'});
   if (keep) sheet.scrollTop=scroll;
 }
@@ -1909,7 +1959,7 @@ function sheetSettings(){
     <label class="lb">Default servings per meal</label><input class="field" type="number" min="1" name="servings" value="${esc(S.settings.servings||2)}" inputmode="numeric">
     <label class="lb">Staples you always have (hidden from the main list)</label><input class="field" name="staples" value="${esc(S.settings.staples||'')}">
     <div class="row mt"><button class="btn primary block" type="submit">Save</button></div></form>
-    <div class="row wrap mt" style="gap:8px"><button class="btn sm" data-a="news">✨ ${tr('What’s new')}</button><button class="btn sm" data-a="contact">💬 ${tr('Contact us')}</button><button class="btn sm" data-a="invites">🎟️ ${tr('Invite friends')}</button><button class="btn sm" data-a="pwOpen">🔑 ${tr('Password')}</button>
+    <div class="row wrap mt" style="gap:8px"><button class="btn sm" data-a="goalsOpen">🎯 ${tr('Macro goals')}</button><button class="btn sm" data-a="news">✨ ${tr('What’s new')}</button><button class="btn sm" data-a="contact">💬 ${tr('Contact us')}</button><button class="btn sm" data-a="invites">🎟️ ${tr('Invite friends')}</button><button class="btn sm" data-a="pwOpen">🔑 ${tr('Password')}</button>
     ${ME.isAdmin? `<button class="btn sm" data-a="review">🛡️ ${tr('Approvals')}${reviewCount()? ' · '+reviewCount():''}</button><button class="btn sm" data-a="users">👥 ${tr('Users')}</button><button class="btn sm" data-a="inbox">📥 ${tr('Messages')}${REVIEW.fbNew? ' · '+REVIEW.fbNew:''}</button>`:''}</div>
     <h3 class="mt">Account</h3><p class="note">Signed in as <b>${esc(ME.email)}</b>. ${tr('Your plans are private. Recipes you share become visible to everyone once the admin approves them.')}</p>
     <div class="row mt"><button class="btn ghost sm" data-a="signOut">Sign out</button></div>
@@ -1957,10 +2007,174 @@ async function saveProfileForm(f){
   if (old && old!==avatar && isOurPhoto(old) && old.includes('/'+ME.id+'/')) api.deletePhoto(old).catch(()=>{});
   closeSheet(); toast(tr('Profile saved'));
 }
+/* ============ Cook mode ============ */
+let COOK=null, WAKE=null, COOK_TICK=null, AUDIO=null;
+const TIMER_RX=/(\d+(?:[.,]\d+)?)(?:\s*(?:-|–|a|to|ou|or)\s*(\d+(?:[.,]\d+)?))?\s*(horas?|hours?|hrs?|h|minutos?|minutes?|mins?|min|segundos?|seconds?|secs?|seg|s)\b/gi;
+function stepTimers(text){
+  const out=[]; let m; TIMER_RX.lastIndex=0;
+  while ((m=TIMER_RX.exec(text))){ const n=parseFloat(m[1].replace(',','.')); const u=m[3].toLowerCase();
+    const mult=/^h/.test(u)? 3600 : /^(s|seg|sec)/.test(u)? 1 : 60; const sec=Math.round(n*mult);
+    if (sec>=10 && sec<=6*3600) out.push({sec, label:m[0].trim()}); }
+  return out;
+}
+function fmtClock(sec){ sec=Math.max(0,Math.round(sec)); const h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s=sec%60; return (h? h+':'+String(m).padStart(2,'0') : m)+':'+String(s).padStart(2,'0'); }
+function fmtDur(sec){ return sec>=3600? (Math.round(sec/360)/10+' h').replace('.0','') : sec>=60? Math.round(sec/60)+' min' : sec+' s'; }
+async function wakeOn(){ try{ if ('wakeLock' in navigator && !WAKE) { WAKE=await navigator.wakeLock.request('screen'); WAKE.addEventListener('release', ()=>{ WAKE=null; }); } }catch(e){ WAKE=null; } }
+function wakeOff(){ try{ WAKE && WAKE.release(); }catch(e){} WAKE=null; }
+document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState==='visible' && COOK) wakeOn(); });
+function beep(){
+  try{ AUDIO=AUDIO||new (window.AudioContext||window.webkitAudioContext)(); const t0=AUDIO.currentTime;
+    for (let i=0;i<3;i++){ const o=AUDIO.createOscillator(), g=AUDIO.createGain(); o.frequency.value=880; o.connect(g); g.connect(AUDIO.destination);
+      g.gain.setValueAtTime(0.0001,t0+i*0.45); g.gain.exponentialRampToValueAtTime(0.4,t0+i*0.45+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t0+i*0.45+0.35); o.start(t0+i*0.45); o.stop(t0+i*0.45+0.4); } }catch(e){}
+  try{ navigator.vibrate && navigator.vibrate([300,150,300,150,300]); }catch(e){}
+}
+function startCook(rid, sv){
+  const r0=S.recipes[rid]; if (!r0) return; const r=V(r0);
+  if (!(r.steps||[]).length){ toast(tr('This recipe has no steps yet.')); return; }
+  COOK={rid, i:0, sv:sv||r.servings||1, timers:[], showIng:false};
+  try{ AUDIO=AUDIO||new (window.AudioContext||window.webkitAudioContext)(); AUDIO.resume&&AUDIO.resume(); }catch(e){}
+  // reuse the open sheet's history entry, so Back leaves cooking mode
+  const reuse=SHEET_HIST && !BACK_PENDING;
+  if (UI.sheet){ if (reuse){ SHEET_HIST=false; closeSheet(true); } else closeSheet(); }
+  const el=$('#cook'); el.classList.remove('hide'); document.body.classList.add('cooking'); lockPage(true);
+  if (reuse) COOK.hist=true; else if (!BACK_PENDING){ try{ history.pushState({prepCook:1}, ''); COOK.hist=true; }catch(e){} }
+  wakeOn(); renderCook();
+  clearInterval(COOK_TICK); COOK_TICK=setInterval(tickCook, 1000);
+}
+function stopCook(fromHistory){
+  if (!COOK) return; const hadHist=COOK.hist; COOK=null; clearInterval(COOK_TICK); wakeOff();
+  $('#cook').classList.add('hide'); $('#cook').innerHTML=''; document.body.classList.remove('cooking'); lockPage(false);
+  if (hadHist && !fromHistory){ BACK_PENDING=true; try{ history.back(); }catch(e){ BACK_PENDING=false; } }
+}
+window.addEventListener('popstate', ()=>{ if (COOK && !BACK_PENDING){ if (COOK.timers.some(t=>!t.done)){ try{ history.pushState({prepCook:1}, ''); }catch(e){} toast(tr('A timer is running — tap ✕ to leave cooking mode.')); return; } stopCook(true); } });
+function tickCook(){
+  if (!COOK) return; const now=Date.now(); let fired=false;
+  COOK.timers.forEach(t=>{ if (!t.done && !t.paused && now>=t.end){ t.done=true; fired=true; } });
+  if (fired){ beep(); toast('⏰ '+tr('Time’s up!')); }
+  const z=$('#cookTimers'); if (z) z.innerHTML=cookTimersHTML();
+}
+function cookTimersHTML(){
+  if (!COOK || !COOK.timers.length) return '';
+  const now=Date.now();
+  return COOK.timers.map(t=>{ const left=t.done? 0 : t.paused? t.left : (t.end-now)/1000;
+    return `<div class="ctimer ${t.done?'done':''}"><span>⏱ ${tr('Step')} ${t.step+1} · ${esc(fmtDur(t.sec))}</span><b>${t.done? tr('Done!') : fmtClock(left)}</b>
+      ${t.done? '' : `<button class="cbtn sm" data-a="cookPause" data-id="${t.id}">${t.paused?'▶':'❚❚'}</button>`}<button class="cbtn sm" data-a="cookTimerX" data-id="${t.id}" aria-label="Remove">✕</button></div>`; }).join('');
+}
+function renderCook(){
+  if (!COOK) return; const r0=S.recipes[COOK.rid]; if (!r0) return stopCook(); const r=V(r0);
+  const steps=r.steps||[], i=COOK.i, n=steps.length, txt=steps[i]||'';
+  const timers=stepTimers(txt);
+  const factor=COOK.sv/(r.servings||1);
+  const ings=(r.ingredients||[]).map(line=>{ const p=parseIng(line); return `<li><b>${p.amt!=null? esc(fmtAmount(p.amt*factor,p.unit)):''}</b> <span>${esc(stripQty(line,p))}</span></li>`; }).join('');
+  $('#cook').innerHTML=`<div class="cook-top"><button class="cbtn" data-a="cookClose" aria-label="${esc(tr('Close'))}">✕</button>
+      <div class="cook-title" data-notr>${esc(r.title)}</div><button class="cbtn" data-a="cookIng">${COOK.showIng? tr('Steps') : '🧾 '+tr('Ingredients')}</button></div>
+    <div id="cookTimers" class="cook-timers">${cookTimersHTML()}</div>
+    ${COOK.showIng? `<div class="cook-body"><p class="cook-sub">${tr('For')} ${COOK.sv} ${tr(COOK.sv==1?'portion':'portions')}</p><ul class="cook-ing" data-notr>${ings}</ul></div>` : `
+    <div class="cook-body" id="cookBody">
+      <div class="cook-sub">${tr('Step')} ${i+1} ${tr('of')} ${n}</div>
+      <div class="cook-step" data-notr>${esc(txt)}</div>
+      ${timers.length? `<div class="cook-tbtns">${timers.map(t=>`<button class="cbtn timer" data-a="cookTimer" data-sec="${t.sec}">⏱ ${esc(fmtDur(t.sec))} ▶</button>`).join('')}</div>`:''}
+      ${i+1<n? `<div class="cook-next"><small>${tr('Next')}:</small> <span data-notr>${esc(steps[i+1])}</span></div>` : `<div class="cook-next">🎉 ${tr('Last step — enjoy!')}</div>`}
+    </div>`}
+    <div class="cook-dots">${steps.map((_,k)=>`<i class="${k===i?'on':k<i?'past':''}"></i>`).join('')}</div>
+    <div class="cook-nav"><button class="cbtn big" data-a="cookPrev" ${i===0||COOK.showIng?'disabled':''}>‹ ${tr('Back')}</button>
+      ${i+1<n? `<button class="cbtn big primary" data-a="cookNext" ${COOK.showIng?'disabled':''}>${tr('Next')} ›</button>` : `<button class="cbtn big primary" data-a="cookClose">✓ ${tr('Finish')}</button>`}</div>
+    ${'wakeLock' in navigator? '' : `<p class="cook-note">${tr('Tip: your screen may still dim on this browser — tap it now and then.')}</p>`}`;
+}
+(()=>{ let x0=null,y0=0; const el=document.getElementById('cook'); if (!el) return;
+  el.addEventListener('touchstart', e=>{ if (e.touches.length!==1 || !COOK || COOK.showIng) { x0=null; return; } x0=e.touches[0].clientX; y0=e.touches[0].clientY; }, {passive:true});
+  el.addEventListener('touchend', e=>{ if (x0==null || !COOK) return; const t=e.changedTouches[0]; const dx=t.clientX-x0, dy=t.clientY-y0; x0=null;
+    if (Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5){ const n=(V(S.recipes[COOK.rid]).steps||[]).length; COOK.i=Math.max(0, Math.min(n-1, COOK.i+(dx<0?1:-1))); renderCook(); } }, {passive:true});
+})();
+
+/* ============ Ratings ============ */
+let RATING={}, RATING_OK=false; const RATINGS={};
+function starsHTML(v, size){ const f=Math.round(v*2)/2; let h=''; for (let i=1;i<=5;i++) h+= i<=f? '★' : (i-0.5===f? '⯪' : '☆'); return `<span class="stars" style="font-size:${size||14}px">${h}</span>`; }
+async function loadRatingStats(){ try{ const rows=await api.ratingStats(); RATING={}; rows.forEach(x=>RATING[x.recipe_id]={avg:+x.avg_stars, n:+x.n}); RATING_OK=true; if (!UI.sheet) render(); }catch(e){ RATING_OK=false; } }
+async function loadRatings(rid){
+  try{ const d=await api.listRatings(rid); RATINGS[rid]=d.rows; Object.assign(NAMES, d.names||{});
+    const n=d.rows.length; if (n) RATING[rid]={avg:Math.round(d.rows.reduce((a,x)=>a+x.stars,0)/n*10)/10, n}; else delete RATING[rid]; }
+  catch(e){ RATINGS[rid]=null; }
+  const z=$('#rateZone'); if (z && UI.sheet && UI.sheet.id===rid) z.innerHTML=rateZone(rid);
+}
+function rateZone(rid){
+  const list=RATINGS[rid]; const st=RATING[rid];
+  let h=`<div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">⭐ ${tr('Ratings')}</h3>${st? `<span class="meta">${starsHTML(st.avg,16)} <b>${st.avg.toFixed(1)}</b> · ${st.n}</span>`:''}</div>`;
+  if (list===undefined) return h+`<p class="note">${tr('Loading…')}</p>`;
+  if (list===null) return h+`<p class="note">${tr('Ratings aren’t set up yet — the admin needs to run the update.')}</p>`;
+  const mine=list.find(x=>x.user_id===ME.id); const sel=UI.rateSel!=null && UI.rateFor===rid? UI.rateSel : (mine? mine.stars : 0);
+  h+=`<div class="day mt" style="padding:12px"><div class="meta" style="margin-bottom:4px">${mine? tr('Your rating') : tr('Made it? Rate it')}</div>
+    <div class="rate-pick">${[1,2,3,4,5].map(i=>`<button type="button" class="${i<=sel?'on':''}" data-a="ratePick" data-id="${esc(rid)}" data-v="${i}" aria-label="${i}">★</button>`).join('')}</div>
+    <textarea class="field mt" id="rateNote" maxlength="280" rows="2" placeholder="${esc(tr('A short comment (optional) — e.g. “made it with less salt”'))}">${esc(mine&&mine.comment||'')}</textarea>
+    <div class="row mt" style="gap:8px"><button class="btn primary sm" data-a="rateSave" data-id="${esc(rid)}" ${sel?'':'disabled'}>${mine? tr('Update') : tr('Send rating')}</button>${mine? `<button class="btn ghost sm" data-a="rateDel" data-id="${esc(rid)}" data-u="${esc(ME.id)}">${tr('Remove')}</button>`:''}</div></div>`;
+  const others=list.filter(x=>x.user_id!==ME.id);
+  if (others.length) h+=`<div class="list mt">${others.map(x=>`<div class="gi" style="cursor:default;align-items:flex-start">${avatarHTML(x.user_id,30)}<div class="nm"><span><b data-notr>${esc(NAMES[x.user_id]||tr('A friend'))}</b> ${starsHTML(x.stars,13)}</span>${x.comment? `<small data-notr style="white-space:normal">${esc(x.comment)}</small>`:''}</div>${ME.isAdmin? `<button class="mini" data-a="rateDel" data-id="${esc(rid)}" data-u="${esc(x.user_id)}" title="Remove">🗑</button>`:''}</div>`).join('')}</div>`;
+  return h;
+}
+
+/* ============ Macro goals ============ */
+function goals(){ const g=S.settings.goals||{}; return { kcal:+g.kcal||0, protein:+g.protein||0, carbs:+g.carbs||0, fat:+g.fat||0 }; }
+function goalBar(val, goal, unit, label){
+  if (!goal) return ''; const pct=val/goal; const cls= pct>1.1? 'over' : pct>=0.9? 'ok' : 'under';
+  return `<div class="gbar ${cls}"><div class="gbar-t"><span>${label}</span><b>${Math.round(val).toLocaleString()} / ${goal.toLocaleString()}${unit}</b></div><div class="gbar-b"><i style="width:${Math.min(100,Math.round(pct*100))}%"></i></div></div>`;
+}
+const SLOT_SHARE={Breakfast:0.25, Lunch:0.35, Dinner:0.3, Snack:0.1};
+function goalFit(r, slot, slots){
+  const g=goals(); const m=r.macros; if (!g.kcal && !g.protein) return 1; if (!m || !m.cal) return 0.6;
+  const tot=slots.reduce((a,s)=>a+(SLOT_SHARE[s]||0.25),0)||1; const share=(SLOT_SHARE[slot]||0.25)/tot;
+  let w=1;
+  if (g.kcal){ const target=g.kcal*share; const d=(m.cal-target)/(0.35*target); w*=0.25+1.75*Math.exp(-d*d); }
+  if (g.protein){ const target=g.protein*share; const d=(m.p-target)/(0.5*target); w*=0.5+1.0*Math.exp(-d*d); }
+  return w;
+}
+
+function sheetGoals(){
+  const g=goals();
+  openSheet(`<h2>🎯 ${tr('Daily macro goals')}</h2><p class="sub">${tr('Per person, per day. The plan shows a bar for each day — green when you’re within 10% — and auto-plan picks recipes that fit.')}</p>
+    <form data-f="saveGoals"><div class="grid2">
+      <div><label class="lb">${tr('Calories')} (kcal)</label><input class="field" name="kcal" type="number" min="0" max="10000" inputmode="numeric" value="${g.kcal||''}" placeholder="2000"></div>
+      <div><label class="lb">${tr('Protein')} (g)</label><input class="field" name="protein" type="number" min="0" max="600" inputmode="numeric" value="${g.protein||''}" placeholder="150"></div>
+      <div><label class="lb">${tr('Carbs')} (g)</label><input class="field" name="carbs" type="number" min="0" max="1500" inputmode="numeric" value="${g.carbs||''}"></div>
+      <div><label class="lb">${tr('Fat')} (g)</label><input class="field" name="fat" type="number" min="0" max="600" inputmode="numeric" value="${g.fat||''}"></div></div>
+    <p class="note">${tr('Leave a box empty to not track it. Not sure what to aim for? A doctor or nutritionist can help you set them.')}</p>
+    <div class="row mt"><button class="btn primary block" type="submit">${tr('Save goals')}</button></div></form>`, {kind:'goals'});
+}
+/* ============ Week templates ============ */
+function templates(){ if (!Array.isArray(S.settings.templates)) S.settings.templates=[]; return S.settings.templates; }
+function sheetSaveTemplate(){
+  openSheet(`<h2>💾 ${tr('Save this week as a template')}</h2><p class="sub">${tr('Reuse it later in any week with one tap.')}</p>
+    <form data-f="saveTpl"><input class="field mt" name="name" maxlength="40" required placeholder="${esc(tr('e.g. High-protein week'))}">
+    <div class="row mt"><button class="btn primary block" type="submit">${tr('Save template')}</button></div></form>`, {kind:'saveTpl'});
+}
+function sheetTemplates(){
+  const T=templates();
+  let h=`<h2>📋 ${tr('Week templates')}</h2><p class="sub">${tr('Put a saved week into')} <b>${esc(tr(relWeek(UI.week)))}</b> (${esc(weekLabel(UI.week))}).</p>`;
+  if (!T.length) h+=`<div class="empty"><div class="e">📋</div><p>${tr('No templates yet. Plan a week you like, then tap “Save as template” on the Plan page.')}</p></div>`;
+  else h+=`<div class="list">${T.map(t=>{ const es=t.days.flat(); const meals=es.filter(e=>!e.batch).length; const names=[...new Set(es.map(e=>S.recipes[e.rid]? V(S.recipes[e.rid]).title : null).filter(Boolean))];
+    return `<div class="gi" style="cursor:default;align-items:flex-start;flex-direction:column;gap:6px"><div class="row" style="justify-content:space-between;width:100%"><b data-notr>${esc(t.name)}</b><small class="meta">${meals} ${tr('meals')}</small></div>
+      <small class="meta" data-notr style="white-space:normal">${esc(names.slice(0,5).join(' · '))}${names.length>5?' …':''}</small>
+      <div class="row wrap" style="gap:6px"><button class="btn primary sm" data-a="tplUse" data-id="${esc(t.id)}" data-m="replace">${tr('Use (replace week)')}</button><button class="btn sm" data-a="tplUse" data-id="${esc(t.id)}" data-m="add">${tr('Add to week')}</button><button class="btn ghost sm" data-a="tplDel" data-id="${esc(t.id)}">🗑</button></div></div>`; }).join('')}</div>`;
+  openSheet(h, {kind:'templates'});
+}
+function applyTemplate(t, mode){
+  const week=getWeek(UI.week,true); if (mode==='replace') week.days=week.days.map(()=>[]);
+  const map={}; let n=0, skipped=0;
+  t.days.forEach((l,d)=>l.forEach(e=>{ if (e.batch) map[e.id]=uid('e'); }));
+  t.days.forEach((l,d)=>l.forEach(e=>{ if (!S.recipes[e.rid]){ skipped++; return; } const x={...e, id: e.batch? map[e.id] : uid('e')}; if (e.of) x.of=map[e.of]; delete x.auto; week.days[d].push(x); if (!e.batch) n++; }));
+  persist('plan'); closeSheet(); toast(`📋 ${n} ${tr('meals added')}${skipped? ' · '+skipped+' '+tr('skipped (recipe deleted)'):''}`);
+}
+
 /* ============ What's new ============ */
 // Newest first. Add an entry with every release that brings something people should know about.
 // id = release date (YYYY-MM-DD, plus a letter if there are two in one day). Everyone sees each entry once.
 const WHATS_NEW=[
+  { id:'2026-11-28c', items:[
+    ['👩‍🍳','Modo cozinhar: os passos em letra grande, um de cada vez, com temporizadores (“⏱ 20 min ▶”) e o ecrã sempre ligado. Abre uma receita e toca em Modo cozinhar.','Cook mode: big steps, one at a time, with timers (“⏱ 20 min ▶”) and the screen kept on. Open a recipe and tap Cook mode.'],
+    ['⭐','Avalia as receitas com estrelas e um comentário curto, e vê o que os outros acharam.','Rate recipes with stars and a short comment, and see what others thought.'],
+    ['⏰','Em casa: junta a validade aos ingredientes. O Prep avisa o que está a acabar e sugere receitas para o usares.','At home: add use-by dates. Prep warns you what is running out and suggests recipes to use it.'],
+    ['🎯','Metas de macros: define as calorias e a proteína por dia e vê uma barra em cada dia do plano. O plano automático tenta chegar lá.','Macro goals: set daily calories and protein and see a bar on each day of the plan. Auto-plan aims for them.'],
+    ['📋','Semanas modelo: guarda uma semana que correu bem e reutiliza-a com um toque.','Week templates: save a week that worked and reuse it with one tap.'],
+  ]},
   { id:'2026-11-28b', items:[
     ['🔍','A pesquisa tem um ✕ para apagar tudo de uma vez.','Search has an ✕ to clear it in one tap.'],
     ['🟡','Ao planear uma receita, as refeições que já tens nessa semana aparecem marcadas na grelha.','When you plan a recipe, meals you already have that week are marked in the grid.'],
@@ -2043,7 +2257,7 @@ function runAuto(){
       const picks=[];
       for (let i=0;i<kP;i++){
         let cand=pool.filter(r=>!picks.includes(r) && !chosenAll.has(r.id)); if (!cand.length) cand=pool.filter(r=>!picks.includes(r)); if (!cand.length) cand=pool;
-        const r=weightedPick(cand, cand.map(x=>scoreFor(x,usedTags,prev))); picks.push(r); chosenAll.add(r.id); (r.tags||[]).forEach(t=>usedTags.add(t));
+        const r=weightedPick(cand, cand.map(x=>scoreFor(x,usedTags,prev)*goalFit(x, slots[0], o.slots))); picks.push(r); chosenAll.add(r.id); (r.tags||[]).forEach(t=>usedTags.add(t));
       }
       // alternate recipes meal by meal (lunch A, dinner B, lunch A…)
       const byRecipe=picks.map(()=>[]); cellsP.forEach((c,j)=>byRecipe[j%picks.length].push(c));
@@ -2063,7 +2277,9 @@ function runAuto(){
   persist('plan'); persist('settings');
   closeSheet();
   if (missing.length) toast(`${tr('No recipes yet for')}: ${missing.join(', ')}`);
-  else toast(`Planned ${planned} meal${planned===1?'':'s'} 🎉`);
+  else { const G=goals(); let msg=`Planned ${planned} meal${planned===1?'':'s'} 🎉`;
+    if (G.kcal){ const ds=days.map(d=>dayTotals(UI.week,d)).filter(t=>t.kcal); if (ds.length){ const avg=Math.round(ds.reduce((a,t)=>a+t.kcal,0)/ds.length); msg+=` · ≈ ${avg.toLocaleString()} / ${G.kcal.toLocaleString()} kcal ${tr('a day')}`; } }
+    toast(msg); }
 }
 function swapEntry(di,id){
   const week=getWeek(UI.week,true); const e=week.days[di].find(x=>x.id===id); if (!e) return;
@@ -2323,6 +2539,25 @@ const A={
   profile:()=>sheetProfile(false),
   invites:()=>sheetInvites(),
   contact:()=>sheetContact(),
+  cook:t=>startCook(t.dataset.id, UI.sheet && UI.sheet.sv),
+  cookClose:()=>{ if (COOK && COOK.timers.some(t=>!t.done) && !confirm(tr('A timer is still running. Leave cooking mode?'))) return; stopCook(); },
+  cookNext:()=>{ if (!COOK) return; COOK.i++; renderCook(); },
+  cookPrev:()=>{ if (!COOK) return; COOK.i=Math.max(0,COOK.i-1); renderCook(); },
+  cookIng:()=>{ if (!COOK) return; COOK.showIng=!COOK.showIng; renderCook(); },
+  cookTimer:t=>{ if (!COOK) return; const sec=+t.dataset.sec; COOK.timers.push({id:uid('t'), step:COOK.i, sec, end:Date.now()+sec*1000}); try{ AUDIO&&AUDIO.resume&&AUDIO.resume(); }catch(e){} tickCook(); toast('⏱ '+fmtDur(sec)+' — '+tr('timer started')); },
+  cookPause:t=>{ const x=COOK&&COOK.timers.find(y=>y.id===t.dataset.id); if (!x) return; if (x.paused){ x.end=Date.now()+x.left*1000; x.paused=false; } else { x.left=(x.end-Date.now())/1000; x.paused=true; } tickCook(); },
+  cookTimerX:t=>{ if (!COOK) return; COOK.timers=COOK.timers.filter(y=>y.id!==t.dataset.id); tickCook(); },
+  ratePick:t=>{ UI.rateFor=t.dataset.id; UI.rateSel=+t.dataset.v; const note=($('#rateNote')||{}).value; const z=$('#rateZone'); z.innerHTML=rateZone(t.dataset.id); if (note!=null) $('#rateNote').value=note; },
+  rateSave:async t=>{ const rid=t.dataset.id; const list=RATINGS[rid]||[]; const mine=list.find(x=>x.user_id===ME.id); const stars=UI.rateFor===rid && UI.rateSel? UI.rateSel : mine&&mine.stars; if (!stars) return;
+    t.disabled=true; try{ await api.rate(rid, stars, ($('#rateNote').value||'').trim()); UI.rateSel=null; toast('⭐ '+tr('Thanks for rating!')); await loadRatings(rid); if (!UI.sheet) render(); }catch(e){ t.disabled=false; toast(tr('Couldn’t do that — try again.')); } },
+  rateDel:async t=>{ const rid=t.dataset.id, u=t.dataset.u; if (!t.dataset.sure){ t.dataset.sure='1'; t.textContent=tr('Tap again'); return; } try{ await api.unrate(rid, u); UI.rateSel=null; await loadRatings(rid); }catch(e){ toast(tr('Couldn’t do that — try again.')); } },
+  goalsOpen:()=>sheetGoals(),
+  hExp:t=>sheetExp(t.dataset.id),
+  expClear:t=>{ const x=pantry().find(y=>y.id===t.dataset.id); if (x){ delete x.exp; persist('settings'); } closeSheet(); },
+  tplSave:()=>sheetSaveTemplate(),
+  tplOpen:()=>sheetTemplates(),
+  tplUse:t=>{ const tp=templates().find(x=>x.id===t.dataset.id); if (!tp) return; const wk=getWeek(UI.week,false); if (t.dataset.m==='replace' && wk.days.some(l=>l.length) && !confirm(tr('Replace everything planned this week?'))) return; applyTemplate(tp, t.dataset.m); },
+  tplDel:t=>{ if (!t.dataset.sure){ t.dataset.sure='1'; t.textContent=tr('Tap again'); return; } S.settings.templates=templates().filter(x=>x.id!==t.dataset.id); persist('settings'); sheetTemplates(); },
   clearQ:()=>{ UI.q=''; render(); const q=$('#q'); if (q) q.focus(); },
   clearPickQ:()=>{ const q=$('#pickQ'); if (!q) return; q.value=''; $('#pickList').innerHTML=pickList(''); q.parentElement.querySelector('.sclear').classList.add('hide'); q.focus(); },
   news:()=>sheetNews(true),
@@ -2565,13 +2800,19 @@ document.addEventListener('submit', ev=>{
   const f=ev.target; const k=f.dataset.f; if (!k) return; ev.preventDefault();
   if (k==='saveRecipe') saveRecipeFromForm(f);
   if (k==='homeAdd'){ const inp=$('#homeIn'); const v=inp.value.trim(); if (!v) return;
-    const n=addHome(v.split(/[,;\n]+/), UI.hloc||'fridge'); inp.value=''; render(); const i2=$('#homeIn'); if (i2) i2.focus(); if (!n) toast(tr('Already on the list')); return; }
+    const exp=($('#homeExpIn')||{}).value||''; const n=addHome(v.split(/[,;\n]+/), UI.hloc||'fridge', exp); inp.value=''; render(); const i2=$('#homeIn'); if (i2) i2.focus(); if (!n) toast(tr('Already on the list')); return; }
   if (k==='addExtra'){ const inp=$('#extra'); const v=inp.value.trim(); if (!v) return;
     const list=S.grocery.extras[UI.week]||(S.grocery.extras[UI.week]=[]); list.push({id:uid('x'), text:v}); persist('grocery'); inp.value=''; render(); }
   if (k==='calSave'){ const fd=new FormData(f); const times={}; for (const s of ['Breakfast','Lunch','Snack','Dinner','Prep']) times[s]=String(fd.get('t-'+s)||DEFAULT_TIMES[s]);
     S.settings.mealTimes=times; persist('settings'); UI.cal={prep:!!fd.get('prep'), alarm:!!fd.get('alarm')};
     downloadFile(`prep-${UI.week}.ics`, buildICS(UI.week, UI.cal), 'text/calendar'); toast(tr('Calendar file ready')); return; }
   if (k==='saveProfile'){ saveProfileForm(f); return; }
+  if (k==='saveGoals'){ const fd=new FormData(f); const g={}; ['kcal','protein','carbs','fat'].forEach(x=>{ const v=Math.max(0, parseInt(fd.get(x))||0); if (v) g[x]=v; }); S.settings.goals=g; persist('settings'); closeSheet(); toast('🎯 '+tr('Goals saved')); return; }
+  if (k==='saveTpl'){ const name=String(new FormData(f).get('name')||'').trim(); if (!name) return; const w=getWeek(UI.week,false);
+    const days=w.days.map(l=>l.map(e=>{ const {auto, ...x}=e; return JSON.parse(JSON.stringify(x)); }));
+    const T=templates(); const ex=T.find(x=>x.name.toLowerCase()===name.toLowerCase()); if (ex){ ex.days=days; ex.updated=Date.now(); } else T.unshift({id:uid('tpl'), name, days, created:Date.now()});
+    if (T.length>30) T.length=30; persist('settings'); closeSheet(); toast('💾 '+tr('Template saved')); return; }
+  if (k==='homeExp'){ const fd=new FormData(f); const x=pantry().find(y=>y.id===UI.expFor); if (x){ const v=String(fd.get('exp')||''); if (v) x.exp=v; else delete x.exp; persist('settings'); } closeSheet(); return; }
   if (k==='sendFb'){ const btn=f.querySelector('button[type=submit]'); const message=String(new FormData(f).get('message')||'').trim(); if (!message) return;
     btn.disabled=true; btn.innerHTML='<span class="spin"></span>';
     (async()=>{ let shot=null;
