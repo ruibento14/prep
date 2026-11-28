@@ -8,4 +8,5 @@ window.PREP_CONFIG = {
   shortcutLinks: {
     compras: 'https://www.icloud.com/shortcuts/719369d956c8402ea5dbb52d351630f0',
     health:  'https://www.icloud.com/shortcuts/f2e454f2a7eb4cc6a4c24b406189fd60'
+    }
 };
