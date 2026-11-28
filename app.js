@@ -16,7 +16,18 @@ const PT = {
   // navigation & headers
   'Plan':'Plano','Recipes':'Receitas','Groceries':'Compras','Meal plan':'Plano de refeições','Settings':'Definições',
   '☁︎ Synced':'☁︎ Sincronizado','⏳ Offline':'⏳ Offline','Changes are saved on this phone and will sync when you’re back online':'As alterações ficam guardadas neste telemóvel e sincronizam quando voltares a ter ligação',
-  'This week':'Esta semana','Reminders':'Lembretes','Print':'Imprimir','Nothing left to buy':'Já não falta comprar nada','Maybe at home — check':'Talvez tenhas em casa — confirma','Basics — check':'Básicos — confirma','Cooking this week':'A cozinhar esta semana','Reminders shortcut name':'Nome do atalho dos Lembretes','At home':'Em casa',
+  'This week':'Esta semana','All':'Todas','Favorites':'Favoritas','Added by me':'Adicionadas por mim','Only you':'Só tu','Waiting for approval':'À espera de aprovação','Not approved':'Não aprovada',
+  'Added by':'Adicionada por','Visible to everyone':'Visível para todos','Visible to everyone. If you change it, it goes back for approval.':'Visível para todos. Se a alterares, volta a precisar de aprovação.',
+  'Waiting for the admin to approve it. Only you can see it for now.':'À espera que o admin a aprove. Para já, só tu a vês.','Not approved. Fix it and send it again.':'Não foi aprovada. Corrige-a e envia outra vez.',
+  'Only you can see this recipe.':'Só tu vês esta receita.','Share with everyone':'Partilhar com todos','It becomes visible after the admin approves it.':'Fica visível depois de o admin aprovar.',
+  'Your recipes are visible to everyone.':'As tuas receitas ficam visíveis para todos.','Sent to the admin for approval':'Enviada ao admin para aprovação','Saved — now approve it':'Guardada — agora aprova-a',
+  'Add your photo':'Adicionar a tua foto','Photos from others':'Fotos de outros utilizadores','Loading…':'A carregar…','No photos yet. Made it? Add yours — it shows up once the admin approves it.':'Ainda não há fotos. Fizeste esta receita? Adiciona a tua — aparece depois de o admin aprovar.',
+  'You':'Tu','A friend':'Um amigo','Use as main photo':'Usar como foto principal','Uploading…':'A enviar…','Photo added':'Foto adicionada','Photo sent — it shows up for everyone once it’s approved':'Foto enviada — aparece para todos depois de aprovada',
+  'Couldn’t add the photo — try again.':'Não foi possível adicionar a foto — tenta outra vez.','Approvals':'Aprovações','Recipes and photos other people sent. Only approved ones are visible to everyone.':'Receitas e fotos enviadas por outras pessoas. Só as aprovadas ficam visíveis para todos.',
+  'by':'por','ingredients':'ingredientes','Review':'Rever','Nothing waiting.':'Nada à espera.','Photos':'Fotos','Refresh':'Atualizar','servings':'porções','Approve':'Aprovar','Fix it first':'Corrigir primeiro','Reject':'Rejeitar',
+  'Approved — everyone can see it now':'Aprovada — já está visível para todos','Couldn’t do that — try again.':'Não foi possível — tenta outra vez.','Tap again to reject':'Toca outra vez para rejeitar','Rejected — only its author sees it':'Rejeitada — só o autor a vê',
+  'Photo approved':'Foto aprovada','Photo removed':'Foto removida','Main photo updated':'Foto principal atualizada','Refreshing…':'A atualizar…',
+  'Your plans are private. Recipes you share become visible to everyone once the admin approves them.':'Os teus planos são privados. As receitas que partilhares ficam visíveis para todos depois de o admin as aprovar.','Reminders':'Lembretes','Print':'Imprimir','Nothing left to buy':'Já não falta comprar nada','Maybe at home — check':'Talvez tenhas em casa — confirma','Basics — check':'Básicos — confirma','Cooking this week':'A cozinhar esta semana','Reminders shortcut name':'Nome do atalho dos Lembretes','At home':'Em casa',
   'List what you have and Prep finds recipes you can make — or creates a new one.':'Lista o que tens e o Prep encontra receitas que podes fazer — ou cria uma nova.',
   'e.g. chicken, eggs, spinach':'ex.: frango, ovos, espinafres','Separate several with commas.':'Separa vários com vírgulas.','Nothing listed yet':'Ainda não há nada',
   'Add what’s in your fridge, pantry and freezer. After shopping, you can also add everything you ticked on the grocery list in one tap.':'Adiciona o que tens no frigorífico, na despensa e no congelador. Depois das compras, também podes adicionar tudo o que marcaste na lista de compras com um toque.',
@@ -471,6 +482,23 @@ let ME = { id:null, email:'', name:'', isAdmin:false };
 let mode = 'cloud';
 let cloudNote = '';
 let BOOK = { rows:[], ready:false, err:'', loading:false };
+let REVIEW = { recipes:[], photos:[], loaded:false };
+const PHOTOS = {};
+// Recipes: everyone sees the admin's recipes and any approved ones; yours can be private, pending or rejected.
+function recipeData(r){ const { photoPreview, owner, status, shared, _dl, ...data } = r; return data; }
+function isMine(r){ return !!r && (!r.owner || r.owner===ME.id); }
+function canWrite(r){ return !!r && (isMine(r) || ME.isAdmin); }
+function isVisible(r){ return !!r && (isMine(r) || r.status==='public'); }
+function allRecipes(){
+  return Object.values(S.recipes).filter(r=>isVisible(r) && !(isMine(r) && r.from && S.recipes[r.from.rid] && !isMine(S.recipes[r.from.rid])));
+}
+function isFav(r){ return !!r && (isMine(r)? !!r.fav : (S.settings.favs||[]).includes(r.id)); }
+function toggleFav(r){
+  if (isMine(r)){ r.fav=!r.fav; persist(r.id); }
+  else { const f=Array.isArray(S.settings.favs)? S.settings.favs : (S.settings.favs=[]); const k=f.indexOf(r.id); if (k<0) f.push(r.id); else f.splice(k,1); persist('settings'); }
+  return isFav(r);
+}
+function notifyAdmin(kind, title){ if (ME.isAdmin || !AI_ON) return; api.ai('notify', { kind, title, name:ME.name||'' }).catch(()=>{}); }
 let NAMES = {};
 
 // The data layer. Everything that talks to the server goes through here,
@@ -493,19 +521,46 @@ const api = window.PREP_API || {
   async signOut(){ await sb.auth.signOut(); },
   async loadMine(uid){
     const [rec, st, prof, adm] = await Promise.all([
-      sb.from('recipes').select('id,data,shared').eq('user_id', uid),
+      sb.from('recipes').select('id,user_id,data,status').or(`user_id.eq.${uid},status.eq.public`).limit(2000),
       sb.from('user_state').select('plan,grocery,settings').eq('user_id', uid).maybeSingle(),
       sb.from('profiles').select('name').eq('id', uid).maybeSingle(),
       sb.from('admins').select('user_id').eq('user_id', uid).maybeSingle(),
     ]);
     if (rec.error) throw rec.error;
-    return { recipes: rec.data||[], state: st.data||null, name: prof.data && prof.data.name || '', isAdmin: !!adm.data };
+    const ids=[...new Set((rec.data||[]).map(r=>r.user_id))]; const names={};
+    if (ids.length){ const p=await sb.from('profiles').select('id,name').in('id', ids); (p.data||[]).forEach(x=>names[x.id]=x.name||''); }
+    return { recipes: rec.data||[], state: st.data||null, name: prof.data && prof.data.name || '', isAdmin: !!adm.data, names };
   },
   async saveRecipe(r, uid){
-    const { photoPreview, ...data } = r;
-    const { error } = await sb.from('recipes').upsert({ id:r.id, user_id:uid, data, shared:!!r.shared, updated_at:new Date().toISOString() });
-    if (error) throw error;
+    const data = recipeData(r);
+    if (r.owner && r.owner!==uid){ // the admin fixing someone else's recipe
+      const { data:row, error } = await sb.from('recipes').update({ data }).eq('id', r.id).select('status').maybeSingle();
+      if (error) throw error; return row && row.status;
+    }
+    const { data:row, error } = await sb.from('recipes').upsert({ id:r.id, user_id:uid, data, status:r.status||'private' }).select('status').maybeSingle();
+    if (error) throw error; return row && row.status;
   },
+  async loadReview(){
+    const [rec, ph] = await Promise.all([
+      sb.from('recipes').select('id,user_id,data,updated_at').eq('status','pending').order('updated_at',{ascending:true}),
+      sb.from('recipe_photos').select('id,recipe_id,user_id,url,created_at').eq('status','pending').order('created_at',{ascending:true}),
+    ]);
+    if (rec.error) throw rec.error; if (ph.error) throw ph.error;
+    const ids=[...new Set([...(rec.data||[]),...(ph.data||[])].map(x=>x.user_id))]; const names={};
+    if (ids.length){ const p=await sb.from('profiles').select('id,name').in('id', ids); (p.data||[]).forEach(x=>names[x.id]=x.name||''); }
+    return { recipes:rec.data||[], photos:ph.data||[], names };
+  },
+  async setStatus(id, st){ const { error } = await sb.rpc('admin_set_status', { rid:id, st }); if (error) throw error; },
+  async listPhotos(rid){
+    const { data, error } = await sb.from('recipe_photos').select('id,recipe_id,user_id,url,status,created_at').eq('recipe_id', rid).order('created_at',{ascending:false});
+    if (error) throw error;
+    const ids=[...new Set((data||[]).map(x=>x.user_id))]; const names={};
+    if (ids.length){ const p=await sb.from('profiles').select('id,name').in('id', ids); (p.data||[]).forEach(x=>names[x.id]=x.name||''); }
+    return { photos:data||[], names };
+  },
+  async addPhoto(rid, url){ const { error } = await sb.from('recipe_photos').insert({ recipe_id:rid, url }); if (error) throw error; },
+  async setPhotoStatus(id, st){ const { error } = await sb.from('recipe_photos').update({ status:st }).eq('id', id); if (error) throw error; },
+  async removePhoto(id){ const { error } = await sb.from('recipe_photos').delete().eq('id', id); if (error) throw error; },
   async deleteRecipe(id){ const { error } = await sb.from('recipes').delete().eq('id', id); if (error) throw error; },
   async saveState(uid, st){
     const { error } = await sb.from('user_state').upsert({ user_id:uid, plan:st.plan, grocery:st.grocery, settings:st.settings, updated_at:new Date().toISOString() });
@@ -588,7 +643,7 @@ const dirty = new Set(); const deleted = new Set(); let saveT=null, saving=false
 function persist(id){
   if (id==='plan') prune();
   if (id==='plan' || id==='grocery' || id==='settings') dirty.add('state');
-  else if (S.recipes[id]) { dirty.add(id); deleted.delete(id); }
+  else if (S.recipes[id]) { if (canWrite(S.recipes[id])){ dirty.add(id); deleted.delete(id); } }
   else { dirty.delete(id); deleted.add(id); }
   saveCache();
   clearTimeout(saveT); saveT=setTimeout(flushAll, 500);
@@ -603,7 +658,7 @@ async function flushAll(){
       dirty.delete(id);
       try{
         if (id==='state') await api.saveState(ME.id, {plan:S.plan, grocery:S.grocery, settings:S.settings});
-        else if (S.recipes[id]) await api.saveRecipe(S.recipes[id], ME.id);
+        else if (S.recipes[id]){ const st=await api.saveRecipe(S.recipes[id], ME.id); if (st && S.recipes[id] && S.recipes[id].status!==st){ S.recipes[id].status=st; saveCache(); if (!UI.sheet) render(); } }
       }catch(e){ dirty.add(id); failed=true; }
     }
   } finally { saving=false; }
@@ -617,8 +672,8 @@ function setSync(s){ if (SYNC!==s){ SYNC=s; if (!UI.sheet) render(); } }
 async function loadFromServer(){
   try{
     const d = await api.loadMine(ME.id);
-    ME.name=d.name; ME.isAdmin=d.isAdmin;
-    const rec={}; d.recipes.forEach(row=>{ rec[row.id]={...(row.data||{}), id:row.id, shared:!!row.shared}; });
+    ME.name=d.name; ME.isAdmin=d.isAdmin; Object.assign(NAMES, d.names||{});
+    const rec={}; d.recipes.forEach(row=>{ const {shared, ...data}=row.data||{}; rec[row.id]={...data, id:row.id, owner:row.user_id||ME.id, status:row.status||(row.shared?'public':'private')}; });
     // keep local edits that haven't reached the server yet
     for (const id of dirty) if (S.recipes[id]) rec[id]=S.recipes[id];
     for (const id of deleted) delete rec[id];
@@ -637,6 +692,12 @@ async function loadFromServer(){
   }
   render();
   if (!ME.name) sheetName();
+  if (ME.isAdmin){ await refreshReview(); if (/review/.test(location.hash)){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} if (ME.name) sheetReview(); } }
+}
+async function refreshReview(){
+  if (!ME.isAdmin) return;
+  try{ const d=await api.loadReview(); REVIEW={recipes:d.recipes||[], photos:d.photos||[], loaded:true}; Object.assign(NAMES, d.names||{}); }catch(e){}
+  if (UI.sheet && UI.sheet.kind==='review') sheetReview(); else if (!UI.sheet) render();
 }
 
 /* ============ Shared recipe book ============ */
@@ -716,16 +777,17 @@ function macroTiles(m){ return `<div class="macros"><div><b>${Math.round(+m.cal|
 function macroBlock(r){
   if (!r) return '';
   const m=r.macros, stale=m && m.sig!==macroSig(r);
+  const AIW = AI_ON && canWrite(r);
   if (ESTIMATING[r.id]) return `<div class="macro-box"><span>Estimating macros from the ingredients…</span><span class="spin dark"></span></div>`;
   if (!m){
     if (!(r.ingredients||[]).length) return '';
-    return AI_ON? `<div class="macro-box"><span>Macros per serving</span><button class="btn lime sm" data-a="estimate" data-id="${esc(r.id)}">✨ Estimate</button></div>` : '';
+    return AIW? `<div class="macro-box"><span>Macros per serving</span><button class="btn lime sm" data-a="estimate" data-id="${esc(r.id)}">✨ Estimate</button></div>` : '';
   }
   const items=(m.items||[]).filter(x=>x.n);
   return macroTiles(m)+`
     <div class="mfine">${m.src && m.src!=='ai'? `Per serving (recipe makes ${esc(r.servings)}).` : `Per serving (recipe makes ${esc(r.servings)}) · fiber ${Math.round(m.fiber||0)}g · estimated from the ingredients, so treat it as a ballpark.`}
       ${stale? `<br><b style="color:var(--warn)">Ingredients changed since this estimate.</b>`:''}
-      ${AI_ON? ` <a href="#" data-a="estimate" data-id="${esc(r.id)}">${stale?'Update estimate':'Recalculate'}</a>`:''}
+      ${AIW? ` <a href="#" data-a="estimate" data-id="${esc(r.id)}">${stale?'Update estimate':'Recalculate'}</a>`:''}
       ${items.length? `<details><summary>How it was estimated</summary>${m.note? `<p>${esc(m.note)}</p>`:''}<table>${items.map(x=>`<tr><td>${esc(x.n)}${x.g? ` · ${Math.round(x.g)}g`:''}</td><td>${Math.round(x.k)} kcal · ${Math.round(x.p)}g P</td></tr>`).join('')}</table><p>Whole recipe totals, before dividing by servings.</p></details>`:''}</div>`;
 }
 
@@ -774,7 +836,7 @@ function applyTr(job, res){
   const r=job.r;
   const t={ title:String(res.title||r.title||''), ingredients:arr(res.ingredients), steps:arr(res.steps), notes:String(res.notes||''), tags:arr(res.tags).map(x=>x.toLowerCase()), sig:contentSig(r) };
   const own=S.recipes[job.rid];
-  if (own && contentSig(own)===t.sig){ own.tr=Object.assign({}, own.tr||{}, {[job.lang]:t}); if (!own.lang) own.lang = job.lang==='pt'? 'en' : 'pt'; persist(job.rid); }
+  if (own && canWrite(own) && contentSig(own)===t.sig){ own.tr=Object.assign({}, own.tr||{}, {[job.lang]:t}); if (!own.lang) own.lang = job.lang==='pt'? 'en' : 'pt'; persist(job.rid); }
   else { TRCACHE[job.k]=t; saveTrCache(); }
   TRQK.delete(job.k); refreshAfterTr(job.rid);
 }
@@ -917,7 +979,7 @@ function addHome(names, loc){
 function cookable(type){
   const keys=homeKeys(), staples=staplesSet(); if (!keys.length) return [];
   const out=[];
-  for (const r of Object.values(S.recipes)){
+  for (const r of allRecipes()){
     if (type && !mealTypes(r).includes(type)) continue;
     const vr=V(r), orig=r.ingredients||[], shown=vr.ingredients||orig;
     let total=0, have=0; const missing=[];
@@ -975,7 +1037,7 @@ async function homeAI(){
   const btn=$('#hAiBtn'); const strict=!!($('#hStrict')||{}).checked; UI.hstrict=strict;
   btn.disabled=true; btn.innerHTML='<span class="spin"></span> '+tr('Creating…');
   try{
-    const avoid=Object.values(S.recipes).map(r=>V(r).title).slice(0,40);
+    const avoid=allRecipes().map(r=>V(r).title).slice(0,40);
     const val=await api.ai('pantry', { items:pantry().map(x=>x.name), meal:UI.hmeal||'main', strict, lang:LANG, servings:S.settings.servings>1? 4 : 2, avoid });
     if (!val || val.error) throw new Error((val&&val.error)||'No recipe');
     const r=recipeFromAI(val); r.tags=[...new Set([...(r.tags||[]), LANG==='pt'?'despensa':'pantry'])]; r.lang=LANG;
@@ -1039,7 +1101,7 @@ function ensureWeek(){ if (!UI.week) UI.week=weekKey(new Date()); }
 function header(title, sub){
   const status = SYNC==='ok'? '<span class="chip-status">☁︎ Synced</span>' : '<span class="chip-status" title="Changes are saved on this phone and will sync when you’re back online">⏳ Offline</span>';
   return `<div class="top"><div><h1>${title}</h1>${sub?`<p class="sub">${sub}</p>`:''}</div>
-    <div class="row">${status}<button class="icon-btn" data-a="settings" aria-label="Settings">⚙️</button></div></div>`;
+    <div class="row">${status}${ME.isAdmin && reviewCount()? `<button class="icon-btn" data-a="review" aria-label="Approvals" style="position:relative">🛡️<span class="nbadge">${reviewCount()}</span></button>`:''}<button class="icon-btn" data-a="settings" aria-label="Settings">⚙️</button></div></div>`;
 }
 function weekNav(){
   return `<div class="weeknav"><button data-a="wk" data-d="-1" aria-label="Previous week">‹</button>
@@ -1093,41 +1155,54 @@ function viewPlan(){
   return html;
 }
 
-function allTags(){ const s=new Set(); Object.values(S.recipes).forEach(r=>(r.tags||[]).forEach(t=>s.add(t))); return [...s].sort(); }
+function allTags(){ const s=new Set(); allRecipes().forEach(r=>(r.tags||[]).forEach(t=>s.add(t))); return [...s].sort(); }
 function viewRecipes(){
-  const recipes=Object.values(S.recipes);
-  const shared=bookList();
+  const recipes=allRecipes();
+  const mineN=recipes.filter(isMine).length, favN=recipes.filter(isFav).length;
   let html=header('Recipes');
-  html+=`<div class="seg" style="margin-bottom:10px"><button data-a="rtab" data-v="mine" class="${UI.rtab!=='book'?'on':''}">My recipes · ${recipes.length}</button>
-    <button data-a="rtab" data-v="book" class="${UI.rtab==='book'?'on':''}">📚 Shared book${BOOK.ready? ' · '+shared.length:''}</button></div>`;
   html+=`<div class="row"><input id="q" class="search" placeholder="Search recipes or ingredients" value="${esc(UI.q)}" data-in="q" autocomplete="off"></div>`;
+  html+=`<div class="tags"><button class="tag ${!UI.rf?'on':''}" data-a="rf" data-v="">📖 ${tr('All')} · ${recipes.length}</button><button class="tag ${UI.rf==='fav'?'on':''}" data-a="rf" data-v="fav">★ ${tr('Favorites')} · ${favN}</button>${!ME.isAdmin || mineN<recipes.length? `<button class="tag ${UI.rf==='mine'?'on':''}" data-a="rf" data-v="mine">👤 ${tr('Added by me')} · ${mineN}</button>`:''}</div>`;
   html+=typeChips(UI.mtype||'', 'mtype');
-  if (UI.rtab==='book') return html+viewBook(shared);
   html+=`<div class="row mt"><button class="btn primary sm" data-a="newRecipe">＋ New recipe</button><button class="btn sm" data-a="importRecipe">✨ Import</button></div>`;
   if (!recipes.length){
     return html+`<div class="empty"><div class="e">📖</div><h3>No recipes yet</h3><p>Add your own, paste one from a website or a video caption, or start with a few meal-prep friendly ones.</p>
       <button class="btn lime" data-a="starters">Add 6 starter recipes</button></div>`;
   }
-  const needM=recipes.filter(r=>(r.ingredients||[]).length && (!r.macros || r.macros.sig!==macroSig(r))).length;
+  const needM=recipes.filter(r=>canWrite(r) && (r.ingredients||[]).length && (!r.macros || r.macros.sig!==macroSig(r))).length;
   if (needM && AI_ON) html+=`<div class="macro-box"><span>${needM} recipe${needM===1?'':'s'} without macros</span><button class="btn lime sm" data-a="estimateAll">✨ Estimate all</button></div>`;
   const tags=allTags();
-  if (tags.length) html+=`<div class="tags" style="padding-top:2px"><button class="tag ${!UI.tag?'on':''}" data-a="tag" data-v="">All tags</button><button class="tag ${UI.tag==='★'?'on':''}" data-a="tag" data-v="★">★ Favorites</button>${tags.map(t=>`<button class="tag ${UI.tag===t?'on':''}" data-a="tag" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
+  if (tags.length) html+=`<div class="tags" style="padding-top:2px"><button class="tag ${!UI.tag?'on':''}" data-a="tag" data-v="">All tags</button>${tags.map(t=>`<button class="tag ${UI.tag===t?'on':''}" data-a="tag" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
   const q=UI.q.trim().toLowerCase();
   let list=recipes.filter(r=>{
     if (UI.mtype && !mealTypes(r).includes(UI.mtype)) return false;
-    if (UI.tag==='★' && !r.fav) return false;
+    if (UI.rf==='fav' && !isFav(r)) return false;
+    if (UI.rf==='mine' && !isMine(r)) return false;
     if (UI.tag && UI.tag!=='★' && !(r.tags||[]).includes(UI.tag)) return false;
     if (!q) return true;
     const v=V(r);
     return [r.title, v.title].some(x=>(x||'').toLowerCase().includes(q)) || (r.tags||[]).some(t=>t.includes(q)) || (r.ingredients||[]).concat(v.ingredients||[]).some(i=>i.toLowerCase().includes(q));
-  }).sort((a,b)=>(b.fav?1:0)-(a.fav?1:0) || (V(a).title||'').localeCompare(V(b).title||''));
+  }).sort((a,b)=>(isFav(b)?1:0)-(isFav(a)?1:0) || (V(a).title||'').localeCompare(V(b).title||''));
   if (!list.length) return html+`<div class="empty"><div class="e">🔍</div><p>No recipes match.</p></div>`;
   html+=`<div class="grid">`+list.map(r=>`<button class="rcard" data-a="openRecipe" data-id="${esc(r.id)}">
-      <div class="img" style="${artStyle(r.photo,r.id)}">${r.photo?'':recipeEmoji(r)}${r.fav?'<span class="fav">★</span>':''}</div>
+      <div class="img" style="${artStyle(r.photo,r.id)}">${r.photo?'':recipeEmoji(r)}${isFav(r)?'<span class="fav">★</span>':''}${statusBadge(r)}</div>
       <div class="body"><b data-notr>${esc(V(r).title)}</b><small>${mealTypes(r).map(typeLabel).join(' · ')} · ${r.time? esc(r.time)+' min':(r.servings||'?')+' serv.'}</small>${r.macros?`<small style="display:block;color:var(--green2);font-weight:700">${macroLine(r.macros)}</small>`:''}</div></button>`).join('')+`</div>`;
   return html;
 }
 
+function statusBadge(r){
+  if (!isMine(r) || ME.isAdmin) return '';
+  const b={private:['🔒',tr('Only you')], pending:['⏳',tr('Waiting for approval')], rejected:['❌',tr('Not approved')]}[r.status||'private'];
+  return b? `<span class="sbadge" title="${esc(b[1])}">${b[0]}</span>` : '';
+}
+function statusNote(r){
+  if (!isMine(r)) return r.owner && NAMES[r.owner]? `<p class="sub">👤 ${tr('Added by')} <span data-notr>${esc(NAMES[r.owner])}</span></p>` : '';
+  if (ME.isAdmin) return `<p class="sub">🌍 ${tr('Visible to everyone')}</p>`;
+  const st=r.status||'private';
+  if (st==='public') return `<p class="sub">🌍 ${tr('Visible to everyone. If you change it, it goes back for approval.')}</p>`;
+  if (st==='pending') return `<p class="sub">⏳ ${tr('Waiting for the admin to approve it. Only you can see it for now.')}</p>`;
+  const msg = st==='rejected'? '❌ '+tr('Not approved. Fix it and send it again.') : '🔒 '+tr('Only you can see this recipe.');
+  return `<div class="macro-box" style="margin-top:8px"><span>${msg}</span><button class="btn lime sm" data-a="submitRecipe" data-id="${esc(r.id)}">📤 ${tr('Share with everyone')}</button></div>`;
+}
 function viewBook(shared){
   if (!BOOK.ready && !BOOK.loading && !BOOK.err) loadBook();
   if (BOOK.err && !BOOK.ready) return `<div class="empty"><div class="e">📚</div><p>${esc(BOOK.err)}</p><button class="btn sm" data-a="bookRefresh">Try again</button></div>`;
@@ -1225,12 +1300,10 @@ function sheetRecipe(id, servingsOverride, keepScroll){
   openSheet(`${r.photo? `<div class="photo-hero" style="${artStyle(r.photo,r.id)}"></div>`:''}<div class="hero">${r.photo?'':`<div class="thumb" style="background:${tint(r.id)}">${recipeEmoji(r)}</div>`}
       <div><h2 style="margin:0" data-notr>${esc(r.title)}</h2><div class="meta">${mealTypes(r).map(typeLabel).join(' · ')}${r.time? ' · '+esc(r.time)+' min':''}${(r.tags||[]).length? ' · '+(r.tags||[]).map(esc).join(' · '):''}</div>${langNote}</div></div>
     <div class="row wrap"><button class="btn primary sm" data-a="planRecipe" data-id="${esc(r.id)}">🗓️ Add to plan</button>
-      <button class="btn sm" data-a="fav" data-id="${esc(r.id)}">${r.fav?'★ Favorite':'☆ Favorite'}</button>
-      <button class="btn sm" data-a="editRecipe" data-id="${esc(r.id)}">✏️ Edit</button>
-      <button class="btn sm" data-a="copyRecipe" data-id="${esc(r.id)}">📋 Copy</button>
-      ${r.noShare? '' : !r.from? (r.shared? `<button class="btn sm" data-a="unshare" data-id="${esc(r.id)}">📚 In book · remove</button>` : `<button class="btn lime sm" data-a="share" data-id="${esc(r.id)}">📚 Share to book</button>`) : ''}</div>
-    ${r.from? `<p class="sub">Saved from ${esc(nameOf(r.from.uid))}'s shared recipes.</p>`:''}
-    ${r.noShare? `<p class="sub">📕 From an ebook — kept private</p>`:''}
+      <button class="btn sm" data-a="fav" data-id="${esc(r.id)}">${isFav(r0)?'★ Favorite':'☆ Favorite'}</button>
+      ${canWrite(r0)? `<button class="btn sm" data-a="editRecipe" data-id="${esc(r.id)}">✏️ Edit</button>`:''}
+      <button class="btn sm" data-a="copyRecipe" data-id="${esc(r.id)}">📋 Copy</button></div>
+    ${statusNote(r0)}
     <div id="macroZone">${macroBlock(r0)}</div>
     <div class="row mt" style="justify-content:space-between"><h3>Ingredients</h3>
       <span class="stepper"><button data-a="scale" data-id="${esc(r.id)}" data-v="${sv-1}">−</button><b>${sv}</b><button data-a="scale" data-id="${esc(r.id)}" data-v="${sv+1}">＋</button></span></div>
@@ -1238,8 +1311,76 @@ function sheetRecipe(id, servingsOverride, keepScroll){
     ${steps? `<h3 class="mt">Steps</h3><ol class="steps" data-notr>${steps}</ol><p class="sub">Tap a step to mark it done.</p>`:''}
     ${r.notes? `<h3 class="mt">Notes</h3><p style="white-space:pre-wrap" data-notr>${esc(r.notes)}</p>`:''}
     ${r.source? `<p class="mt"><a href="${esc(safeUrl(r.source))}" target="_blank" rel="noopener">Original source ↗</a></p>`:''}
-    <div class="mt" id="delZone"><button class="btn danger sm" data-a="askDelete" data-id="${esc(r.id)}">Delete recipe</button></div>`, {kind:'recipe', id, sv:servingsOverride});
+    ${r0.status==='public' || isMine(r0)? `<div id="photoZone" class="mt">${photoZone(id)}</div>`:''}
+    ${canWrite(r0)? `<div class="mt" id="delZone"><button class="btn danger sm" data-a="askDelete" data-id="${esc(r.id)}">Delete recipe</button></div>`:''}`, {kind:'recipe', id, sv:servingsOverride});
   if (keepScroll) sheet.scrollTop=scroll;
+  if ((r0.status==='public' || isMine(r0)) && !PHOTOS[id]) loadPhotos(id);
+}
+/* ---- Photos from the community ---- */
+async function loadPhotos(rid){
+  try{ const d=await api.listPhotos(rid); PHOTOS[rid]=d.photos||[]; Object.assign(NAMES, d.names||{}); }
+  catch(e){ PHOTOS[rid]=PHOTOS[rid]||[]; }
+  const z=$('#photoZone'); if (z && UI.sheet && UI.sheet.id===rid) z.innerHTML=photoZone(rid);
+}
+function photoZone(rid){
+  const r=S.recipes[rid]; const list=PHOTOS[rid];
+  const add=`<label class="btn sm filebtn">📷 ${tr('Add your photo')}<input type="file" accept="image/*" data-cphoto="${esc(rid)}"></label>`;
+  let h=`<div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">📷 ${tr('Photos from others')}</h3>${add}</div>`;
+  if (!list) return h+`<p class="note">${tr('Loading…')}</p>`;
+  const shown=list.filter(p=>p.status==='approved' || p.user_id===ME.id || ME.isAdmin);
+  if (!shown.length) return h+`<p class="note">${tr('No photos yet. Made it? Add yours — it shows up once the admin approves it.')}</p>`;
+  h+=`<div class="cgrid">${shown.map(p=>`<div class="cph"><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener" style="background-image:url('${esc(p.url)}')"></a>
+      <small data-notr>${esc(p.user_id===ME.id? tr('You') : (NAMES[p.user_id]||tr('A friend')))}${p.status!=='approved'? ' · ⏳':''}</small>
+      <div class="row" style="gap:4px;justify-content:center">${ME.isAdmin && p.status!=='approved'? `<button class="mini" data-a="phApprove" data-id="${esc(p.id)}" data-r="${esc(rid)}" title="Approve">✅</button>`:''}
+      ${canWrite(r) && p.status==='approved' && r.photo!==p.url? `<button class="mini" data-a="phMain" data-id="${esc(p.id)}" data-r="${esc(rid)}" title="${esc(tr('Use as main photo'))}">⭐</button>`:''}
+      ${ME.isAdmin || p.user_id===ME.id? `<button class="mini" data-a="phDel" data-id="${esc(p.id)}" data-r="${esc(rid)}" title="Remove">🗑</button>`:''}</div></div>`).join('')}</div>`;
+  return h;
+}
+async function addCommunityPhoto(rid, file){
+  const z=$('#photoZone'); if (z) z.insertAdjacentHTML('beforeend', `<p class="note" id="phUp"><span class="spin dark"></span> ${tr('Uploading…')}</p>`);
+  try{
+    const sh=await shrinkImage(file, 1400, 0.82); if (!sh.blob) throw new Error('bad image');
+    const url=await api.uploadPhoto(ME.id, sh.blob);
+    await api.addPhoto(rid, url);
+    const r=S.recipes[rid]; notifyAdmin('photo', r? V(r).title : '');
+    toast(ME.isAdmin? tr('Photo added') : tr('Photo sent — it shows up for everyone once it’s approved'));
+  }catch(e){ toast(tr('Couldn’t add the photo — try again.')); }
+  delete PHOTOS[rid]; await loadPhotos(rid); if (ME.isAdmin) refreshReview();
+}
+
+/* ---- Admin: approvals ---- */
+function reviewCount(){ return (REVIEW.recipes||[]).length + (REVIEW.photos||[]).length; }
+function sheetReview(){
+  const R=REVIEW.recipes||[], P=REVIEW.photos||[];
+  let h=`<h2>🛡️ ${tr('Approvals')}</h2><p class="sub">${tr('Recipes and photos other people sent. Only approved ones are visible to everyone.')}</p>`;
+  h+=`<h3 class="mt">🍽️ ${tr('Recipes')} · ${R.length}</h3>`;
+  h+= R.length? `<div class="list">${R.map(row=>{ const d=row.data||{}; return `<div class="gi" style="cursor:default">
+      <div class="thumb" style="width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;${artStyle(d.photo,row.id)}">${d.photo?'':recipeEmoji(d)}</div>
+      <div class="nm"><span data-notr>${esc(d.title||'?')}</span><small>${tr('by')} <span data-notr>${esc(NAMES[row.user_id]||'?')}</span> · ${(d.ingredients||[]).length} ${tr('ingredients')}</small></div>
+      <button class="btn sm" data-a="revOpen" data-id="${esc(row.id)}">${tr('Review')}</button></div>`; }).join('')}</div>` : `<p class="note">${tr('Nothing waiting.')}</p>`;
+  h+=`<h3 class="mt">📷 ${tr('Photos')} · ${P.length}</h3>`;
+  h+= P.length? `<div class="cgrid">${P.map(p=>{ const r=S.recipes[p.recipe_id]; return `<div class="cph"><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener" style="background-image:url('${esc(p.url)}')"></a>
+      <small data-notr>${esc(r? V(r).title : '?')}<br>${esc(NAMES[p.user_id]||'?')}</small>
+      <div class="row" style="gap:4px;justify-content:center"><button class="mini" data-a="phApprove" data-id="${esc(p.id)}" data-r="${esc(p.recipe_id)}" title="Approve">✅</button><button class="mini" data-a="phDel" data-id="${esc(p.id)}" data-r="${esc(p.recipe_id)}" title="Reject">❌</button></div></div>`; }).join('')}</div>` : `<p class="note">${tr('Nothing waiting.')}</p>`;
+  h+=`<div class="row mt" style="justify-content:center"><button class="btn ghost sm" data-a="revRefresh">↻ ${tr('Refresh')}</button></div>`;
+  openSheet(h, {kind:'review'});
+}
+function sheetReviewRecipe(id){
+  const row=(REVIEW.recipes||[]).find(x=>x.id===id); if (!row) return sheetReview();
+  const r=row.data||{};
+  const ings=(r.ingredients||[]).map(l=>`<li><span>${esc(String(l))}</span></li>`).join('');
+  const steps=(r.steps||[]).map(x=>`<li>${esc(String(x))}</li>`).join('');
+  openSheet(`${r.photo? `<div class="photo-hero" style="${artStyle(r.photo,id)}"></div>`:''}
+    <p class="sub"><a href="#" data-a="review">‹ ${tr('Approvals')}</a></p>
+    <h2 style="margin:4px 0" data-notr>${esc(r.title||'?')}</h2>
+    <div class="meta">${tr('by')} <span data-notr>${esc(NAMES[row.user_id]||'?')}</span> · ${esc(r.servings||'?')} ${tr('servings')}${r.time? ' · '+esc(r.time)+' min':''} · ${mealTypes(r).map(typeLabel).join(' · ')}</div>
+    <div class="row wrap mt"><button class="btn primary sm" data-a="revApprove" data-id="${esc(id)}">✅ ${tr('Approve')}</button>
+      <button class="btn sm" data-a="revEdit" data-id="${esc(id)}">✏️ ${tr('Fix it first')}</button>
+      <button class="btn danger sm" data-a="revReject" data-id="${esc(id)}">❌ ${tr('Reject')}</button></div>
+    <h3 class="mt">Ingredients</h3><ul class="ing" data-notr>${ings||'<li>—</li>'}</ul>
+    ${steps? `<h3 class="mt">Steps</h3><ol class="steps" data-notr>${steps}</ol>`:''}
+    ${r.notes? `<h3 class="mt">Notes</h3><p style="white-space:pre-wrap" data-notr>${esc(r.notes)}</p>`:''}
+    ${r.source? `<p class="mt"><a href="${esc(safeUrl(r.source))}" target="_blank" rel="noopener">Original source ↗</a></p>`:''}`, {kind:'reviewRecipe', id});
 }
 function sheetShared(owner, rid, keepScroll){
   const r0=bookList().find(x=>x.owner===owner && x.rid===rid); if (!r0) return;
@@ -1286,6 +1427,10 @@ function safeUrl(u){ try{ const x=new URL(u); return /^https?:$/.test(x.protocol
 
 function sheetEditor(r){
   r=r||{};
+  const ownerIsMe=!r.owner || r.owner===ME.id;
+  const shareBox = ME.isAdmin? (ownerIsMe? `<p class="note mt">🌍 ${tr('Your recipes are visible to everyone.')}</p>` : '')
+    : `<label class="row mt" style="gap:8px;align-items:flex-start"><input type="checkbox" name="share" ${(!r.id || ['pending','public'].includes(r.status))?'checked':''} style="margin-top:3px"> <span>🌍 ${tr('Share with everyone')} <small class="meta" style="display:block">${tr('It becomes visible after the admin approves it.')}</small></span></label>`;
+  UI.editShare=shareBox;
   UI.editPhoto = r.photo? {url:r.photo} : '';
   openSheet(`<h2>${r.id? 'Edit recipe':'New recipe'}</h2>
   <form data-f="saveRecipe">
@@ -1308,6 +1453,7 @@ function sheetEditor(r){
     <label class="lb">Steps — one per line</label><textarea class="field" name="steps" rows="6">${esc((r.steps||[]).join('\n'))}</textarea>
     <label class="lb">Notes</label><textarea class="field" name="notes" rows="2" style="min-height:60px">${esc(r.notes||'')}</textarea>
     <label class="lb">Source link</label><input class="field" name="source" value="${esc(r.source||'')}" placeholder="https://…">
+    ${UI.editShare||''}
     <div class="row mt"><button class="btn primary block" type="submit">Save recipe</button></div>
     <div class="row mt"><button class="btn ghost block" type="button" data-a="closeSheet">Cancel</button></div>
   </form>`, {kind:'editor'});
@@ -1327,7 +1473,7 @@ function sheetImport(){
 }
 
 function sheetPicker(di){
-  const recipes=Object.values(S.recipes).sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||a.title.localeCompare(b.title));
+  const recipes=allRecipes().sort((a,b)=>(isFav(b)?1:0)-(isFav(a)?1:0)||a.title.localeCompare(b.title));
   const slot=S.settings.autoSlot||'Dinner';
   UI.pick={di, slot, servings:S.settings.servings||2, q:'', all:false};
   const d=parseYmd(addDays(UI.week,di));
@@ -1344,16 +1490,16 @@ function sheetPicker(di){
 function pickList(q){
   q=(q||'').toLowerCase();
   const type=slotType(UI.pick.slot);
-  const all=Object.values(S.recipes).filter(r=>!q || r.title.toLowerCase().includes(q) || (V(r).title||'').toLowerCase().includes(q) || (r.tags||[]).some(t=>t.includes(q)));
+  const all=allRecipes().filter(r=>!q || r.title.toLowerCase().includes(q) || (V(r).title||'').toLowerCase().includes(q) || (r.tags||[]).some(t=>t.includes(q)));
   const typed=all.filter(r=>fitsSlot(r, UI.pick.slot));
   const showAll=UI.pick.all || !typed.length;
   const list=showAll? all : typed;
   const head = `<div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="meta">${showAll? 'All recipes' : `${typeLabel(type)} recipes · ${typed.length}`}</span>
     ${typed.length && all.length>typed.length? `<button class="btn ghost sm" data-a="pickAll">${showAll? 'Only '+typeLabel(type).toLowerCase() : 'Show all'}</button>`:''}</div>`;
   return head + list
-    .sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||a.title.localeCompare(b.title))
+    .sort((a,b)=>(isFav(b)?1:0)-(isFav(a)?1:0)||a.title.localeCompare(b.title))
     .map(r=>`<button class="pick" data-a="pickRecipe" data-id="${esc(r.id)}"><div class="thumb" style="${artStyle(r.photo,r.id)}">${r.photo?'':recipeEmoji(r)}</div>
-      <div><b data-notr>${esc(V(r).title)}</b>${r.fav?' ★':''}<div class="meta">${r.time? esc(r.time)+' min · ':''}${r.macros? macroLine(r.macros)+' · ':''}${(r.tags||[]).slice(0,2).map(esc).join(', ')}</div></div></button>`).join('') || '<p class="meta">No matches.</p>';
+      <div><b data-notr>${esc(V(r).title)}</b>${isFav(r)?' ★':''}<div class="meta">${r.time? esc(r.time)+' min · ':''}${r.macros? macroLine(r.macros)+' · ':''}${(r.tags||[]).slice(0,2).map(esc).join(', ')}</div></div></button>`).join('') || '<p class="meta">No matches.</p>';
 }
 
 function sheetEntry(di,id){
@@ -1389,7 +1535,7 @@ function sheetAuto(keep){
   const s=S.settings;
   if (!keep || !UI.auto) UI.auto={ days:[...(s.autoDays7||[0,1,2,3,4,5,6])], slots:[...(s.autoSlots||['Breakfast','Lunch','Dinner','Snack'])], servings:s.servings||2,
     batch:s.autoBatch!==false, prep2:s.autoPrep2!==false, keep:s.autoKeep!==false, variety:Object.assign({breakfast:2, main:4, snack:2}, s.autoVariety||{}) };
-  const o=UI.auto, n=Object.keys(S.recipes).length;
+  const o=UI.auto, n=allRecipes().length;
   const vrow=(k,label)=>`<div class="row" style="justify-content:space-between;margin-top:6px"><span class="meta">${tr(label)}</span>${stepper('v-'+k, o.variety[k])}</div>`;
   const scroll=sheet.scrollTop;
   openSheet(`<h2>✨ ${tr('Plan my week')}</h2><p class="sub">${weekLabel(UI.week)}</p>
@@ -1469,7 +1615,8 @@ function sheetSettings(){
     <label class="lb">Default servings per meal</label><input class="field" type="number" min="1" name="servings" value="${esc(S.settings.servings||2)}" inputmode="numeric">
     <label class="lb">Staples you always have (hidden from the main list)</label><input class="field" name="staples" value="${esc(S.settings.staples||'')}">
     <div class="row mt"><button class="btn primary block" type="submit">Save</button></div></form>
-    <h3 class="mt">Account</h3><p class="note">Signed in as <b>${esc(ME.email)}</b>. Your recipes and plans are private; only recipes you tap “Share to book” on are visible to others.</p>
+    ${ME.isAdmin? `<div class="row mt"><button class="btn sm" data-a="review">🛡️ ${tr('Approvals')}${reviewCount()? ' · '+reviewCount():''}</button></div>`:''}
+    <h3 class="mt">Account</h3><p class="note">Signed in as <b>${esc(ME.email)}</b>. Your plans are private. Recipes you share become visible to everyone once the admin approves them.</p>
     <div class="row mt"><button class="btn ghost sm" data-a="signOut">Sign out</button></div>
     <h3 class="mt">Backup</h3><p class="sub">Copy all your data as text, or paste a backup (it's added to what you have). This also moves recipes over from the Claude version of Prep.</p>
     <div class="row wrap mt"><button class="btn sm" data-a="exportData">📋 Copy backup</button><button class="btn sm" data-a="showImportData">Paste a backup</button><button class="btn sm" data-a="importFile" id="impFileBtn">📁 Import a file</button></div>
@@ -1494,13 +1641,13 @@ function weightedPick(pool, weights){
   return pool[pool.length-1];
 }
 function scoreFor(r, usedTags, prevIds){
-  let x=1; if (r.fav) x*=2.5; if (prevIds.has(r.id)) x*=0.3;
+  let x=1; if (isFav(r)) x*=2.5; if (prevIds.has(r.id)) x*=0.3;
   const ov=(r.tags||[]).filter(t=>usedTags.has(t)).length; x*=Math.pow(0.6,ov); return x;
 }
 function prevWeekIds(){ const pw=getWeek(addDays(UI.week,-7),false); return new Set(pw.days.flat().map(e=>e.rid)); }
 function readAutoChecks(){ const k=$('#autoKeep'), p=$('#autoPrep2'); if (k) UI.auto.keep=k.checked; if (p) UI.auto.prep2=p.checked; }
 function runAuto(){
-  const o=UI.auto; const all=Object.values(S.recipes);
+  const o=UI.auto; const all=allRecipes();
   if (!all.length) return;
   if (!o.days.length || !o.slots.length){ toast('Pick at least one day.'); return; }
   const week=getWeek(UI.week,true);
@@ -1551,7 +1698,7 @@ function runAuto(){
 }
 function swapEntry(di,id){
   const week=getWeek(UI.week,true); const e=week.days[di].find(x=>x.id===id); if (!e) return;
-  const recipes=Object.values(S.recipes); if (recipes.length<2){ toast('Add more recipes to swap.'); return; }
+  const recipes=allRecipes(); if (recipes.length<2){ toast('Add more recipes to swap.'); return; }
   const root = e.leftover? week.days.flat().find(x=>x.id===e.of) || e : e;
   const inWeek=new Set(week.days.flat().map(x=>x.rid));
   const sameType=recipes.filter(r=>fitsSlot(r, root.slot||'Dinner'));
@@ -1587,11 +1734,29 @@ async function saveRecipeFromForm(form){
     meal: (()=>{ const m=String(fd.get('meal')||'').split(',').filter(Boolean); return m.length? m : mealTypes({tags:String(fd.get('tags')||'').split(','), title}); })(),
     time: parseInt(fd.get('time'))||'', tags:String(fd.get('tags')||'').split(',').map(t=>t.trim().toLowerCase()).filter(Boolean),
     ingredients:lines('ingredients'), steps:lines('steps').map(s=>s.replace(/^(step\s*)?\d+[.):]\s*/i,'')), notes:String(fd.get('notes')||'').trim(),
-    source:String(fd.get('source')||'').trim(), fav:!!old.fav, shared:!!old.shared, created:old.created||Date.now(), photo };
+    source:String(fd.get('source')||'').trim(), fav:!!old.fav, created:old.created||Date.now(), photo };
   if (old.from) r.from=old.from;
   if (old.macros) r.macros=old.macros;
+  if (old.tr) r.tr=old.tr; if (old.lang) r.lang=old.lang;
+  r.owner = old.owner || ME.id;
+  const sig=x=>JSON.stringify([x.title,x.emoji,x.servings,x.time,x.meal,x.tags,x.ingredients,x.steps,x.notes,x.source,x.photo]);
+  const changed = !old.id || sig(old)!==sig(r);
+  let sent=false;
+  if (r.owner!==ME.id) r.status = old.status;                       // admin fixing someone else's recipe
+  else if (ME.isAdmin) r.status='public';
+  else if (!fd.get('share')) r.status='private';
+  else if (old.status==='public' && !changed) r.status='public';
+  else { r.status='pending'; sent = changed || old.status!=='pending'; }
+  if (r.tr && changed) delete r.tr;
+  const row=r.owner!==ME.id && REVIEW.recipes.find(x=>x.id===id);
+  if (row){ // admin fixed a recipe that's waiting for approval
+    delete S.recipes[id];
+    try{ await api.saveRecipe(r, ME.id); row.data=recipeData(r); toast(tr('Saved — now approve it')); }catch(e){ toast(tr('Couldn’t do that — try again.')); }
+    sheetReviewRecipe(id); return;
+  }
   S.recipes[id]=r; persist(id);
-  sheetRecipe(id); toast(r.shared? 'Saved — the shared book has the update' : 'Saved');
+  if (sent) notifyAdmin('recipe', title);
+  sheetRecipe(id); toast(sent? tr('Sent to the admin for approval') : 'Saved');
   if (AI_ON && r.ingredients.length && (!old.macros || old.macros.sig!==macroSig(r))) estimateMacros(id, true);
 }
 function recipeText(r){
@@ -1784,12 +1949,24 @@ const A={
   openRecipe:t=>sheetRecipe(t.dataset.id),
   scale:t=>{ const v=Math.max(1,+t.dataset.v); sheetRecipe(t.dataset.id, v); },
   stepDone:t=>t.classList.toggle('done'),
-  fav:t=>{ const r=S.recipes[t.dataset.id]; r.fav=!r.fav; persist(r.id); t.textContent=r.fav?'★ Favorite':'☆ Favorite'; },
+  fav:t=>{ const r=S.recipes[t.dataset.id]; if (!r) return; const f=toggleFav(r); t.textContent=tr(f?'★ Favorite':'☆ Favorite'); },
+  rf:t=>{ UI.rf=t.dataset.v; render(); },
+  submitRecipe:t=>{ const r=S.recipes[t.dataset.id]; if (!r || !isMine(r)) return; r.status='pending'; persist(r.id); notifyAdmin('recipe', r.title); sheetRecipe(r.id, UI.sheet&&UI.sheet.sv, true); toast(tr('Sent to the admin for approval')); },
+  review:()=>sheetReview(),
+  revRefresh:()=>{ refreshReview(); toast(tr('Refreshing…')); },
+  revOpen:t=>sheetReviewRecipe(t.dataset.id),
+  revApprove:async t=>{ const id=t.dataset.id; t.disabled=true; try{ await api.setStatus(id,'public'); REVIEW.recipes=REVIEW.recipes.filter(x=>x.id!==id); toast('✅ '+tr('Approved — everyone can see it now')); sheetReview(); loadFromServer(); }catch(e){ t.disabled=false; toast(tr('Couldn’t do that — try again.')); } },
+  revReject:async t=>{ const id=t.dataset.id; if (!t.dataset.sure){ t.dataset.sure='1'; t.textContent=tr('Tap again to reject'); return; } try{ await api.setStatus(id,'rejected'); REVIEW.recipes=REVIEW.recipes.filter(x=>x.id!==id); toast(tr('Rejected — only its author sees it')); sheetReview(); }catch(e){ toast(tr('Couldn’t do that — try again.')); } },
+  revEdit:t=>{ const row=REVIEW.recipes.find(x=>x.id===t.dataset.id); if (!row) return; S.recipes[row.id]={...(row.data||{}), id:row.id, owner:row.user_id, status:'pending'}; sheetEditor(S.recipes[row.id]); },
+  phApprove:async t=>{ const id=t.dataset.id, rid=t.dataset.r; try{ await api.setPhotoStatus(id,'approved'); REVIEW.photos=REVIEW.photos.filter(x=>x.id!==id); delete PHOTOS[rid]; toast('✅ '+tr('Photo approved')); if (UI.sheet && UI.sheet.kind==='review') sheetReview(); else loadPhotos(rid); }catch(e){ toast(tr('Couldn’t do that — try again.')); } },
+  phDel:async t=>{ const id=t.dataset.id, rid=t.dataset.r; if (!t.dataset.sure){ t.dataset.sure='1'; t.textContent='?'; return; } try{ await api.removePhoto(id); REVIEW.photos=REVIEW.photos.filter(x=>x.id!==id); delete PHOTOS[rid]; toast(tr('Photo removed')); if (UI.sheet && UI.sheet.kind==='review') sheetReview(); else loadPhotos(rid); }catch(e){ toast(tr('Couldn’t do that — try again.')); } },
+  phMain:async t=>{ const rid=t.dataset.r, p=(PHOTOS[rid]||[]).find(x=>x.id===t.dataset.id), r=S.recipes[rid]; if (!p || !r || !canWrite(r)) return;
+    t.disabled=true; r.photo=await copyPhotoToMine(p.url); persist(rid); toast(tr('Main photo updated')); sheetRecipe(rid, UI.sheet&&UI.sheet.sv, true); },
   editRecipe:t=>sheetEditor(S.recipes[t.dataset.id]),
   copyRecipe:t=>copyText(recipeText(S.recipes[t.dataset.id]),'Recipe copied — paste it to a friend'),
   photoRemove:()=>{ UI.editPhoto=''; const p=$('#photoPrev'); p.style.backgroundImage=''; p.classList.remove('has'); p.textContent='📷'; $('#photoRm').classList.add('hide'); $('#photoBtnTxt').textContent='Add photo'; },
   estimate:t=>{ estimateMacros(t.dataset.id); },
-  estimateAll:async t=>{ const ids=Object.values(S.recipes).filter(r=>(r.ingredients||[]).length && (!r.macros || r.macros.sig!==macroSig(r))).map(r=>r.id);
+  estimateAll:async t=>{ const ids=Object.values(S.recipes).filter(r=>canWrite(r) && isVisible(r) && (r.ingredients||[]).length && (!r.macros || r.macros.sig!==macroSig(r))).map(r=>r.id);
     t.disabled=true; let n=0; for (const id of ids){ t.textContent=`Estimating ${++n} of ${ids.length}…`; await estimateMacros(id, true); }
     render(); toast('Macros estimated'); },
   retryTr:t=>{ const id=t.dataset.id; delete TRFAIL[id+'|'+LANG]; trOff=false; trGlobal=''; trToasted=false;
@@ -1819,7 +1996,7 @@ const A={
   estimateShared:async t=>{ const id=t.dataset.id; t.disabled=true; t.innerHTML='<span class="spin dark"></span>'; await estimateMacros(id); if (UI.sheet && UI.sheet.kind==='shared') sheetShared(ME.id, id); },
   modRemove:t=>{ const rid=t.dataset.id; if (!t.dataset.sure){ t.dataset.sure='1'; t.textContent='Tap again to remove'; return; }
     api.adminUnshare(rid).then(()=>{ BOOK.rows=BOOK.rows.filter(x=>x.id!==rid); closeSheet(); toast('Removed from the book'); }).catch(()=>toast('Couldn’t remove it.')); },
-  askDelete:t=>{ $('#delZone').innerHTML=`<p class="sub">Delete this recipe? It'll also come off your meal plans${S.recipes[t.dataset.id]&&S.recipes[t.dataset.id].shared?' and the shared book':''}.</p><div class="row mt"><button class="btn danger sm" data-a="doDelete" data-id="${esc(t.dataset.id)}">Yes, delete</button><button class="btn ghost sm" data-a="cancelDelete" data-id="${esc(t.dataset.id)}">Keep it</button></div>`; },
+  askDelete:t=>{ $('#delZone').innerHTML=`<p class="sub">Delete this recipe? It'll also come off your meal plans${S.recipes[t.dataset.id]&&S.recipes[t.dataset.id].status==='public'?' and everyone else’s list':''}.</p><div class="row mt"><button class="btn danger sm" data-a="doDelete" data-id="${esc(t.dataset.id)}">Yes, delete</button><button class="btn ghost sm" data-a="cancelDelete" data-id="${esc(t.dataset.id)}">Keep it</button></div>`; },
   cancelDelete:t=>sheetRecipe(t.dataset.id),
   doDelete:t=>{ const id=t.dataset.id; const ph=S.recipes[id] && S.recipes[id].photo; delete S.recipes[id]; persist(id);
     if (ph && isOurPhoto(ph) && ph.includes('/'+ME.id+'/')) api.deletePhoto(ph).catch(()=>{});
@@ -1891,7 +2068,7 @@ async function importBackup(j, btn){
   if (!j || typeof j!=='object' || !j.recipes){ toast('That doesn’t look like a backup.'); return; }
   if (btn){ btn.disabled=true; btn.textContent='Importing…'; }
   const keyOf=r=>(r.title||'').trim().toLowerCase()+'|'+String((r.ingredients||[])[0]||'').trim().toLowerCase();
-  const have=new Map(Object.values(S.recipes).map(x=>[keyOf(x), x.id]));
+  const have=new Map(Object.values(S.recipes).filter(isMine).map(x=>[keyOf(x), x.id]));
   const rs=Array.isArray(j.recipes)? Object.fromEntries(j.recipes.map((r,i)=>[r.id||('x'+i), r])) : j.recipes;
   let n=0; const idMap={}; const used=new Set();
   for (const [oldId,r] of Object.entries(rs)){
@@ -1899,7 +2076,7 @@ async function importBackup(j, btn){
     let ex=have.get(keyOf(r));
     if (!ex && j.mode==='update'){
       const t=(r.title||'').trim().toLowerCase();
-      const same=Object.values(S.recipes).filter(x=>(x.title||'').trim().toLowerCase()===t && !used.has(x.id));
+      const same=Object.values(S.recipes).filter(x=>isMine(x) && (x.title||'').trim().toLowerCase()===t && !used.has(x.id));
       if (same.length===1) ex=same[0].id;
     }
     if (ex) used.add(ex);
@@ -1953,7 +2130,9 @@ document.addEventListener('change', async ev=>{
     const btn=$('#impFileBtn'); let j=null;
     try{ j=JSON.parse(await t.files[0].text()); }catch(e){ toast('That doesn’t look like a backup.'); return; }
     await importBackup(j, btn); return;
-  } if (!t.dataset || !t.dataset.photo || !t.files || !t.files[0]) return;
+  }
+  if (t.dataset && t.dataset.cphoto && t.files && t.files[0]){ const f=t.files[0]; t.value=''; await addCommunityPhoto(t.dataset.cphoto, f); return; }
+  if (!t.dataset || !t.dataset.photo || !t.files || !t.files[0]) return;
   const p=$('#photoPrev'); p.textContent='…';
   try{
     const s=await shrinkImage(t.files[0], 1200, 0.8);
@@ -2032,6 +2211,6 @@ async function boot(){
   try{ await api.init(); }catch(e){ signinEl.innerHTML='<p class="sub">Couldn’t load. Check your connection and reload.</p>'; document.body.classList.add('signed-out'); return; }
   api.onAuth(s=>startSession(s));
   startSession(await api.session());
-  document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState==='visible' && ME.id){ loadFromServer(); if (UI.rtab==='book') loadBook(true); } });
+  document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState==='visible' && ME.id){ loadFromServer(); } });
 }
 boot();
