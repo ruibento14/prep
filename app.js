@@ -29,7 +29,13 @@ const PT = {
   '1 day':'1 dia','2 days':'2 dias','3 days':'3 dias','Keep meals I already planned':'Manter as refeições que já planeei',
   'Favorites come up more often, recipes from last week less often, and it mixes up tags for variety. You can swap any meal after.':'As favoritas aparecem mais vezes, as da semana passada menos, e mistura etiquetas para dar variedade. Podes trocar qualquer refeição depois.',
   'Plan my week':'Planear a minha semana','Add a few recipes first — auto-plan picks from your library.':'Adiciona algumas receitas primeiro — o planeamento escolhe a partir delas.',
-  'Days':'Dias','Bkfst':'Peq.-alm.','Tap the meals where you will eat it.':'Toca nas refeições em que vais comer.','already planned meals are marked •':'as já planeadas têm •',
+  'Days':'Dias','Apple Health shortcut name':'Nome do atalho do Apple Health','Add to calendar':'Adicionar ao calendário','Apple Health':'Apple Health','Meal times':'Horas das refeições','Cooking':'Cozinhar',
+  'Include cooking sessions (with the ingredients and steps)':'Incluir as sessões de cozinha (com ingredientes e passos)','Reminder 30 min before':'Lembrete 30 min antes',
+  'Download calendar file':'Descarregar ficheiro de calendário','per serving':'por porção','Calendar file ready':'Ficheiro de calendário pronto','Log':'Registar',
+  'iPhone: open the file and tap “Add All” to put the meals in Apple Calendar. Google Calendar: on a computer, go to Settings → Import & export → Import and choose the file. If you change the plan, download it again — events are updated, not duplicated, in Apple Calendar.':'iPhone: abre o ficheiro e toca em “Adicionar todos” para pôr as refeições no Calendário. Google Calendar: num computador, vai a Definições → Importar e exportar → Importar e escolhe o ficheiro. Se mudares o plano, descarrega outra vez — no Calendário da Apple os eventos são atualizados, não duplicados.',
+  'Logs the macros of a day’s planned meals (one serving each) into Apple Health, through the Shortcuts app.':'Regista no Apple Health os macros das refeições planeadas de um dia (uma porção de cada), através da app Atalhos.',
+  'No planned meals with macros this week.':'Não há refeições planeadas com macros esta semana.',
+  'First time: create the “Prep Health” shortcut on your iPhone (see the guide). Log each day once, ideally at the end of the day — logging twice adds it twice.':'Da primeira vez: cria o atalho “Prep Health” no iPhone (vê o guia). Regista cada dia só uma vez, de preferência ao fim do dia — registar duas vezes soma duas vezes.','Bkfst':'Peq.-alm.','Tap the meals where you will eat it.':'Toca nas refeições em que vais comer.','already planned meals are marked •':'as já planeadas têm •',
   'Which meals':'Que refeições','How do you cook?':'Como cozinhas?','Batch cook':'Cozinhar em lote','Cook every day':'Cozinhar todos os dias','Second prep day on':'Segundo dia de prep à',
   'keeps food fresh':'a comida fica mais fresca','Different recipes this week':'Receitas diferentes esta semana','No recipes yet for':'Ainda não há receitas para',
   'Favorites come up more often and last week’s recipes less often. Batch-cooked recipes alternate between lunch and dinner so you don’t eat the same thing twice in a day. You can swap or move anything after.':'As favoritas aparecem mais vezes e as da semana passada menos. As receitas em lote alternam entre almoço e jantar para não comeres o mesmo duas vezes no mesmo dia. Depois podes trocar ou mudar qualquer refeição.','Cook':'Cozinhar','portion':'porção','portions':'porções','planned':'planeadas','Batch':'Lote','Batch cooking':'Cozinhar em lote',
@@ -803,6 +809,77 @@ function refreshAfterTr(rid){
   }, 250);
 }
 
+/* ============ Calendar export (.ics for Apple / Google Calendar) ============ */
+const DEFAULT_TIMES={Breakfast:'08:00', Lunch:'12:30', Snack:'16:30', Dinner:'19:30', Prep:'10:00'};
+const DURATION={Breakfast:30, Lunch:45, Snack:15, Dinner:45, Prep:120};
+function isIOS(){ return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1); }
+function icsEsc(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n'); }
+function icsFold(line){ const out=[]; let cur=''; for (const ch of line){ if (new TextEncoder().encode(cur+ch).length>73){ out.push(cur); cur=' '+ch; } else cur+=ch; } out.push(cur); return out.join('\r\n'); }
+function icsDate(dayKey, hhmm, addMin){ const d=parseYmd(dayKey); const [h,m]=hhmm.split(':').map(Number); d.setHours(h, m+(addMin||0), 0, 0);
+  const p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`; }
+function buildICS(wk, opts){
+  const week=getWeek(wk,false); const times=Object.assign({}, DEFAULT_TIMES, S.settings.mealTimes||{});
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Prep//Meal planner//PT','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Prep'];
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  week.days.forEach((list,di)=>list.forEach(e=>{
+    const r0=S.recipes[e.rid]; if (!r0) return; const r=V(r0);
+    const slot=e.batch? 'Prep' : (e.slot||'Dinner');
+    if (slot==='Prep' && !opts.prep) return;
+    const dk=addDays(wk,di), t=times[slot]||'12:00';
+    const title = e.batch? `🍳 ${tr('Cook')}: ${r.title} (${e.servings} ${tr('portions')})` : `${tr(slot)}: ${r.title}`;
+    const desc=[];
+    if (!e.batch && r0.macros) desc.push(`${Math.round(r0.macros.cal)} kcal · P ${Math.round(r0.macros.p)}g · C ${Math.round(r0.macros.c)}g · G ${Math.round(r0.macros.f)}g (${tr('per serving')})`);
+    desc.push(`${e.servings} ${tr(e.servings==1?'portion':'portions')}`);
+    if (e.batch){
+      const f=e.servings/(r0.servings||1);
+      desc.push('', tr('Ingredients')+':', ...(r.ingredients||[]).map(l=>{ const p=parseIng(l); return '• '+(p.amt!=null? fmtAmount(p.amt*f,p.unit)+' ' : '')+stripQty(l,p); }));
+      if ((r.steps||[]).length) desc.push('', tr('Steps')+':', ...r.steps.map((s,i)=>`${i+1}. ${s}`));
+    }
+    lines.push('BEGIN:VEVENT', `UID:${e.id}-${dk}@prep`, `DTSTAMP:${stamp}`, `DTSTART:${icsDate(dk,t)}`, `DTEND:${icsDate(dk,t,DURATION[slot]||30)}`,
+      icsFold('SUMMARY:'+icsEsc(title)), icsFold('DESCRIPTION:'+icsEsc(desc.join('\n'))));
+    if (opts.alarm) lines.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(title),'TRIGGER:-PT30M','END:VALARM');
+    lines.push('END:VEVENT');
+  }));
+  lines.push('END:VCALENDAR');
+  return lines.join('\r\n');
+}
+function sheetCalendar(){
+  const t=Object.assign({}, DEFAULT_TIMES, S.settings.mealTimes||{});
+  UI.cal=UI.cal||{prep:true, alarm:false};
+  openSheet(`<h2>📅 ${tr('Add to calendar')}</h2><p class="sub">${weekLabel(UI.week)}</p>
+    <form data-f="calSave">
+    <label class="lb">${tr('Meal times')}</label>
+    <div class="two">${['Breakfast','Lunch','Snack','Dinner','Prep'].map(s=>`<label class="meta">${s==='Prep'? '🍳 '+tr('Cooking'):tr(s)}<input class="field" type="time" name="t-${s}" value="${t[s]}"></label>`).join('')}</div>
+    <label class="row mt" style="gap:10px"><input type="checkbox" name="prep" ${UI.cal.prep?'checked':''} style="width:20px;height:20px"> <span>${tr('Include cooking sessions (with the ingredients and steps)')}</span></label>
+    <label class="row mt" style="gap:10px"><input type="checkbox" name="alarm" ${UI.cal.alarm?'checked':''} style="width:20px;height:20px"> <span>${tr('Reminder 30 min before')}</span></label>
+    <div class="row mt"><button class="btn primary block" type="submit">⬇️ ${tr('Download calendar file')}</button></div></form>
+    <p class="note">${tr('iPhone: open the file and tap “Add All” to put the meals in Apple Calendar. Google Calendar: on a computer, go to Settings → Import & export → Import and choose the file. If you change the plan, download it again — events are updated, not duplicated, in Apple Calendar.')}</p>`, {kind:'cal'});
+}
+function downloadFile(name, text, type){
+  const blob=new Blob([text], {type}); const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 4000);
+}
+
+/* ============ Apple Health (through an Apple Shortcut) ============ */
+// Websites can't write to Apple Health, so Prep hands the numbers to a Shortcut called "Prep Health" that logs them.
+function dayTotals(wk, di){ const week=getWeek(wk,false); const t={kcal:0,protein:0,carbs:0,fat:0, meals:[]};
+  (week.days[di]||[]).forEach(e=>{ if (e.batch) return; const r=S.recipes[e.rid]; const m=r&&r.macros; if (!m) return; t.kcal+=m.cal; t.protein+=m.p; t.carbs+=m.c; t.fat+=m.f; t.meals.push(V(r).title); });
+  for (const k of ['kcal','protein','carbs','fat']) t[k]=Math.round(t[k]); return t; }
+function sendToHealth(payload){
+  const name=S.settings.healthShortcut||'Prep Health';
+  location.href=`shortcuts://run-shortcut?name=${encodeURIComponent(name)}&input=text&text=${encodeURIComponent(JSON.stringify(payload))}`;
+}
+function sheetHealth(){
+  const todayIdx=Math.round((parseYmd(ymd(new Date()))-parseYmd(UI.week))/864e5);
+  const rows=DAYS.map((d,i)=>{ const t=dayTotals(UI.week,i); if (!t.kcal) return '';
+    return `<div class="gi" style="cursor:default"><div class="nm"><span>${d} ${parseYmd(addDays(UI.week,i)).getDate()}${i===todayIdx?' · '+tr('Today'):''}</span><small>${t.kcal} kcal · P ${t.protein}g · C ${t.carbs}g · G ${t.fat}g</small></div>
+      <button class="btn sm" data-a="healthDay" data-i="${i}">❤️ ${tr('Log')}</button></div>`; }).join('');
+  openSheet(`<h2>❤️ ${tr('Apple Health')}</h2>
+    <p class="sub">${tr('Logs the macros of a day’s planned meals (one serving each) into Apple Health, through the Shortcuts app.')}</p>
+    <div class="list mt">${rows || `<p class="note">${tr('No planned meals with macros this week.')}</p>`}</div>
+    <p class="note">${tr('First time: create the “Prep Health” shortcut on your iPhone (see the guide). Log each day once, ideally at the end of the day — logging twice adds it twice.')}</p>`, {kind:'health'});
+}
+
 /* ============ Grocery list ============ */
 function staplesSet(){ return new Set((String(S.settings.staples||'')+', sal, pimenta, água, spray de azeite, sal e pimenta').split(',').map(x=>normName(x)).filter(Boolean)); }
 function weekMeals(wk){
@@ -909,7 +986,7 @@ function viewPlan(){
     }
     html+=`<button class="add-meal" data-a="addMeal" data-di="${di}">＋ Add meal</button></div>`;
   });
-  if (meals.length) html+=`<div class="row" style="justify-content:center;margin-top:6px"><button class="btn ghost sm" data-a="clearWeek">Clear this week</button></div>`;
+  if (week.days.some(l=>l.length)) html+=`<div class="row wrap" style="justify-content:center;margin-top:6px;gap:8px"><button class="btn sm" data-a="calOpen">📅 ${tr('Add to calendar')}</button>${isIOS()? `<button class="btn sm" data-a="healthWeek">❤️ ${tr('Apple Health')}</button>`:''}<button class="btn ghost sm" data-a="clearWeek">Clear this week</button></div>`;
   return html;
 }
 
@@ -1270,6 +1347,7 @@ function sheetSettings(){
     <label class="lb">Language</label><select class="field" name="lang"><option value="en" ${LANG==='en'?'selected':''}>English</option><option value="pt" ${LANG==='pt'?'selected':''}>Português</option></select>
     <label class="lb">Your name (shown on recipes you share)</label><input class="field" name="name" value="${esc(ME.name||'')}" maxlength="40">
     <label class="lb">Week starts on (your meal prep day)</label><select class="field" name="weekStart">${DOW_LONG.map((d,i)=>`<option value="${i}" ${i===WS?'selected':''}>${d}</option>`).join('')}</select>
+    <label class="lb">${tr('Apple Health shortcut name')}</label><input class="field" name="healthShortcut" value="${esc(S.settings.healthShortcut||'Prep Health')}">
     <label class="lb">Default servings per meal</label><input class="field" type="number" min="1" name="servings" value="${esc(S.settings.servings||2)}" inputmode="numeric">
     <label class="lb">Staples you always have (hidden from the main list)</label><input class="field" name="staples" value="${esc(S.settings.staples||'')}">
     <div class="row mt"><button class="btn primary block" type="submit">Save</button></div></form>
@@ -1611,6 +1689,9 @@ const A={
     } else { if (!P.days.length){ toast('Pick a day'); return; } addEntries(P.days, P.id, P.slot, P.servings); }
     UI.tab='plan'; closeSheet(); toast('Added to your plan'); },
   splitOpen:t=>sheetSplit(t.dataset.id),
+  calOpen:()=>sheetCalendar(),
+  healthWeek:()=>sheetHealth(),
+  healthDay:t=>{ const i=+t.dataset.i; const tt=dayTotals(UI.week,i); sendToHealth({date:addDays(UI.week,i), kcal:tt.kcal, protein:tt.protein, carbs:tt.carbs, fat:tt.fat}); },
   spDay:t=>{ const i=+t.dataset.i; const a=UI.split.days; const k=a.indexOf(i); if (k<0) a.push(i); else a.splice(k,1); sheetSplit(UI.split.id, true); },
   spSlot:t=>{ UI.split.slot=t.dataset.v; segOn(t); },
   spCell:t=>{ toggleCell(UI.split.cells, +t.dataset.i, t.dataset.s); sheetSplit(UI.split.id, true); },
@@ -1717,9 +1798,12 @@ document.addEventListener('submit', ev=>{
   if (k==='saveRecipe') saveRecipeFromForm(f);
   if (k==='addExtra'){ const inp=$('#extra'); const v=inp.value.trim(); if (!v) return;
     const list=S.grocery.extras[UI.week]||(S.grocery.extras[UI.week]=[]); list.push({id:uid('x'), text:v}); persist('grocery'); inp.value=''; render(); }
+  if (k==='calSave'){ const fd=new FormData(f); const times={}; for (const s of ['Breakfast','Lunch','Snack','Dinner','Prep']) times[s]=String(fd.get('t-'+s)||DEFAULT_TIMES[s]);
+    S.settings.mealTimes=times; persist('settings'); UI.cal={prep:!!fd.get('prep'), alarm:!!fd.get('alarm')};
+    downloadFile(`prep-${UI.week}.ics`, buildICS(UI.week, UI.cal), 'text/calendar'); toast(tr('Calendar file ready')); return; }
   if (k==='saveName'){ const name=String(new FormData(f).get('name')||'').trim(); if (!name) return; ME.name=name; api.saveName(ME.id,name).catch(()=>toast('Couldn’t save your name — try again in Settings.')); closeSheet(); }
   if (k==='saveSettings'){ const fd=new FormData(f); const nm=String(fd.get('name')||'').trim(); if (nm && nm!==ME.name){ ME.name=nm; api.saveName(ME.id,nm).catch(()=>{}); }
-    S.settings.servings=Math.max(1,parseInt(fd.get('servings'))||2); S.settings.staples=String(fd.get('staples')||'');
+    S.settings.servings=Math.max(1,parseInt(fd.get('servings'))||2); S.settings.staples=String(fd.get('staples')||''); S.settings.healthShortcut=String(fd.get('healthShortcut')||'Prep Health').trim()||'Prep Health';
     const lg=String(fd.get('lang')||LANG); if (lg!==LANG){ setLang(lg); }
     S.settings.lang=LANG;
     const ws=parseInt(fd.get('weekStart')); if (Number.isInteger(ws) && ws!==WS){ S.settings.weekStart=ws; if (ensureStart()){ persist('plan'); persist('grocery'); } }
