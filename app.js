@@ -16,7 +16,11 @@ const PT = {
   // navigation & headers
   'Plan':'Plano','Recipes':'Receitas','Groceries':'Compras','Meal plan':'Plano de refeições','Settings':'Definições',
   '☁︎ Synced':'☁︎ Sincronizado','⏳ Offline':'⏳ Offline','Changes are saved on this phone and will sync when you’re back online':'As alterações ficam guardadas neste telemóvel e sincronizam quando voltares a ter ligação',
-  'This week':'Esta semana','Reason':'Motivo','Reject photo':'Rejeitar foto','Reject recipe':'Rejeitar receita','Why? The person will see this message.':'Porquê? A pessoa vai ver esta mensagem.',
+  'This week':'Esta semana','Popular':'Populares','people made it':'pessoas fizeram','Popular recipe':'Receita popular','1 person has made it':'1 pessoa já fez','Made by':'Feita por','people':'pessoas',
+  'Complete your profile':'Completa o teu perfil','Your profile':'O teu perfil','Friends see your name, city and photo on recipes and photos you share.':'Os amigos veem o teu nome, cidade e foto nas receitas e fotos que partilhas.',
+  'Change photo':'Mudar foto','Add a photo (optional)':'Adicionar foto (opcional)','Remove':'Remover','Name':'Nome','Your first name':'O teu primeiro nome','Country':'País','City or state':'Cidade ou estado','e.g. Lisbon or Indiana':'ex.: Lisboa ou Indiana',
+  'Continue':'Continuar','Save':'Guardar','Saving…':'A guardar…','Couldn’t upload the photo — saved without it.':'Não foi possível enviar a foto — guardado sem ela.','Couldn’t save — try again.':'Não foi possível guardar — tenta outra vez.','Profile saved':'Perfil guardado','Edit':'Editar',
+  'That photo couldn’t be used — try another.':'Essa foto não pode ser usada — experimenta outra.','Reason':'Motivo','Reject photo':'Rejeitar foto','Reject recipe':'Rejeitar receita','Why? The person will see this message.':'Porquê? A pessoa vai ver esta mensagem.',
   'Write a short message (optional)':'Escreve uma mensagem curta (opcional)','Cancel':'Cancelar','Photo rejected':'Foto rejeitada','All':'Todas','Favorites':'Favoritas','Added by me':'Adicionadas por mim','Only you':'Só tu','Waiting for approval':'À espera de aprovação','Not approved':'Não aprovada',
   'Added by':'Adicionada por','Visible to everyone':'Visível para todos','Visible to everyone. If you change it, it goes back for approval.':'Visível para todos. Se a alterares, volta a precisar de aprovação.',
   'Waiting for the admin to approve it. Only you can see it for now.':'À espera que o admin a aprove. Para já, só tu a vês.','Not approved. Fix it and send it again.':'Não foi aprovada. Corrige-a e envia outra vez.',
@@ -479,7 +483,15 @@ function slotIdx(s){ if (s==='Prep') return -1; const i=SLOTS.indexOf(s); return
 const CFG = window.PREP_CONFIG || {};
 const AI_ON = CFG.ai !== false;
 let sb = null;            // Supabase client
-let ME = { id:null, email:'', name:'', isAdmin:false };
+let ME = { id:null, email:'', name:'', isAdmin:false, country:'', city:'', avatar:'' };
+const PROFILES = {};
+let POP = {};   // recipe id -> how many people have planned it
+let POP_OK = false;
+async function fetchProfiles(ids, names){
+  let p=await sb.from('profiles').select('id,name,country,city,avatar').in('id', ids);
+  if (p.error) p=await sb.from('profiles').select('id,name').in('id', ids);
+  (p.data||[]).forEach(x=>{ names[x.id]=x.name||''; PROFILES[x.id]=x; });
+}
 let mode = 'cloud';
 let cloudNote = '';
 let BOOK = { rows:[], ready:false, err:'', loading:false };
@@ -493,6 +505,27 @@ function isVisible(r){ return !!r && (isMine(r) || r.status==='public'); }
 function allRecipes(){
   return Object.values(S.recipes).filter(r=>isVisible(r) && !(isMine(r) && r.from && S.recipes[r.from.rid] && !isMine(S.recipes[r.from.rid])));
 }
+function PROFILE_COLS(){ return POP_OK; }  // the profile/popularity update has been installed
+// Record (once per recipe) that you've planned it, so popular recipes can be counted.
+let USED=null;
+function syncUses(){
+  if (!ME.id || !POP_OK) return;
+  if (!USED){ try{ USED=new Set(JSON.parse(localStorage.getItem('prep.used.'+ME.id)||'[]')); }catch(e){ USED=new Set(); } }
+  const ids=new Set(); Object.values(S.plan.weeks||{}).forEach(w=>(w.days||[]).forEach(l=>l.forEach(e=>{ if (e.rid) ids.add(e.rid); })));
+  const fresh=[...ids].filter(id=>!USED.has(id) && S.recipes[id] && (S.recipes[id].status==='public' || isMine(S.recipes[id])));
+  if (!fresh.length) return;
+  api.markUsed(fresh).then(()=>{ fresh.forEach(id=>{ USED.add(id); if (S.recipes[id] && S.recipes[id].status==='public') POP[id]=(POP[id]||0)+1; });
+    try{ localStorage.setItem('prep.used.'+ME.id, JSON.stringify([...USED])); }catch(e){} }).catch(()=>{});
+}
+function popCount(r){ return (r && POP[r.id]) || 0; }
+function popRank(){ return Object.entries(POP).filter(([id,n])=>n>=2 && S.recipes[id] && S.recipes[id].status==='public').sort((a,b)=>b[1]-a[1]).slice(0,15).map(x=>x[0]); }
+function isPopular(r){ return popRank().includes(r.id); }
+function avatarHTML(uid, size=28){
+  const p=PROFILES[uid]||{}; const nm=(uid===ME.id? ME.name : (p.name||NAMES[uid]||'?'))||'?'; const av=uid===ME.id? ME.avatar : p.avatar;
+  const st=`width:${size}px;height:${size}px;border-radius:50%;flex:none;display:inline-grid;place-items:center;font-weight:800;font-size:${Math.round(size*.45)}px;vertical-align:middle;`;
+  return av? `<span style="${st}background:#ddd url('${esc(av)}') center/cover"></span>` : `<span style="${st}background:${tint(uid||'x')};color:var(--green)">${esc(nm.trim().charAt(0).toUpperCase())}</span>`;
+}
+function placeOf(uid){ const p=uid===ME.id? ME : (PROFILES[uid]||{}); return [p.city, p.country].filter(Boolean).join(', '); }
 function isFav(r){ return !!r && (isMine(r)? !!r.fav : (S.settings.favs||[]).includes(r.id)); }
 function toggleFav(r){
   if (isMine(r)){ r.fav=!r.fav; persist(r.id); }
@@ -524,13 +557,14 @@ const api = window.PREP_API || {
     const [rec, st, prof, adm] = await Promise.all([
       sb.from('recipes').select('id,user_id,data,status,review_note').or(`user_id.eq.${uid},status.eq.public`).limit(2000),
       sb.from('user_state').select('plan,grocery,settings').eq('user_id', uid).maybeSingle(),
-      sb.from('profiles').select('name').eq('id', uid).maybeSingle(),
+      sb.from('profiles').select('*').eq('id', uid).maybeSingle(),
       sb.from('admins').select('user_id').eq('user_id', uid).maybeSingle(),
     ]);
     if (rec.error) throw rec.error;
     const ids=[...new Set((rec.data||[]).map(r=>r.user_id))]; const names={};
-    if (ids.length){ const p=await sb.from('profiles').select('id,name').in('id', ids); (p.data||[]).forEach(x=>names[x.id]=x.name||''); }
-    return { recipes: rec.data||[], state: st.data||null, name: prof.data && prof.data.name || '', isAdmin: !!adm.data, names };
+    if (ids.length){ await fetchProfiles(ids, names); }
+    const pop = await sb.rpc('recipe_popularity');
+    return { recipes: rec.data||[], state: st.data||null, name: prof.data && prof.data.name || '', profile: prof.data||{}, isAdmin: !!adm.data, names, pop: pop.error? null : (pop.data||[]) };
   },
   async saveRecipe(r, uid){
     const data = recipeData(r);
@@ -548,7 +582,7 @@ const api = window.PREP_API || {
     ]);
     if (rec.error) throw rec.error; if (ph.error) throw ph.error;
     const ids=[...new Set([...(rec.data||[]),...(ph.data||[])].map(x=>x.user_id))]; const names={};
-    if (ids.length){ const p=await sb.from('profiles').select('id,name').in('id', ids); (p.data||[]).forEach(x=>names[x.id]=x.name||''); }
+    if (ids.length){ await fetchProfiles(ids, names); }
     return { recipes:rec.data||[], photos:ph.data||[], names };
   },
   async setStatus(id, st, note){ const { error } = await sb.rpc('admin_set_status', { rid:id, st, note:note||null }); if (error) throw error; },
@@ -557,7 +591,7 @@ const api = window.PREP_API || {
     const { data, error } = await sb.from('recipe_photos').select('id,recipe_id,user_id,url,status,review_note,created_at').eq('recipe_id', rid).order('created_at',{ascending:false});
     if (error) throw error;
     const ids=[...new Set((data||[]).map(x=>x.user_id))]; const names={};
-    if (ids.length){ const p=await sb.from('profiles').select('id,name').in('id', ids); (p.data||[]).forEach(x=>names[x.id]=x.name||''); }
+    if (ids.length){ await fetchProfiles(ids, names); }
     return { photos:data||[], names };
   },
   async addPhoto(rid, url){ const { error } = await sb.from('recipe_photos').insert({ recipe_id:rid, url }); if (error) throw error; },
@@ -569,12 +603,14 @@ const api = window.PREP_API || {
     if (error) throw error;
   },
   async saveName(uid, name){ const { error } = await sb.from('profiles').upsert({ id:uid, name }); if (error) throw error; },
+  async saveProfile(uid, p){ const { error } = await sb.from('profiles').upsert({ id:uid, name:p.name, country:p.country||null, city:p.city||null, avatar:p.avatar||null }); if (error) throw error; },
+  async markUsed(ids){ if (!ids.length) return; const { error } = await sb.from('recipe_uses').upsert(ids.map(id=>({ recipe_id:id, user_id:ME.id })), { onConflict:'recipe_id,user_id', ignoreDuplicates:true }); if (error) throw error; },
   async loadBook(){
     const { data, error } = await sb.from('recipes').select('id,user_id,data,updated_at').eq('shared', true).order('updated_at', { ascending:false }).limit(500);
     if (error) throw error;
     const ids=[...new Set((data||[]).map(r=>r.user_id))];
     let names={};
-    if (ids.length){ const p=await sb.from('profiles').select('id,name').in('id', ids); (p.data||[]).forEach(x=>names[x.id]=x.name||''); }
+    if (ids.length){ await fetchProfiles(ids, names); }
     return { rows:data||[], names };
   },
   async adminUnshare(id){ const { error } = await sb.rpc('admin_unshare', { rid:id }); if (error) throw error; },
@@ -643,7 +679,7 @@ function loadCache(){
 /* ---- Saving: debounced, retried, one write at a time per item ---- */
 const dirty = new Set(); const deleted = new Set(); let saveT=null, saving=false;
 function persist(id){
-  if (id==='plan') prune();
+  if (id==='plan'){ prune(); setTimeout(syncUses, 800); }
   if (id==='plan' || id==='grocery' || id==='settings') dirty.add('state');
   else if (S.recipes[id]) { if (canWrite(S.recipes[id])){ dirty.add(id); deleted.delete(id); } }
   else { dirty.delete(id); deleted.add(id); }
@@ -675,6 +711,8 @@ async function loadFromServer(){
   try{
     const d = await api.loadMine(ME.id);
     ME.name=d.name; ME.isAdmin=d.isAdmin; Object.assign(NAMES, d.names||{});
+    const pf=d.profile||{}; ME.country=pf.country||''; ME.city=pf.city||''; ME.avatar=pf.avatar||''; PROFILES[ME.id]={id:ME.id, name:ME.name, country:ME.country, city:ME.city, avatar:ME.avatar};
+    if (d.pop){ POP={}; d.pop.forEach(x=>POP[x.recipe_id]=+x.users||0); POP_OK=true; }
     const rec={}; d.recipes.forEach(row=>{ const {shared, ...data}=row.data||{}; rec[row.id]={...data, id:row.id, owner:row.user_id||ME.id, status:row.status||(row.shared?'public':'private'), reviewNote:row.review_note||''}; });
     // keep local edits that haven't reached the server yet
     for (const id of dirty) if (S.recipes[id]) rec[id]=S.recipes[id];
@@ -693,7 +731,8 @@ async function loadFromServer(){
     if (!Object.keys(S.recipes).length) toast('Couldn’t reach the server. Check your connection.');
   }
   render();
-  if (!ME.name) sheetName();
+  if (!ME.name || (PROFILE_COLS() && (!ME.country || !ME.city))) sheetName();
+  syncUses();
   if (ME.isAdmin){ await refreshReview(); if (/review/.test(location.hash)){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} if (ME.name) sheetReview(); } }
 }
 async function refreshReview(){
@@ -1163,7 +1202,7 @@ function viewRecipes(){
   const mineN=recipes.filter(isMine).length, favN=recipes.filter(isFav).length;
   let html=header('Recipes');
   html+=`<div class="row"><input id="q" class="search" placeholder="Search recipes or ingredients" value="${esc(UI.q)}" data-in="q" autocomplete="off"></div>`;
-  html+=`<div class="tags"><button class="tag ${!UI.rf?'on':''}" data-a="rf" data-v="">📖 ${tr('All')} · ${recipes.length}</button><button class="tag ${UI.rf==='fav'?'on':''}" data-a="rf" data-v="fav">★ ${tr('Favorites')} · ${favN}</button>${!ME.isAdmin || mineN<recipes.length? `<button class="tag ${UI.rf==='mine'?'on':''}" data-a="rf" data-v="mine">👤 ${tr('Added by me')} · ${mineN}</button>`:''}</div>`;
+  html+=`<div class="tags"><button class="tag ${!UI.rf?'on':''}" data-a="rf" data-v="">📖 ${tr('All')} · ${recipes.length}</button>${popRank().length? `<button class="tag ${UI.rf==='pop'?'on':''}" data-a="rf" data-v="pop">🔥 ${tr('Popular')}</button>`:''}<button class="tag ${UI.rf==='fav'?'on':''}" data-a="rf" data-v="fav">★ ${tr('Favorites')} · ${favN}</button>${!ME.isAdmin || mineN<recipes.length? `<button class="tag ${UI.rf==='mine'?'on':''}" data-a="rf" data-v="mine">👤 ${tr('Added by me')} · ${mineN}</button>`:''}</div>`;
   html+=typeChips(UI.mtype||'', 'mtype');
   html+=`<div class="row mt"><button class="btn primary sm" data-a="newRecipe">＋ New recipe</button><button class="btn sm" data-a="importRecipe">✨ Import</button></div>`;
   if (!recipes.length){
@@ -1179,15 +1218,17 @@ function viewRecipes(){
     if (UI.mtype && !mealTypes(r).includes(UI.mtype)) return false;
     if (UI.rf==='fav' && !isFav(r)) return false;
     if (UI.rf==='mine' && !isMine(r)) return false;
+    if (UI.rf==='pop' && !isPopular(r)) return false;
     if (UI.tag && UI.tag!=='★' && !(r.tags||[]).includes(UI.tag)) return false;
     if (!q) return true;
     const v=V(r);
     return [r.title, v.title].some(x=>(x||'').toLowerCase().includes(q)) || (r.tags||[]).some(t=>t.includes(q)) || (r.ingredients||[]).concat(v.ingredients||[]).some(i=>i.toLowerCase().includes(q));
-  }).sort((a,b)=>(isFav(b)?1:0)-(isFav(a)?1:0) || (V(a).title||'').localeCompare(V(b).title||''));
+  }).sort((a,b)=>UI.rf==='pop'? popCount(b)-popCount(a) : (isFav(b)?1:0)-(isFav(a)?1:0) || (V(a).title||'').localeCompare(V(b).title||''));
   if (!list.length) return html+`<div class="empty"><div class="e">🔍</div><p>No recipes match.</p></div>`;
+  const popSet=new Set(popRank());
   html+=`<div class="grid">`+list.map(r=>`<button class="rcard" data-a="openRecipe" data-id="${esc(r.id)}">
-      <div class="img" style="${artStyle(r.photo,r.id)}">${r.photo?'':recipeEmoji(r)}${isFav(r)?'<span class="fav">★</span>':''}${statusBadge(r)}</div>
-      <div class="body"><b data-notr>${esc(V(r).title)}</b><small>${mealTypes(r).map(typeLabel).join(' · ')} · ${r.time? esc(r.time)+' min':(r.servings||'?')+' serv.'}</small>${r.macros?`<small style="display:block;color:var(--green2);font-weight:700">${macroLine(r.macros)}</small>`:''}</div></button>`).join('')+`</div>`;
+      <div class="img" style="${artStyle(r.photo,r.id)}">${r.photo?'':recipeEmoji(r)}${isFav(r)?'<span class="fav">★</span>':''}${statusBadge(r)}${popSet.has(r.id)?`<span class="pbadge" data-notr>🔥 ${LANG==='pt'?'Popular':'Popular'}</span>`:''}</div>
+      <div class="body"><b data-notr>${esc(V(r).title)}</b>${popCount(r)>=2? `<small class="pop">👥 ${popCount(r)} ${tr('people made it')}</small>`:''}<small>${mealTypes(r).map(typeLabel).join(' · ')} · ${r.time? esc(r.time)+' min':(r.servings||'?')+' serv.'}</small>${r.macros?`<small style="display:block;color:var(--green2);font-weight:700">${macroLine(r.macros)}</small>`:''}</div></button>`).join('')+`</div>`;
   return html;
 }
 
@@ -1196,11 +1237,15 @@ function statusBadge(r){
   const b={private:['🔒',tr('Only you')], pending:['⏳',tr('Waiting for approval')], rejected:['❌',tr('Not approved')]}[r.status||'private'];
   return b? `<span class="sbadge" title="${esc(b[1])}">${b[0]}</span>` : '';
 }
+function popNote(r){
+  const n=popCount(r); if (n<1) return '';
+  return `<p class="sub">${isPopular(r)? `<span class="pbadge" style="position:static;margin-right:6px">🔥 ${tr('Popular recipe')}</span>`:''}👥 ${n===1? tr('1 person has made it') : `${tr('Made by')} ${n} ${tr('people')}`}</p>`;
+}
 function statusNote(r){
-  if (!isMine(r)) return r.owner && NAMES[r.owner]? `<p class="sub">👤 ${tr('Added by')} <span data-notr>${esc(NAMES[r.owner])}</span></p>` : '';
-  if (ME.isAdmin) return `<p class="sub">🌍 ${tr('Visible to everyone')}</p>`;
+  if (!isMine(r)) return (r.owner && NAMES[r.owner]? `<p class="sub row" style="gap:8px;align-items:center">${avatarHTML(r.owner,24)} <span>${tr('Added by')} <b data-notr>${esc(NAMES[r.owner])}</b>${placeOf(r.owner)? ` · <span data-notr>${esc(placeOf(r.owner))}</span>`:''}</span></p>` : '')+popNote(r);
+  if (ME.isAdmin) return `<p class="sub">🌍 ${tr('Visible to everyone')}</p>`+popNote(r);
   const st=r.status||'private';
-  if (st==='public') return `<p class="sub">🌍 ${tr('Visible to everyone. If you change it, it goes back for approval.')}</p>`;
+  if (st==='public') return `<p class="sub">🌍 ${tr('Visible to everyone. If you change it, it goes back for approval.')}</p>`+popNote(r);
   if (st==='pending') return `<p class="sub">⏳ ${tr('Waiting for the admin to approve it. Only you can see it for now.')}</p>`;
   const msg = st==='rejected'? '❌ '+tr('Not approved. Fix it and send it again.')+(r.reviewNote? `<br><b>${tr('Reason')}:</b> <span data-notr>${esc(r.reviewNote)}</span>`:'') : '🔒 '+tr('Only you can see this recipe.');
   return `<div class="macro-box" style="margin-top:8px"><span>${msg}</span><button class="btn lime sm" data-a="submitRecipe" data-id="${esc(r.id)}">📤 ${tr('Share with everyone')}</button></div>`;
@@ -1332,7 +1377,7 @@ function photoZone(rid){
   const shown=list.filter(p=>p.status==='approved' || p.user_id===ME.id || (ME.isAdmin && p.status==='pending'));
   if (!shown.length) return h+`<p class="note">${tr('No photos yet. Made it? Add yours — it shows up once the admin approves it.')}</p>`;
   h+=`<div class="cgrid">${shown.map(p=>`<div class="cph"><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener" style="background-image:url('${esc(p.url)}')"></a>
-      <small data-notr>${esc(p.user_id===ME.id? tr('You') : (NAMES[p.user_id]||tr('A friend')))}${p.status==='pending'? ' · ⏳' : p.status==='rejected'? ' · ❌':''}</small>${p.status==='rejected' && p.user_id===ME.id? `<small style="color:var(--warn)" data-notr>${esc(p.review_note||tr('Not approved'))}</small>`:''}
+      <small data-notr>${avatarHTML(p.user_id,16)} ${esc(p.user_id===ME.id? tr('You') : (NAMES[p.user_id]||tr('A friend')))}${p.status==='pending'? ' · ⏳' : p.status==='rejected'? ' · ❌':''}</small>${p.status==='rejected' && p.user_id===ME.id? `<small style="color:var(--warn)" data-notr>${esc(p.review_note||tr('Not approved'))}</small>`:''}
       <div class="row" style="gap:4px;justify-content:center">${ME.isAdmin && p.status==='pending'? `<button class="mini" data-a="phApprove" data-id="${esc(p.id)}" data-r="${esc(rid)}" title="Approve">✅</button><button class="mini" data-a="rejOpen" data-k="photo" data-id="${esc(p.id)}" data-r="${esc(rid)}" title="Reject">❌</button>`:''}
       ${canWrite(r) && p.status==='approved' && r.photo!==p.url? `<button class="mini" data-a="phMain" data-id="${esc(p.id)}" data-r="${esc(rid)}" title="${esc(tr('Use as main photo'))}">⭐</button>`:''}
       ${ME.isAdmin || p.user_id===ME.id? `<button class="mini" data-a="phDel" data-id="${esc(p.id)}" data-r="${esc(rid)}" title="Remove">🗑</button>`:''}</div></div>`).join('')}</div>`;
@@ -1358,7 +1403,7 @@ function sheetReview(){
   h+=`<h3 class="mt">🍽️ ${tr('Recipes')} · ${R.length}</h3>`;
   h+= R.length? `<div class="list">${R.map(row=>{ const d=row.data||{}; return `<div class="gi" style="cursor:default">
       <div class="thumb" style="width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;${artStyle(d.photo,row.id)}">${d.photo?'':recipeEmoji(d)}</div>
-      <div class="nm"><span data-notr>${esc(d.title||'?')}</span><small>${tr('by')} <span data-notr>${esc(NAMES[row.user_id]||'?')}</span> · ${(d.ingredients||[]).length} ${tr('ingredients')}</small></div>
+      <div class="nm"><span data-notr>${esc(d.title||'?')}</span><small>${avatarHTML(row.user_id,16)} ${tr('by')} <span data-notr>${esc(NAMES[row.user_id]||'?')}${placeOf(row.user_id)? ' · '+esc(placeOf(row.user_id)):''}</span> · ${(d.ingredients||[]).length} ${tr('ingredients')}</small></div>
       <button class="btn sm" data-a="revOpen" data-id="${esc(row.id)}">${tr('Review')}</button></div>`; }).join('')}</div>` : `<p class="note">${tr('Nothing waiting.')}</p>`;
   h+=`<h3 class="mt">📷 ${tr('Photos')} · ${P.length}</h3>`;
   h+= P.length? `<div class="cgrid">${P.map(p=>{ const r=S.recipes[p.recipe_id]; return `<div class="cph"><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener" style="background-image:url('${esc(p.url)}')"></a>
@@ -1628,7 +1673,7 @@ function sheetSettings(){
   openSheet(`<h2>Settings</h2>
     <form data-f="saveSettings">
     <label class="lb">Language</label><select class="field" name="lang"><option value="en" ${LANG==='en'?'selected':''}>English</option><option value="pt" ${LANG==='pt'?'selected':''}>Português</option></select>
-    <label class="lb">Your name (shown on recipes you share)</label><input class="field" name="name" value="${esc(ME.name||'')}" maxlength="40">
+    <div class="gi mt" style="cursor:pointer" data-a="profile">${avatarHTML(ME.id,44)}<div class="nm"><span data-notr>${esc(ME.name||'')}</span><small data-notr>${esc(placeOf(ME.id)||ME.email)}</small></div><span class="btn sm">✏️ ${tr('Edit')}</span></div>
     <label class="lb">Week starts on (your meal prep day)</label><select class="field" name="weekStart">${DOW_LONG.map((d,i)=>`<option value="${i}" ${i===WS?'selected':''}>${d}</option>`).join('')}</select>
     <label class="lb">${tr('Reminders shortcut name')}</label><input class="field" name="remShortcut" value="${esc(S.settings.remShortcut||'Prep Compras')}">
     <label class="lb">${tr('Apple Health shortcut name')}</label><input class="field" name="healthShortcut" value="${esc(S.settings.healthShortcut||'Prep Health')}">
@@ -1636,19 +1681,48 @@ function sheetSettings(){
     <label class="lb">Staples you always have (hidden from the main list)</label><input class="field" name="staples" value="${esc(S.settings.staples||'')}">
     <div class="row mt"><button class="btn primary block" type="submit">Save</button></div></form>
     ${ME.isAdmin? `<div class="row mt"><button class="btn sm" data-a="review">🛡️ ${tr('Approvals')}${reviewCount()? ' · '+reviewCount():''}</button></div>`:''}
-    <h3 class="mt">Account</h3><p class="note">Signed in as <b>${esc(ME.email)}</b>. Your plans are private. Recipes you share become visible to everyone once the admin approves them.</p>
+    <h3 class="mt">Account</h3><p class="note">Signed in as <b>${esc(ME.email)}</b>. ${tr('Your plans are private. Recipes you share become visible to everyone once the admin approves them.')}</p>
     <div class="row mt"><button class="btn ghost sm" data-a="signOut">Sign out</button></div>
     <h3 class="mt">Backup</h3><p class="sub">Copy all your data as text, or paste a backup (it's added to what you have). This also moves recipes over from the Claude version of Prep.</p>
     <div class="row wrap mt"><button class="btn sm" data-a="exportData">📋 Copy backup</button><button class="btn sm" data-a="showImportData">Paste a backup</button><button class="btn sm" data-a="importFile" id="impFileBtn">📁 Import a file</button></div>
     <input type="file" id="impFile" accept=".json,application/json" class="hide">
     <div id="impData" class="hide mt"><textarea class="field" id="impDataText" placeholder="Paste backup text"></textarea><button class="btn primary sm mt" data-a="importData" id="impDataBtn">Import</button></div>`, {kind:'settings'});
 }
-function sheetName(){
-  openSheet(`<h2>Welcome to Prep 👋</h2><p class="sub">What should friends see as your name on recipes you share?</p>
-    <form data-f="saveName"><input class="field mt" name="name" maxlength="40" placeholder="Your first name" required autocomplete="given-name">
-    <div class="row mt"><button class="btn primary block" type="submit">Continue</button></div></form>`, {kind:'name'});
+const COUNTRIES=['Portugal','Brasil','Estados Unidos','Reino Unido','França','Espanha','Suíça','Luxemburgo','Alemanha','Bélgica','Países Baixos','Irlanda','Itália','Canadá','Angola','Moçambique','Cabo Verde','Guiné-Bissau','São Tomé e Príncipe','Timor-Leste','Macau','Austrália','África do Sul','Venezuela','México','Argentina'];
+function sheetName(){ sheetProfile(true); }
+function sheetProfile(first){
+  UI.avatarNew=null; UI.avatarDel=false;
+  const av=ME.avatar;
+  openSheet(`<h2>${first? (ME.name? tr('Complete your profile')+' 👋' : 'Welcome to Prep 👋') : tr('Your profile')}</h2>
+    <p class="sub">${tr('Friends see your name, city and photo on recipes and photos you share.')}</p>
+    <form data-f="saveProfile">
+    <div class="photo-pick mt"><div class="photo-prev ${av?'has':''}" id="avPrev" style="border-radius:50%;${av? `background-image:url('${esc(av)}')`:''}">${av?'':'🙂'}</div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start">
+        <label class="btn sm filebtn"><span>${av? tr('Change photo') : tr('Add a photo (optional)')}</span><input type="file" accept="image/*" data-avatar="1"></label>
+        <button type="button" class="btn ghost sm ${av?'':'hide'}" id="avRm" data-a="avRemove">${tr('Remove')}</button></div></div>
+    <label class="lb">${tr('Name')}</label><input class="field" name="name" maxlength="40" required autocomplete="given-name" value="${esc(ME.name||'')}" placeholder="${esc(tr('Your first name'))}">
+    <label class="lb">${tr('Country')}</label><input class="field" name="country" maxlength="60" required list="countryList" value="${esc(ME.country||'')}" placeholder="Portugal" autocomplete="country-name">
+    <datalist id="countryList">${COUNTRIES.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+    <label class="lb">${tr('City or state')}</label><input class="field" name="city" maxlength="60" required value="${esc(ME.city||'')}" placeholder="${esc(tr('e.g. Lisbon or Indiana'))}" autocomplete="address-level2">
+    <div class="row mt"><button class="btn primary block" type="submit">${first? tr('Continue') : tr('Save')}</button></div></form>`, {kind:'profile'});
 }
 
+async function saveProfileForm(f){
+  const fd=new FormData(f); const name=String(fd.get('name')||'').trim(); if (!name) return;
+  const btn=f.querySelector('button[type=submit]'); btn.disabled=true; btn.textContent=tr('Saving…');
+  let avatar=ME.avatar||'';
+  try{
+    if (UI.avatarNew) avatar=await api.uploadPhoto(ME.id, UI.avatarNew);
+    else if (UI.avatarDel) avatar='';
+  }catch(e){ toast(tr('Couldn’t upload the photo — saved without it.')); }
+  const old=ME.avatar;
+  const p={name, country:String(fd.get('country')||'').trim(), city:String(fd.get('city')||'').trim(), avatar};
+  try{ if (POP_OK) await api.saveProfile(ME.id, p); else await api.saveName(ME.id, name); }
+  catch(e){ btn.disabled=false; btn.textContent=tr('Save'); toast(tr('Couldn’t save — try again.')); return; }
+  Object.assign(ME, p); PROFILES[ME.id]={id:ME.id, ...p}; NAMES[ME.id]=name;
+  if (old && old!==avatar && isOurPhoto(old) && old.includes('/'+ME.id+'/')) api.deletePhoto(old).catch(()=>{});
+  closeSheet(); toast(tr('Profile saved'));
+}
 /* ============ Actions ============ */
 function setChecked(key, val){
   const wk=UI.week; const c=S.grocery.checked[wk]||(S.grocery.checked[wk]={});
@@ -1971,6 +2045,8 @@ const A={
   stepDone:t=>t.classList.toggle('done'),
   fav:t=>{ const r=S.recipes[t.dataset.id]; if (!r) return; const f=toggleFav(r); t.textContent=tr(f?'★ Favorite':'☆ Favorite'); },
   rf:t=>{ UI.rf=t.dataset.v; render(); },
+  profile:()=>sheetProfile(false),
+  avRemove:()=>{ UI.avatarNew=null; UI.avatarDel=true; const p=$('#avPrev'); p.style.backgroundImage=''; p.classList.remove('has'); p.textContent='🙂'; $('#avRm').classList.add('hide'); },
   submitRecipe:t=>{ const r=S.recipes[t.dataset.id]; if (!r || !isMine(r)) return; r.status='pending'; persist(r.id); notifyAdmin('recipe', r.title); sheetRecipe(r.id, UI.sheet&&UI.sheet.sv, true); toast(tr('Sent to the admin for approval')); },
   review:()=>sheetReview(),
   revRefresh:()=>{ refreshReview(); toast(tr('Refreshing…')); },
@@ -2160,6 +2236,9 @@ document.addEventListener('change', async ev=>{
     try{ j=JSON.parse(await t.files[0].text()); }catch(e){ toast('That doesn’t look like a backup.'); return; }
     await importBackup(j, btn); return;
   }
+  if (t.dataset && t.dataset.avatar && t.files && t.files[0]){ const f=t.files[0]; t.value='';
+    try{ const sh=await shrinkImage(f, 400, 0.85); if (!sh.blob) throw 0; UI.avatarNew=sh.blob; UI.avatarDel=false; const p=$('#avPrev'); p.style.backgroundImage=`url('${sh.dataUrl}')`; p.classList.add('has'); p.textContent=''; $('#avRm').classList.remove('hide'); }
+    catch(e){ toast(tr('That photo couldn’t be used — try another.')); } return; }
   if (t.dataset && t.dataset.cphoto && t.files && t.files[0]){ const f=t.files[0]; t.value=''; await addCommunityPhoto(t.dataset.cphoto, f); return; }
   if (!t.dataset || !t.dataset.photo || !t.files || !t.files[0]) return;
   const p=$('#photoPrev'); p.textContent='…';
@@ -2181,8 +2260,9 @@ document.addEventListener('submit', ev=>{
   if (k==='calSave'){ const fd=new FormData(f); const times={}; for (const s of ['Breakfast','Lunch','Snack','Dinner','Prep']) times[s]=String(fd.get('t-'+s)||DEFAULT_TIMES[s]);
     S.settings.mealTimes=times; persist('settings'); UI.cal={prep:!!fd.get('prep'), alarm:!!fd.get('alarm')};
     downloadFile(`prep-${UI.week}.ics`, buildICS(UI.week, UI.cal), 'text/calendar'); toast(tr('Calendar file ready')); return; }
+  if (k==='saveProfile'){ saveProfileForm(f); return; }
   if (k==='saveName'){ const name=String(new FormData(f).get('name')||'').trim(); if (!name) return; ME.name=name; api.saveName(ME.id,name).catch(()=>toast('Couldn’t save your name — try again in Settings.')); closeSheet(); }
-  if (k==='saveSettings'){ const fd=new FormData(f); const nm=String(fd.get('name')||'').trim(); if (nm && nm!==ME.name){ ME.name=nm; api.saveName(ME.id,nm).catch(()=>{}); }
+  if (k==='saveSettings'){ const fd=new FormData(f);
     S.settings.servings=Math.max(1,parseInt(fd.get('servings'))||2); S.settings.staples=String(fd.get('staples')||''); S.settings.healthShortcut=String(fd.get('healthShortcut')||'Prep Health').trim()||'Prep Health'; S.settings.remShortcut=String(fd.get('remShortcut')||'Prep Compras').trim()||'Prep Compras';
     const lg=String(fd.get('lang')||LANG); if (lg!==LANG){ setLang(lg); }
     S.settings.lang=LANG;
