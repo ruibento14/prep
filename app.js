@@ -16,7 +16,7 @@ const PT = {
   // navigation & headers
   'Plan':'Plano','Recipes':'Receitas','Groceries':'Compras','Meal plan':'Plano de refeições','Settings':'Definições',
   '☁︎ Synced':'☁︎ Sincronizado','⏳ Offline':'⏳ Offline','Changes are saved on this phone and will sync when you’re back online':'As alterações ficam guardadas neste telemóvel e sincronizam quando voltares a ter ligação',
-  'This week':'Esta semana','Next week':'Próxima semana','Last week':'Semana passada',
+  'This week':'Esta semana','Week':'Semana','Repeat for':'Repetir durante','weeks in a row':'semanas seguidas','Same days and meals every week, until':'Os mesmos dias e refeições todas as semanas, até','Added to':'Adicionado a','weeks':'semanas','Next week':'Próxima semana','Last week':'Semana passada',
   // plan
   '✨ Auto-plan':'✨ Planear','🛒 List':'🛒 Lista','meals to cook':'refeições para cozinhar','meal to cook':'refeição para cozinhar',
   'Prep day':'Dia de prep','Today':'Hoje','＋ Add meal':'＋ Adicionar refeição','Clear this week':'Limpar esta semana','Tap again to clear':'Toca outra vez para limpar',
@@ -1301,7 +1301,7 @@ function sheetAuto(keep){
 
 function sheetPlanRecipe(id, keep){
   const r=S.recipes[id]; if (!r) return;
-  if (!keep || !UI.pr || UI.pr.id!==id) UI.pr={id, mode:'batch', cookDay:0, cook:r.servings||4, cells:[], days:[], slot:S.settings.autoSlot||'Dinner', per:S.settings.servings||1, servings:S.settings.servings||2};
+  if (!keep || !UI.pr || UI.pr.id!==id) UI.pr={id, week:(UI.week && UI.week>=weekKey(new Date()))? UI.week : weekKey(new Date()), reps:1, mode:'batch', cookDay:0, cook:r.servings||4, cells:[], days:[], slot:S.settings.autoSlot||'Dinner', per:S.settings.servings||1, servings:S.settings.servings||2};
   const P=UI.pr, planned=P.cells.length*P.per;
   const daypick=(action, sel)=>`<div class="daypick">${DAYS.map((d,i)=>`<button data-a="${action}" data-i="${i}" class="${sel(i)?'on':''}">${d}</button>`).join('')}</div>`;
   const summary = !P.cells.length? `<p class="note">${tr('Tap the meals where you will eat it.')}</p>`
@@ -1318,7 +1318,14 @@ function sheetPlanRecipe(id, keep){
     <div class="row mt" style="justify-content:space-between"><span class="meta">Servings</span>${stepper('pr', P.servings)}</div>
     <p class="note">${tr('Each day is cooked separately, so each one goes on the grocery list.')}</p>`;
   const scroll=sheet.scrollTop;
-  openSheet(`<h2 data-notr>${tr('Add')} “${esc(V(r).title)}”</h2><p class="sub">${relWeek(UI.week)} · ${weekLabel(UI.week)}</p>
+  const wkPick=`<label class="lb">${tr('Week')}</label><div class="row" style="justify-content:space-between;gap:8px">
+      <button class="btn sm" data-a="prWk" data-d="-1" aria-label="Previous week">‹</button>
+      <div style="text-align:center;flex:1"><small class="meta">${tr(relWeek(P.week))}</small><br><b>${weekLabel(P.week)}</b></div>
+      <button class="btn sm" data-a="prWk" data-d="1" aria-label="Next week">›</button></div>
+    <div class="row mt" style="justify-content:space-between"><span class="meta">${tr('Repeat for')} <small>(${tr('weeks in a row')})</small></span>${stepper('prw', P.reps)}</div>
+    ${P.reps>1? `<p class="note">${tr('Same days and meals every week, until')} ${weekLabel(addDays(P.week,7*(P.reps-1)))}.</p>`:''}`;
+  openSheet(`<h2 data-notr>${tr('Add')} “${esc(V(r).title)}”</h2>
+    ${wkPick}
     <div class="seg mt"><button data-a="prMode" data-v="batch" class="${P.mode==='batch'?'on':''}">🍳 ${tr('Cook once & split')}</button><button data-a="prMode" data-v="each" class="${P.mode!=='batch'?'on':''}">${tr('Separate meals')}</button></div>
     ${body}
     <div class="row mt"><button class="btn primary block" data-a="prSave">Add to plan</button></div>`, {kind:'planRecipe'});
@@ -1445,8 +1452,8 @@ function swapEntry(di,id){
   if (UI.sheet && UI.sheet.kind==='entry') sheetEntry(di,id); else render();
   toast('Swapped for '+V(r).title);
 }
-function addEntries(days, rid, slot, servings){
-  const week=getWeek(UI.week,true);
+function addEntries(days, rid, slot, servings, wk){
+  const week=getWeek(wk||UI.week,true);
   days.forEach(d=>week.days[d].push({id:uid('e'), rid, slot, servings}));
   persist('plan');
 }
@@ -1603,6 +1610,7 @@ const A={
     if (n==='auto'){ UI.auto.servings=Math.max(1,UI.auto.servings+d); $('#st-auto').textContent=UI.auto.servings; }
     if (n.startsWith('v-')){ const k=n.slice(2); UI.auto.variety[k]=Math.max(1,Math.min(10,(UI.auto.variety[k]||1)+d)); $('#st-'+n).textContent=UI.auto.variety[k]; }
     if (n==='pr'){ UI.pr.servings=Math.max(1,UI.pr.servings+d); $('#st-pr').textContent=UI.pr.servings; }
+    if (n==='prw'){ UI.pr.reps=Math.min(26,Math.max(1,UI.pr.reps+d)); sheetPlanRecipe(UI.pr.id, true); }
     if (n==='prc'){ UI.pr.cook=Math.max(1,UI.pr.cook+d); UI.pr.cookTouched=true; sheetPlanRecipe(UI.pr.id, true); }
     if (n==='prp'){ const P=UI.pr; P.per=Math.max(1,P.per+d); if (!P.cookTouched && P.cells.length) P.cook=P.cells.length*P.per; sheetPlanRecipe(P.id, true); }
     if (n==='spp'){ UI.split.per=Math.max(1,UI.split.per+d); sheetSplit(UI.split.id, true); }
@@ -1682,12 +1690,15 @@ const A={
   prSave:()=>{ const P=UI.pr;
     if (P.mode==='batch'){
       if (!P.cells.length){ toast('Pick a day'); return; }
-      const week=getWeek(UI.week,true); const cookId=uid('e');
-      week.days[P.cookDay].push({id:cookId, rid:P.id, batch:true, slot:'Prep', servings:P.cook});
-      sortCells(P.cells).forEach(c=>week.days[c.di].push({id:uid('e'), rid:P.id, slot:c.s, servings:P.per, leftover:true, of:cookId}));
+      for (let k=0;k<P.reps;k++){
+        const week=getWeek(addDays(P.week,7*k),true); const cookId=uid('e');
+        week.days[P.cookDay].push({id:cookId, rid:P.id, batch:true, slot:'Prep', servings:P.cook});
+        sortCells(P.cells).forEach(c=>week.days[c.di].push({id:uid('e'), rid:P.id, slot:c.s, servings:P.per, leftover:true, of:cookId}));
+      }
       persist('plan');
-    } else { if (!P.days.length){ toast('Pick a day'); return; } addEntries(P.days, P.id, P.slot, P.servings); }
-    UI.tab='plan'; closeSheet(); toast('Added to your plan'); },
+    } else { if (!P.days.length){ toast('Pick a day'); return; } for (let k=0;k<P.reps;k++) addEntries(P.days, P.id, P.slot, P.servings, addDays(P.week,7*k)); }
+    UI.week=P.week; UI.tab='plan'; closeSheet(); toast(P.reps>1? tr('Added to')+' '+P.reps+' '+tr('weeks') : 'Added to your plan'); },
+  prWk:t=>{ const P=UI.pr; P.week=addDays(P.week, 7*(+t.dataset.d)); sheetPlanRecipe(P.id, true); },
   splitOpen:t=>sheetSplit(t.dataset.id),
   calOpen:()=>sheetCalendar(),
   healthWeek:()=>sheetHealth(),
