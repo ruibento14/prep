@@ -1581,6 +1581,8 @@ const A={
     S.recipes[id]={title:r.title, emoji:r.emoji||'', servings:r.servings||4, time:r.time||'', tags:(r.tags||[]).map(String), ingredients:(r.ingredients||[]).map(String),
       steps:(r.steps||[]).map(String), notes:r.notes||'', source:r.source||'', meal:mealTypes(r), fav:false, shared:false, created:Date.now(), id, from:{uid:o, rid}, photo};
     const sm=r.macros; if (sm && isFinite(sm.cal)) S.recipes[id].macros={...sm, sig:macroSig(S.recipes[id]), at:Date.now()};
+    if (r.tr && typeof r.tr==='object') S.recipes[id].tr=JSON.parse(JSON.stringify(r.tr));  // keep the translations, so nobody has to translate it again
+    if (r.lang) S.recipes[id].lang=r.lang;
     persist(id); sheetRecipe(id); toast('Saved to your recipes');
     if (!S.recipes[id].macros && AI_ON) estimateMacros(id, true); },
   estimateShared:async t=>{ const id=t.dataset.id; t.disabled=true; t.innerHTML='<span class="spin dark"></span>'; await estimateMacros(id); if (UI.sheet && UI.sheet.kind==='shared') sheetShared(ME.id, id); },
