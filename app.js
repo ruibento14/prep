@@ -4,21 +4,198 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = (p='') => p + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 const clone = o => JSON.parse(JSON.stringify(o));
-const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-const DOW_LONG = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+// Word boundaries that understand accented letters (á, ç, ã…), so Portuguese words match properly.
+const UB='(?:(?<=[\\p{L}\\p{N}])(?![\\p{L}\\p{N}])|(?<![\\p{L}\\p{N}])(?=[\\p{L}\\p{N}]))';
+const U = re => new RegExp(re.source.replace(/\\b/g, UB), re.flags.includes('u')? re.flags : re.flags+'u');
+/* ============ Language (English / Português) ============ */
+// The app is written in English; when Portuguese is chosen, every piece of interface
+// text is swapped for its translation as it appears on screen (see translateNode).
+let LANG = (()=>{ try{ const s=localStorage.getItem('prep.lang'); if (s==='pt'||s==='en') return s; }catch(e){}
+  return /^pt\b/i.test(navigator.language||'')? 'pt' : 'en'; })();
+const PT = {
+  // navigation & headers
+  'Plan':'Plano','Recipes':'Receitas','Groceries':'Compras','Meal plan':'Plano de refeições','Settings':'Definições',
+  '☁︎ Synced':'☁︎ Sincronizado','⏳ Offline':'⏳ Offline','Changes are saved on this phone and will sync when you’re back online':'As alterações ficam guardadas neste telemóvel e sincronizam quando voltares a ter ligação',
+  'This week':'Esta semana','Next week':'Próxima semana','Last week':'Semana passada',
+  // plan
+  '✨ Auto-plan':'✨ Planear','🛒 List':'🛒 Lista','meals to cook':'refeições para cozinhar','meal to cook':'refeição para cozinhar',
+  'Prep day':'Dia de prep','Today':'Hoje','＋ Add meal':'＋ Adicionar refeição','Clear this week':'Limpar esta semana','Tap again to clear':'Toca outra vez para limpar',
+  'Leftovers':'Sobras','↻ Swap':'↻ Trocar','Remove':'Remover','📖 View recipe':'📖 Ver receita','Meal':'Refeição',
+  'Servings to cook':'Porções a cozinhar','Servings':'Porções','Servings per meal':'Porções por refeição',
+  'This is leftovers from an earlier cook, so it doesn\'t add anything to the grocery list.':'São sobras de uma refeição anterior, por isso não acrescentam nada à lista de compras.',
+  'WEEK TOTAL':'TOTAL DA SEMANA','· per person':'· por pessoa','Per person, one serving of each meal':'Por pessoa, uma porção de cada refeição',
+  'Weekly macros appear once your recipes have estimates.':'Os macros da semana aparecem quando as receitas tiverem estimativas.',
+  'Which days':'Que dias','Which meal':'Que refeição','Meal prep — cook once, eat for…':'Meal prep — cozinhar uma vez, comer durante…',
+  '1 day':'1 dia','2 days':'2 dias','3 days':'3 dias','Keep meals I already planned':'Manter as refeições que já planeei',
+  'Favorites come up more often, recipes from last week less often, and it mixes up tags for variety. You can swap any meal after.':'As favoritas aparecem mais vezes, as da semana passada menos, e mistura etiquetas para dar variedade. Podes trocar qualquer refeição depois.',
+  'Plan my week':'Planear a minha semana','Add a few recipes first — auto-plan picks from your library.':'Adiciona algumas receitas primeiro — o planeamento escolhe a partir delas.',
+  'Days':'Dias','Add to plan':'Adicionar ao plano','🗓️ Add to plan':'🗓️ Adicionar ao plano','All recipes':'Todas as receitas','Show all':'Mostrar todas',
+  'You don\'t have any recipes yet.':'Ainda não tens receitas.','Add recipes':'Adicionar receitas','No matches.':'Sem resultados.','Search':'Pesquisar',
+  // slots & meal types & days
+  'Breakfast':'Pequeno-almoço','Lunch':'Almoço','Dinner':'Jantar','Snack':'Snack','Lunch/Dinner':'Almoço/Jantar',
+  'Pre-workout':'Pré-treino','Dessert':'Sobremesa','Sauces':'Molhos',
+  '🍳 Breakfast':'🍳 Pequeno-almoço','🍽️ Lunch/Dinner':'🍽️ Almoço/Jantar','🍎 Snack':'🍎 Snack','💪 Pre-workout':'💪 Pré-treino','🍰 Dessert':'🍰 Sobremesa','🥣 Sauces':'🥣 Molhos',
+  // recipes
+  'All':'Todas','All tags':'Todas as etiquetas','★ Favorites':'★ Favoritas','Search recipes or ingredients':'Pesquisar receitas ou ingredientes',
+  '＋ New recipe':'＋ Nova receita','✨ Import':'✨ Importar','My recipes':'As minhas receitas','📚 Shared book':'📚 Livro partilhado',
+  'No recipes yet':'Ainda não há receitas','Add 6 starter recipes':'Adicionar 6 receitas de exemplo',
+  'Add your own, paste one from a website or a video caption, or start with a few meal-prep friendly ones.':'Adiciona as tuas, cola uma de um site ou da legenda de um vídeo, ou começa com algumas ideais para meal prep.',
+  'No recipes match.':'Nenhuma receita encontrada.','✨ Estimate all':'✨ Estimar todas','servings':'porções','serv.':'porç.',
+  '☆ Favorite':'☆ Favorita','★ Favorite':'★ Favorita','✏️ Edit':'✏️ Editar','📋 Copy':'📋 Copiar','📚 Share to book':'📚 Partilhar no livro','📚 In book · remove':'📚 No livro · remover',
+  'Ingredients':'Ingredientes','Steps':'Passos','Notes':'Notas','Tap a step to mark it done.':'Toca num passo para o marcar como feito.',
+  'Original source ↗':'Fonte original ↗','Delete recipe':'Apagar receita','Yes, delete':'Sim, apagar','Keep it':'Manter',
+  'No ingredients yet.':'Ainda sem ingredientes.','No ingredients listed.':'Sem ingredientes.',
+  'Macros per serving':'Macros por porção','✨ Estimate':'✨ Estimar','Estimate':'Estimar','Estimating macros from the ingredients…':'A estimar os macros a partir dos ingredientes…',
+  'KCAL':'KCAL','PROTEIN':'PROTEÍNA','CARBS':'HIDRATOS','FAT':'GORDURA','How it was estimated':'Como foi estimado',
+  'Whole recipe totals, before dividing by servings.':'Totais da receita inteira, antes de dividir pelas porções.',
+  'Ingredients changed since this estimate.':'Os ingredientes mudaram desde esta estimativa.','Recalculate':'Recalcular','Update estimate':'Atualizar estimativa',
+  '📕 From an ebook — kept private':'📕 De um ebook — fica privada','Show original':'Ver original','Show translation':'Ver tradução','Translating…':'A traduzir…',
+  // editor
+  'New recipe':'Nova receita','Edit recipe':'Editar receita','Photo of the finished dish':'Foto do prato final','Add photo':'Adicionar foto','Change photo':'Mudar foto',
+  'Title':'Título','Emoji':'Emoji','Time (min)':'Tempo (min)','Meal type (pick one or more)':'Tipo de refeição (escolhe um ou mais)',
+  'Tags (comma separated)':'Etiquetas (separadas por vírgulas)','Ingredients — one per line':'Ingredientes — um por linha','Steps — one per line':'Passos — um por linha',
+  'Source link':'Link da fonte','Save recipe':'Guardar receita','Saving…':'A guardar…','Cancel':'Cancelar',
+  'e.g. Lemon garlic chicken bowls':'ex.: Frango com arroz e limão','chicken, high protein, quick':'frango, alta proteína, rápido',
+  // import
+  'Import a recipe':'Importar uma receita','From a recipe website':'De um site de receitas','https://… paste the recipe page link':'https://… cola o link da receita',
+  'Import':'Importar','Or paste the recipe text':'Ou cola o texto da receita','Paste the recipe here…':'Cola a receita aqui…','Screenshot (optional)':'Captura de ecrã (opcional)',
+  '✨ Read it with AI':'✨ Ler com IA','Quick parse (no AI)':'Leitura rápida (sem IA)',"You'll see the recipe in the editor to check before saving.":'Vais ver a receita no editor para confirmares antes de guardar.',
+  // shared book
+  'Everyone':'Todos','Mine':'Minhas','↻ Refresh':'↻ Atualizar','Refreshing…':'A atualizar…','Try again':'Tentar outra vez',
+  'Recipes everyone using Prep has shared. Tap one to save a copy to your recipes. To add yours, open one of your recipes and tap':'Receitas que toda a gente no Prep partilhou. Toca numa para guardar uma cópia. Para adicionares as tuas, abre uma receita tua e toca em',
+  'Share to book':'Partilhar no livro','Nothing shared yet':'Ainda nada partilhado','Be the first — open a recipe and tap “Share to book”.':'Sê o primeiro — abre uma receita e toca em “Partilhar no livro”.',
+  'Go to my recipes':'Ir para as minhas receitas','No shared recipes match.':'Nenhuma receita partilhada encontrada.','Loading the shared book…':'A carregar o livro partilhado…',
+  '＋ Save to my recipes':'＋ Guardar nas minhas receitas','✓ Saved · open':'✓ Guardada · abrir','Open my recipe':'Abrir a minha receita','Remove from book':'Remover do livro','Tap again to remove':'Toca outra vez para remover',
+  // groceries
+  'Nothing planned this week':'Nada planeado esta semana','Plan some meals and your list writes itself.':'Planeia algumas refeições e a lista faz-se sozinha.','Go to plan':'Ir para o plano',
+  '📋 Copy list':'📋 Copiar lista','Hide checked':'Esconder marcados','Show checked':'Mostrar marcados','Uncheck all':'Desmarcar tudo',
+  'EXTRAS':'EXTRAS','PROBABLY ALREADY HAVE ▾':'PROVAVELMENTE JÁ TENS ▾','Add something else (e.g. paper towels)':'Adicionar outra coisa (ex.: papel de cozinha)','Add':'Adicionar',
+  'Produce':'Frutas e legumes','Meat & Seafood':'Talho e peixaria','Dairy & Eggs':'Laticínios e ovos','Bakery':'Padaria','Pantry':'Mercearia','Spices & Seasonings':'Especiarias e temperos','Frozen':'Congelados','Other':'Outros',
+  // settings & account
+  'Your name (shown on recipes you share)':'O teu nome (aparece nas receitas que partilhas)','Week starts on (your meal prep day)':'A semana começa à (o teu dia de meal prep)',
+  'Default servings per meal':'Porções por refeição (padrão)','Staples you always have (hidden from the main list)':'Básicos que tens sempre (escondidos da lista)',
+  'Language':'Idioma','Save':'Guardar','Account':'Conta','Signed in as':'Sessão iniciada como','Sign out':'Terminar sessão','Backup':'Cópia de segurança',
+  '📋 Copy backup':'📋 Copiar cópia de segurança','Paste a backup':'Colar uma cópia','📁 Import a file':'📁 Importar ficheiro','Paste backup text':'Cola aqui a cópia de segurança',
+  "Copy all your data as text, or paste a backup (it's added to what you have). This also moves recipes over from the Claude version of Prep.":'Copia todos os teus dados como texto, ou cola uma cópia (é adicionada ao que já tens). Também serve para trazer receitas da versão Claude do Prep.',
+  'Welcome to Prep 👋':'Bem-vindo ao Prep 👋','What should friends see as your name on recipes you share?':'Que nome devem os teus amigos ver nas receitas que partilhas?','Your first name':'O teu primeiro nome','Continue':'Continuar',
+  // sign-in
+  'Recipes, weekly meal plans and a grocery list that writes itself.':'Receitas, planos semanais e uma lista de compras que se faz sozinha.','Your email':'O teu email',
+  'Email me a sign-in code':'Envia-me um código de acesso','No password needed. New here? This also creates your account.':'Não precisas de palavra-passe. É a primeira vez? Isto também cria a tua conta.',
+  'Check your email':'Vê o teu email','We sent a sign-in email to':'Enviámos um email de acesso para','. Type the code from it below — or tap the link in the email.':'. Escreve o código que vem nele — ou toca no link do email.','Code':'Código','Sign in':'Entrar','Use a different email':'Usar outro email',
+  // misc
+  'Copy this':'Copia isto','Select all and copy.':'Seleciona tudo e copia.','Almost there':'Quase lá',
+  // toasts
+  'Saved':'Guardado','Deleted':'Apagada','Settings saved':'Definições guardadas','Week cleared':'Semana limpa','Added to your plan':'Adicionada ao plano','Pick a day':'Escolhe um dia',
+  'Pick at least one day.':'Escolhe pelo menos um dia.','Add more recipes to swap.':'Adiciona mais receitas para poderes trocar.','Added 6 recipes':'6 receitas adicionadas',
+  'Check it over, then save':'Confirma e depois guarda','Give it a title':'Dá-lhe um título','Paste a recipe first':'Cola primeiro uma receita','Paste a recipe or add a screenshot':'Cola uma receita ou adiciona uma captura',
+  'Paste a full link starting with https://':'Cola o link completo, a começar por https://','Shared — friends can see it in the book':'Partilhada — os amigos já a veem no livro',
+  'Removed from the shared book':'Removida do livro partilhado','Removed from the book':'Removida do livro','Saved to your recipes':'Guardada nas tuas receitas',
+  'Removed, along with its leftovers':'Removida, juntamente com as sobras','Macros estimated':'Macros estimados','Couldn’t remove it.':'Não foi possível remover.',
+  'Saved — the shared book has the update':'Guardada — o livro partilhado também foi atualizado','That doesn’t look like a backup.':'Isso não parece uma cópia de segurança.',
+  'Couldn’t reach the server. Check your connection.':'Sem ligação ao servidor. Verifica a internet.','Couldn’t estimate macros. Try again.':'Não foi possível estimar os macros. Tenta outra vez.',
+  'Couldn’t upload the photo — saved without it.':'Não foi possível enviar a foto — guardada sem ela.','Couldn’t save your name — try again in Settings.':'Não foi possível guardar o nome — tenta nas Definições.',
+  'That photo couldn’t be used — try another.':'Essa foto não pode ser usada — tenta outra.','That photo couldn’t be read — try a JPG or PNG.':'Não foi possível ler essa foto — tenta um JPG ou PNG.',
+  'The free AI limit was reached — try again in a few minutes.':'Atingiste o limite gratuito da IA — tenta daqui a uns minutos.','AI isn’t set up yet (missing Gemini key).':'A IA ainda não está configurada (falta a chave Gemini).',
+  'Couldn’t read a recipe from that. Try Quick parse.':'Não consegui ler uma receita daí. Tenta a leitura rápida.','Couldn’t find a recipe on that page. Try pasting the text instead.':'Não encontrei uma receita nessa página. Tenta colar o texto.',
+  'Too many emails — wait a minute and try again.':'Demasiados emails — espera um minuto e tenta outra vez.','That code didn’t work — check it or request a new one.':'Esse código não funcionou — confirma ou pede um novo.',
+  'Something went wrong — try again.':'Algo correu mal — tenta outra vez.','Copied':'Copiado','Recipe copied — paste it to a friend':'Receita copiada — cola-a a um amigo',
+  'List copied — paste it into Notes or a text':'Lista copiada — cola-a nas Notas ou numa mensagem','Backup copied':'Cópia de segurança copiada',
+  'This device is out of space — remove some photos.':'Este dispositivo está sem espaço — remove algumas fotos.',
+};
+// Dynamic phrases: [regex, replacement]
+const PT_RX = [
+  [/^In (\d+) weeks$/, 'Daqui a $1 semanas'], [/^(\d+) weeks ago$/, 'Há $1 semanas'],
+  [/^(\d+) servings · (\d+)\/7 days planned$/, '$1 porções · $2/7 dias planeados'],
+  [/^Cooking (\d+) meals?$/, (m,n)=>`A cozinhar ${n} refeiç${n==='1'?'ão':'ões'}`],
+  [/^(\d+)\/(\d+) in cart ▾$/, '$1/$2 no carrinho ▾'],
+  [/^(\d+) recipes? without macros$/, (m,n)=>`${n} receita${n==='1'?'':'s'} sem macros`],
+  [/^(\d+) meals?$/, (m,n)=>`${n} refeiç${n==='1'?'ão':'ões'}`],
+  [/^(\d+) recipes$/, '$1 receitas'],
+  [/^My recipes · (\d+)$/, 'As minhas receitas · $1'], [/^📚 Shared book · (\d+)$/, '📚 Livro partilhado · $1'],
+  [/^Add to (\w+) (\d+)$/, (m,d,n)=>`Adicionar a ${tr(d)} ${n}`],
+  [/^✨ Auto-plan (.+)$/, '✨ Planear $1'], [/^Add “(.+)”$/, 'Adicionar “$1”'],
+  [/^Only (.+)$/, (m,t)=>`Só ${tr(t.charAt(0).toUpperCase()+t.slice(1)).toLowerCase()}`],
+  [/^(.+) recipes · (\d+)$/, (m,t,n)=>`${tr(t)} · ${n}`],
+  [/^by (.+)$/, (m,w)=>`por ${w==='you'?'ti':w}`],
+  [/^Saved from (.+)'s shared recipes\.$/, (m,w)=>`Guardada das receitas partilhadas de ${w==='you'?'ti':w}.`],
+  [/^Per serving \(recipe makes (\d+)\) · fiber (\d+)g · estimated from the ingredients, so treat it as a ballpark\.$/, 'Por porção (a receita rende $1) · fibra $2g · estimado a partir dos ingredientes, por isso é um valor aproximado.'],
+  [/^Per serving \(recipe makes (.+)\) · fiber (\d+)g · estimated from the ingredients\.$/, 'Por porção (a receita rende $1) · fibra $2g · estimado a partir dos ingredientes.'],
+  [/^Average per planned day \((\d+)\):$/, 'Média por dia planeado ($1):'],
+  [/^(.+) kcal · (\d+)g protein · (\d+)g carbs · (\d+)g fat$/, '$1 kcal · $2g proteína · $3g hidratos · $4g gordura'],
+  [/^(.+) kcal · (\d+)g protein(.*)$/, '$1 kcal · $2g proteína$3'],
+  [/^\.\s*Counts one serving of every meal, leftovers included(.*)\.$/, (m,rest)=>'. Conta uma porção de cada refeição, sobras incluídas'+rest.replace(/ · (\d+) meals? without macros not counted/, (x,n)=>` · ${n} sem macros não contadas`)+'.'],
+  [/^Counts one serving of every meal, leftovers included(.*)\.$/, (m,rest)=>'Conta uma porção de cada refeição, sobras incluídas'+rest.replace(/ · (\d+) meals? without macros not counted/, (x,n)=>` · ${n} sem macros não contadas`)+'.'],
+  [/^Imported (\d+) recipes?$/, (m,n)=>`${n} receita${n==='1'?'':'s'} importada${n==='1'?'':'s'}`],
+  [/^Importing… ?(\d*)$/, 'A importar… $1'],
+  [/^Planned (\d+) meals? 🎉$/, (m,n)=>`${n} refeiç${n==='1'?'ão planeada':'ões planeadas'} 🎉`],
+  [/^Swapped for (.+)$/, 'Trocada por $1'],
+  [/^Those days already have a (.+)\.$/, (m,s)=>`Esses dias já têm ${tr(s.charAt(0).toUpperCase()+s.slice(1)).toLowerCase()}.`],
+  [/^No (.+) recipes yet — using all recipes\.$/, (m,t)=>`Ainda não há receitas de ${tr(t.charAt(0).toUpperCase()+t.slice(1)).toLowerCase()} — a usar todas.`],
+  [/^Estimating (\d+) of (\d+)…$/, 'A estimar $1 de $2…'],
+  [/^(\d+) min · (\d+) servings$/, '$1 min · $2 porções'],
+  [/^(\d+) servings?$/, (m,n)=>`${n} porç${n==='1'?'ão':'ões'}`],
+  [/^Per serving \(recipe makes (.+)\) · from the ebook\.$/, 'Por porção (a receita rende $1) · do ebook.'],
+  [/^([^·]+?) · (.+)$/, (m,a,b)=>{ const x=tr(a.trim()), y=tr(b); return (x!==a.trim()||y!==b)? `${x} · ${y}` : m; }],
+];
+const PT_LC = {}; for (const k in PT) PT_LC[k.toLowerCase()] = PT[k];
+function tr(s){
+  if (LANG!=='pt' || s==null) return s;
+  const str=String(s); const core=str.trim(); if (!core) return str;
+  let out = PT[core] ?? PT_LC[core.toLowerCase()];
+  if (out!=null && core===core.toUpperCase() && /[A-Z]/.test(core)) out=out.toUpperCase();
+  if (out==null){
+    for (const [re,rep] of PT_RX){ if (re.test(core)){ const v=core.replace(re, rep); if (v!==core){ out=v; break; } } }
+  }
+  if (out==null) return str;
+  return str.replace(core, out);
+}
+// Translate interface text as it is drawn. Elements marked data-notr (recipe content) are left alone.
+function translateNode(root){
+  if (LANG!=='pt' || !root) return;
+  if (root.nodeType===3){ const p=root.parentElement; if (p && !p.closest('[data-notr]') && !/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)){ const v=tr(root.nodeValue); if (v!==root.nodeValue) root.nodeValue=v; } return; }
+  if (root.nodeType!==1 || root.closest('[data-notr]')) return;
+  for (const a of ['placeholder','title','aria-label']){ if (root.hasAttribute && root.hasAttribute(a)){ const v=tr(root.getAttribute(a)); if (v!==root.getAttribute(a)) root.setAttribute(a,v); } }
+  if (root.tagName==='OPTION'){ const v=tr(root.textContent); if (v!==root.textContent) root.textContent=v; return; }
+  const w=document.createTreeWalker(root, NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT, { acceptNode:n=> n.nodeType===1 && n.hasAttribute('data-notr')? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  let n; const els=[];
+  while ((n=w.nextNode())){ if (n.nodeType===3) translateNode(n); else els.push(n); }
+  for (const el of els) for (const a of ['placeholder','title','aria-label']) if (el.hasAttribute(a)){ const v=tr(el.getAttribute(a)); if (v!==el.getAttribute(a)) el.setAttribute(a,v); }
+}
+new MutationObserver(list=>{ if (LANG!=='pt') return;
+  for (const m of list){
+    if (m.type==='characterData') translateNode(m.target);
+    else m.addedNodes.forEach(n=>translateNode(n));
+  }
+}).observe(document.documentElement, { childList:true, subtree:true, characterData:true });
+function setLang(l){
+  LANG = l==='pt'? 'pt':'en'; try{ localStorage.setItem('prep.lang', LANG); }catch(e){}
+  document.documentElement.lang = LANG==='pt'? 'pt-PT':'en';
+  DOW = LANG==='pt'? ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'] : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  DOW_LONG = LANG==='pt'? ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'] : ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  DAYS = DOW.slice(WS).concat(DOW.slice(0,WS));
+}
+
+let DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+let DOW_LONG = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 let WS = 0; // week start day (0=Sunday), the meal prep day
 let DAYS = DOW.slice(WS).concat(DOW.slice(0,WS));
 const SLOTS = ['Breakfast','Lunch','Dinner','Snack'];
-const MEAL_TYPES = [['breakfast','Breakfast','🍳'],['main','Lunch/Dinner','🍽️'],['snack','Snack','🍎']];
+const MEAL_TYPES = [['breakfast','Breakfast','🍳'],['main','Lunch/Dinner','🍽️'],['snack','Snack','🍎'],['preworkout','Pre-workout','💪'],['dessert','Dessert','🍰'],['sauce','Sauces','🥣']];
 // A recipe's meal types: what the user picked, else a guess from its tags/title.
 function mealTypes(r){
   if (r && Array.isArray(r.meal) && r.meal.length) return r.meal.filter(m=>MEAL_TYPES.some(t=>t[0]===m));
   const s=((r&&r.tags)||[]).join(' ').toLowerCase()+' '+String((r&&r.title)||'').toLowerCase();
-  if (/breakfast|brunch|oats|porridge|granola|pancake|waffle|omelet|smoothie bowl/.test(s)) return ['breakfast'];
-  if (/snack|energy ball|bites|bar\b|dip\b|muffin|cookie/.test(s)) return ['snack'];
+  if (/breakfast|brunch|oats|porridge|granola|pancake|waffle|omelet|smoothie bowl|pequeno-almo|panqueca|papa de aveia/.test(s)) return ['breakfast'];
+  if (/pre-?workout|pré-treino|pre-treino/.test(s)) return ['preworkout'];
+  if (/dessert|sobremesa|cake\b|bolo\b|brownie|cheesecake|pudding|mousse/.test(s)) return ['dessert'];
+  if (/\bsauce\b|dressing|molho|maionese|guacamole|calda/.test(s)) return ['sauce'];
+  if (/snack|energy ball|bites|bar\b|dip\b|muffin|cookie|bolacha|lanche/.test(s)) return ['snack'];
   return ['main'];
 }
 function slotType(slot){ return slot==='Breakfast'? 'breakfast' : slot==='Snack'? 'snack' : 'main'; }
+// Which recipe types fit a meal slot (a snack slot also takes pre-workout and desserts).
+function slotTypes(slot){ return slot==='Breakfast'? ['breakfast'] : slot==='Snack'? ['snack','preworkout','dessert'] : ['main']; }
+function fitsSlot(r, slot){ const t=mealTypes(r); return slotTypes(slot).some(x=>t.includes(x)); }
 function typeLabel(m){ const t=MEAL_TYPES.find(x=>x[0]===m); return t? t[1] : m; }
 function typeChips(cur, action){
   return `<div class="tags">${[['','All','']].concat(MEAL_TYPES).map(([k,l,e])=>`<button class="tag ${cur===k?'on':''}" data-a="${action}" data-v="${k}">${e?e+' ':''}${l}</button>`).join('')}</div>`;
@@ -29,7 +206,8 @@ function weekKey(d){ return weekKeyFor(d, WS); }
 function ymd(x){ return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); }
 function parseYmd(k){ const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d); }
 function addDays(k,n){ const d=parseYmd(k); d.setDate(d.getDate()+n); return ymd(d); }
-function fmtShort(d){ return d.toLocaleDateString('en-US',{month:'short',day:'numeric'}); }
+const MON_PT=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function fmtShort(d){ return LANG==='pt'? `${d.getDate()} ${MON_PT[d.getMonth()]}` : d.toLocaleDateString('en-US',{month:'short',day:'numeric'}); }
 function weekLabel(k){ const a=parseYmd(k), b=parseYmd(addDays(k,6)); const same=a.getMonth()===b.getMonth(); return fmtShort(a)+' – '+(same? b.getDate(): fmtShort(b)); }
 function relWeek(k){ const cur=weekKey(new Date()); const diff=Math.round((parseYmd(k)-parseYmd(cur))/864e5/7); return diff===0?'This week':diff===1?'Next week':diff===-1?'Last week':(diff>0?`In ${diff} weeks`:`${-diff} weeks ago`); }
 
@@ -38,7 +216,7 @@ function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on
 
 /* ============ Ingredient parsing ============ */
 const UNITS = {
-  tsp:{fam:'vol',f:4.929,l:'tsp'}, tbsp:{fam:'vol',f:14.787,l:'tbsp'}, cup:{fam:'vol',f:236.6,l:'cup',pl:'cups'},
+  tsp:{fam:'vol',f:4.929,l:'tsp'}, tbsp:{fam:'vol',f:14.787,l:'tbsp'}, dsp:{fam:'vol',f:9.86,l:'dessert spoon',pl:'dessert spoons'}, cup:{fam:'vol',f:236.6,l:'cup',pl:'cups'},
   ml:{fam:'vol',f:1,l:'ml'}, l:{fam:'vol',f:1000,l:'l'}, floz:{fam:'vol',f:29.57,l:'fl oz'},
   pint:{fam:'vol',f:473,l:'pint',pl:'pints'}, quart:{fam:'vol',f:946,l:'quart',pl:'quarts'}, gallon:{fam:'vol',f:3785,l:'gallon',pl:'gallons'},
   g:{fam:'wt',f:1,l:'g'}, kg:{fam:'wt',f:1000,l:'kg'}, oz:{fam:'wt',f:28.35,l:'oz'}, lb:{fam:'wt',f:453.6,l:'lb',pl:'lb'},
@@ -51,7 +229,7 @@ const UNITS = {
 const ALIASES = {};
 (function(){
   const a = {
-    tsp:'teaspoon teaspoons tsp tsps', tbsp:'tablespoon tablespoons tbsp tbsps tbs tbl tblsp', cup:'cup cups',
+    tsp:'teaspoon teaspoons tsp tsps', dsp:'dsp', tbsp:'tablespoon tablespoons tbsp tbsps tbs tbl tblsp', cup:'cup cups',
     ml:'ml milliliter milliliters millilitre millilitres mls', l:'l liter liters litre litres', oz:'oz ounce ounces ozs',
     lb:'lb lbs pound pounds', g:'g gram grams gr grs', kg:'kg kgs kilogram kilograms kilo kilos', pint:'pint pints pt',
     quart:'quart quarts qt qts', gallon:'gallon gallons gal', clove:'clove cloves', can:'can cans tin tins',
@@ -74,11 +252,15 @@ function toNum(s){
 const NUM = '(\\d+\\s+\\d+\\/\\d+|\\d+\\s*[½⅓⅔¼¾⅛⅜⅝⅞⅕]|\\d+\\/\\d+|\\d+(?:\\.\\d+)?|[½⅓⅔¼¾⅛⅜⅝⅞⅕])';
 const NUM_RE = new RegExp('^'+NUM+'\\s*');
 const RANGE_RE = new RegExp('^(?:-|–|to)\\s*'+NUM+'\\s*');
-const DROP_WORDS = new Set(['fresh','freshly','chopped','minced','finely','roughly','thinly','sliced','grated','large','medium','small','ripe','boneless','skinless','peeled','packed','heaping','level','about','approximately','extra-virgin']);
+const DROP_WORDS = new Set(['fresh','freshly','chopped','minced','finely','roughly','thinly','sliced','grated','large','medium','small','ripe','boneless','skinless','peeled','packed','heaping','level','about','approximately','extra-virgin',
+  'picado','picada','picados','picadas','fatiado','fatiada','fatiados','fatiadas','laminado','laminados','laminada','laminadas','maduro','madura','maduros','maduras','bem','grande','grandes','pequeno','pequena','pequenos','pequenas','médio','média','medio','media','cortado','cortada','cortados','cortadas','esmagado','esmagada','triturado','triturada','aprox.','aproximadamente','cerca']);
 const KEEP_PLURAL = new Set(['hummus','couscous','asparagus','molasses','swiss','brussels','grits','oats','greens','chips','noodles','sprouts','glass','bass','molasses','lettuce']);
 
 function singular(w){
   if (KEEP_PLURAL.has(w) || w.length<4) return w;
+  if (/ões$/.test(w)) return w.slice(0,-3)+'ão';
+  if (/ães$/.test(w)) return w.slice(0,-3)+'ão';
+  if (/(ais|eis|óis|uis)$/.test(w)) return w.slice(0,-2)+'l';
   if (/ies$/.test(w)) return w.slice(0,-3)+'y';
   if (/(tomato|potato|mango)es$/.test(w)) return w.slice(0,-2);
   if (/(ch|sh|x|ss)es$/.test(w)) return w.slice(0,-2);
@@ -87,18 +269,29 @@ function singular(w){
   return w;
 }
 function normName(name){
-  let s=name.toLowerCase().replace(/[^a-z0-9\s\-'&]/g,' ').replace(/\s+/g,' ').trim();
+  let s=name.toLowerCase().replace(/[^a-z0-9à-ÿ\s\-'&]/g,' ').replace(/\s+/g,' ').trim();
   let w=s.split(' ').filter(x=>x && !DROP_WORDS.has(x) && x!=='and' );
-  while (w.length && (w[0]==='of')) w.shift();
+  while (w.length && /^(of|de|do|da|dos|das)$/.test(w[0])) w.shift();
   if (!w.length) return '';
   w[w.length-1]=singular(w[w.length-1]);
   return w.join(' ');
 }
+// Portuguese measures -> the units the parser knows
+const PT_MEASURES = [
+  [/\bcolher(?:es)?\s+(?:de\s+)?sopa(?:\s+(?:cheias?|rasas?|bem\s+cheias?))?\b/gi,'tbsp'], [/\bc\.\s*sopa\b/gi,'tbsp'],
+  [/\bcolher(?:es)?\s+(?:de\s+)?sobremesa\b/gi,'dsp'], [/\bcolher(?:es)?\s+(?:de\s+)?(?:chá|cha|café|cafe)\b/gi,'tsp'], [/\bc\.\s*chá\b/gi,'tsp'],
+  [/\b(?:chávenas?|chavenas?|xícaras?|xicaras?)\b/gi,'cup'], [/\bdentes?\s+(?:de\s+)?(?=alho)/gi,'clove '],
+  [/\blatas?\b/gi,'can'], [/\bpitadas?\b/gi,'pinch'], [/\bfatias?\b/gi,'slice'], [/\bfrascos?\b/gi,'jar'], [/\b(?:embalagens?|emb\.|pacotes?)\b/gi,'package'],
+  [/\b(?:mãos?-cheias?|punhados?)\b/gi,'handful'], [/\bfios?\b(?=\s+de)/gi,'dash'], [/\bunidades?\b|\bun\.\s/gi,''], [/\bcubos?\b(?=\s+de)/gi,'piece'],
+];
+for (const m of PT_MEASURES) m[0]=U(m[0]);
 function parseIng(line){
   let raw=String(line||'').trim();
   let s=raw.replace(/^[-–•*▢☐□•✔✓]+\s*/,'').replace(/^\d+[.)]\s+(?=\D)/,'');
   s=s.replace(/\([^)]*\)/g,' ').replace(/\s+/g,' ').trim();
-  s=s.replace(/\b(to taste|as needed|optional|for serving|for garnish|or more|plus more)\b/gi,'').replace(/\s+/g,' ').trim();
+  s=s.replace(/\b(to taste|as needed|optional|for serving|for garnish|or more|plus more)\b/gi,'').replace(/(?:^|\s)(a gosto|q\.?\s?b\.?|à escolha|a escolha|para servir|opcional|\(opcional\))(?=\s|$|,)/gi,' ').replace(/\s+/g,' ').trim();
+  if (/[ãõçáéíóúâê]|\bde\b|\bcolher|\bchávena|\blata/i.test(s)) for (const [re,u] of PT_MEASURES) s=s.replace(re,u);
+  s=s.replace(/^(\d+(?:[.,]\d+)?)\s*(g|kg|ml|l|mg)\b/i,'$1 $2').replace(/(\d),(\d)/g,'$1.$2');
   let amt=null, unit=null, m;
   if ((m=s.match(NUM_RE))){
     amt=toNum(m[1]); s=s.slice(m[0].length);
@@ -110,10 +303,10 @@ function parseIng(line){
     if (t0==='fl' && /^oz/i.test(w[1]||'')){ unit='floz'; w.splice(0,2); }
     else if (t0==='fluid' && /^ounces?/i.test(w[1]||'')){ unit='floz'; w.splice(0,2); }
     else if (ALIASES[t0] && !(t0==='l' && w.length===1)){ unit=ALIASES[t0]; w.shift(); }
-    s=w.join(' ').replace(/^of\s+/i,'');
+    s=w.join(' ').replace(/^(of|de|do|da|dos|das)\s+/i,'');
   }
   let base=s.split(',')[0].trim();
-  base=base.replace(/\s+(or|and\/or)\s+.*$/i,'').trim();
+  base=base.replace(/\s+(or|and\/or|ou)\s+.*$/i,'').replace(/\s+\+\s+.*$/,'').trim();
   if (amt!=null && !unit){
     const w=base.split(' ');
     const last=(w[w.length-1]||'').toLowerCase();
@@ -141,7 +334,13 @@ function fmtNum(n){
   }
   return String(Math.round(n*10)/10);
 }
-function unitLabel(u,n){ const U=UNITS[u]; if(!U) return ''; return (n>1 && U.pl)? U.pl : U.l; }
+const UNITS_PT = { tsp:['c. chá'], tbsp:['c. sopa'], dsp:['c. sobremesa'], cup:['chávena','chávenas'], floz:['fl oz'], pint:['pint'], quart:['quart'], gallon:['galão','galões'],
+  clove:['dente','dentes'], can:['lata','latas'], jar:['frasco','frascos'], pinch:['pitada','pitadas'], slice:['fatia','fatias'], bunch:['molho','molhos'], head:['cabeça','cabeças'],
+  stick:['barra','barras'], sprig:['raminho','raminhos'], bag:['saco','sacos'], package:['embalagem','embalagens'], handful:['mão-cheia','mãos-cheias'], piece:['pedaço','pedaços'],
+  fillet:['filete','filetes'], stalk:['talo','talos'], block:['bloco','blocos'], dash:['fio','fios'] };
+function unitLabel(u,n){ const U=UNITS[u]; if(!U) return '';
+  if (LANG==='pt' && UNITS_PT[u]){ const a=UNITS_PT[u]; return (n>1 && a[1])? a[1] : a[0]; }
+  return (n>1 && U.pl)? U.pl : U.l; }
 function fmtAmount(amt,unit){
   if (amt==null) return '';
   const n=fmtNum(amt);
@@ -167,15 +366,21 @@ const AISLES = [
   ['Produce','🥬'],['Meat & Seafood','🥩'],['Dairy & Eggs','🧀'],['Bakery','🍞'],['Pantry','🥫'],['Spices & Seasonings','🧂'],['Frozen','🧊'],['Other','🛒']
 ];
 const AISLE_RULES = [
-  ['Frozen',/\bfrozen\b/],
-  ['Spices & Seasonings',/\b(salt|black pepper|white pepper|peppercorn|paprika|cumin|oregano|chili powder|curry powder|cinnamon|turmeric|garam masala|seasoning|garlic powder|onion powder|pepper flake|chili flake|red pepper flake|nutmeg|bay leaf|coriander|cayenne|thyme dried|dried|allspice|clove ground|smoked paprika|italian seasoning|za'atar|sumac|cardamom|five spice|powder)\b/],
-  ['Pantry',/\b(broth|stock|bouillon|sauce|paste|oil|vinegar|flour|sugar|rice|pasta|spaghetti|penne|noodle|quinoa|couscous|oat|lentil|bean|chickpea|coconut milk|honey|syrup|peanut butter|almond butter|nut|seed|cornstarch|baking|yeast|cocoa|chocolate|raisin|cracker|chip|cereal|salsa|mustard|ketchup|mayo|mayonnaise|sriracha|tahini|canned|jam|breadcrumb|panko|stuffing|tortilla chip|olive)\b/],
-  ['Meat & Seafood',/\b(chicken|beef|steak|pork|turkey|bacon|sausage|ham|lamb|salmon|shrimp|prawn|tuna|cod|tilapia|fish|mince|ground meat|chorizo|prosciutto|meatball|duck|crab|scallop|veal|pepperoni|salami)\b/],
-  ['Dairy & Eggs',/\b(milk|cheese|butter|yogurt|yoghurt|cream|egg|parmesan|mozzarella|feta|cheddar|ricotta|halloumi|kefir|ghee|sour cream|cottage)\b/],
-  ['Bakery',/\b(bread|tortilla|bun|pita|bagel|wrap|naan|roll|baguette|croissant|english muffin|brioche|sourdough|flatbread)\b/],
-  ['Produce',/\b(tomato|onion|garlic|bell pepper|jalapeno|jalapeño|chili|chilli|pepper|lemon|lime|orange|apple|banana|berry|berries|blueberr|strawberr|raspberr|grape|potato|sweet potato|carrot|broccoli|cauliflower|spinach|kale|lettuce|arugula|cabbage|cucumber|zucchini|courgette|eggplant|aubergine|avocado|mushroom|corn|celery|ginger|herb|cilantro|parsley|basil|mint|dill|thyme|rosemary|scallion|green onion|shallot|leek|pea|green bean|asparagus|squash|pumpkin|mango|pineapple|peach|pear|melon|watermelon|radish|beet|fennel|bok choy|sprout|greens|salad)\b/],
+  ['Frozen',/\bfrozen\b|congelad/],
+  ['Spices & Seasonings',/\b(salt|black pepper|white pepper|peppercorn|paprika|cumin|oregano|chili powder|curry powder|cinnamon|turmeric|garam masala|seasoning|garlic powder|onion powder|pepper flake|chili flake|red pepper flake|nutmeg|bay leaf|coriander|cayenne|thyme dried|dried|allspice|clove ground|smoked paprika|italian seasoning|za'atar|sumac|cardamom|five spice|powder|sal|pimenta|paprika|páprica|orégãos|oregãos|oregaos|caril|canela|cominhos|noz-moscada|louro|tomilho seco|alho em pó|cebola em pó|especiaria|tempero)\b/],
+  ['Pantry',/\b(broth|stock|bouillon|sauce|paste|oil|vinegar|flour|sugar|rice|pasta|spaghetti|penne|noodle|quinoa|couscous|oat|lentil|bean|chickpea|coconut milk|honey|syrup|peanut butter|almond butter|nut|seed|cornstarch|baking|yeast|cocoa|chocolate|raisin|cracker|chip|cereal|mustard|ketchup|mayo|mayonnaise|sriracha|tahini|canned|jam|breadcrumb|panko|stuffing|tortilla chip|olive|azeite|óleo|oleo|vinagre|farinha|açúcar|acucar|arroz|massa|esparguete|aveia|lentilha|feijão|feijao|grão|grao|leite de coco|mel|xarope|manteiga de amendoim|frutos secos|amêndoa|amendoa|amendoim|noz|sementes|chia|fermento|cacau|chocolate|proteína em pó|proteina em pó|whey|café|cafe|matcha|polpa de tomate|molho de soja|mostarda|ketchup|maionese|enlatad|atum enlatado|tapioca|quinoa|corn flakes|cereais|tâmara|tamara|adoçante|adocante|stevia|baunilha|bolacha|wrap|tortilha de trigo|tortitas?|côco ralado|coco ralado|farinha de côco|pão ralado|tâmaras?|frutos? secos?|wraps?|azeitonas?|avelãs?|cajus?|granola|pistachos?|tabasco|preparado)\b/],
+  ['Meat & Seafood',/\b(chicken|beef|steak|pork|turkey|bacon|sausage|ham|lamb|salmon|shrimp|prawn|tuna|cod|tilapia|fish|mince|ground meat|chorizo|prosciutto|meatball|duck|crab|scallop|veal|pepperoni|salami|frango|peru|vaca|novilho|porco|carne|bife|bifes|salmão|salmao|pescada|bacalhau|camarão|camarao|lombo|fiambre|presunto|chouriço|tofu|atum|filetes?|hambúrguer)\b/],
+  ['Dairy & Eggs',/\b(milk|cheese|butter|yogurt|yoghurt|cream|egg|parmesan|mozzarella|feta|cheddar|ricotta|halloumi|kefir|ghee|sour cream|cottage|leite|queijo|manteiga|iogurte|natas|ovo|ovos|claras?|gema|mozarela|requeijão|requeijao|kefir)\b/],
+  ['Bakery',/\b(bread|tortilla|bun|pita|bagel|wrap|naan|roll|baguette|croissant|english muffin|brioche|sourdough|flatbread|pão|pao|tostas?|bagels?)\b/],
+  ['Produce',/\b(tomato|onion|garlic|bell pepper|jalapeno|jalapeño|chili|chilli|pepper|lemon|lime|orange|apple|banana|berry|berries|blueberr|strawberr|raspberr|grape|potato|sweet potato|carrot|broccoli|cauliflower|spinach|kale|lettuce|arugula|cabbage|cucumber|zucchini|courgette|eggplant|aubergine|avocado|mushroom|corn|celery|ginger|herb|cilantro|parsley|basil|mint|dill|thyme|rosemary|scallion|green onion|shallot|leek|pea|green bean|asparagus|squash|pumpkin|mango|pineapple|peach|pear|melon|watermelon|radish|beet|fennel|bok choy|sprout|greens|salad|tomate|cebola|alho|pimento|malagueta|limão|limao|laranja|maçã|maca|banana|frutos vermelhos|morango|mirtilo|framboesa|uva|batata|batata doce|batata-doce|cenoura|brócolos|brocolos|couve|espinafre|alface|rúcula|rucula|pepino|curgete|courgette|beringela|abacate|cogumelo|milho|aipo|gengibre|coentros|salsa|manjericão|manjericao|hortelã|cebolinho|alho-francês|ervilha|feijão verde|abóbora|abobora|manga|ananás|pêssego|pêra|pera|melão|beterraba|frutas?|legumes?|frutos? vermelhos?|tomates?|cenouras?|courgetes?|agrião|espinafres?)\b/],
 ];
 const EMO = [
+  [/tomate/,'🍅'],[/cebola|alho-franc/,'🧅'],[/^alho|\balho\b/,'🧄'],[/pimento/,'🫑'],[/malagueta/,'🌶️'],[/limão|limao|lima\b/,'🍋'],[/batata/,'🥔'],[/cenoura/,'🥕'],[/brócolos|brocolos|couve-flor/,'🥦'],
+  [/espinafre|alface|rúcula|rucula|couve/,'🥬'],[/pepino|courgette|curgete/,'🥒'],[/abacate/,'🥑'],[/cogumelo/,'🍄'],[/milho/,'🌽'],[/gengibre/,'🫚'],[/maçã|maca\b/,'🍎'],
+  [/frutos vermelhos|mirtilo|morango|framboesa/,'🫐'],[/coentros|salsa\b|manjeric|hortelã/,'🌿'],[/frango|peru\b/,'🍗'],[/vaca|novilho|bife|carne/,'🥩'],[/fiambre|presunto|bacon/,'🥓'],
+  [/camarão|camarao/,'🍤'],[/salmão|salmao|pescada|atum|peixe|bacalhau/,'🐟'],[/ovo|clara|gema/,'🥚'],[/leite/,'🥛'],[/iogurte/,'🥣'],[/queijo|mozarela|requeijão/,'🧀'],[/manteiga(?! de amendoim)/,'🧈'],
+  [/pão|pao|tosta/,'🍞'],[/wrap|tortilha/,'🫓'],[/arroz/,'🍚'],[/massa|esparguete/,'🍝'],[/aveia/,'🥣'],[/feijão|grão|lentilha/,'🫘'],[/mel\b|xarope/,'🍯'],[/azeite|óleo/,'🫒'],[/^sal\b|\bsal\b/,'🧂'],
+  [/coco|côco/,'🥥'],[/amendoim|amêndoa|noz|sementes|frutos secos/,'🥜'],[/cacau|chocolate/,'🍫'],[/café|cafe\b/,'☕'],[/proteína|proteina|whey/,'💪'],[/tâmara|tamara/,'🌴'],
   [/tomato/,'🍅'],[/onion|shallot|scallion|leek/,'🧅'],[/garlic/,'🧄'],[/bell pepper|^pepper$/,'🫑'],[/jalape|chili|chilli/,'🌶️'],[/lemon|lime/,'🍋'],
   [/sweet potato|potato/,'🥔'],[/carrot/,'🥕'],[/broccoli|cauliflower/,'🥦'],[/spinach|kale|lettuce|cabbage|greens|arugula|bok choy/,'🥬'],
   [/cucumber|zucchini/,'🥒'],[/avocado/,'🥑'],[/mushroom/,'🍄'],[/corn/,'🌽'],[/ginger/,'🫚'],[/apple/,'🍎'],[/banana/,'🍌'],[/berr/,'🫐'],[/orange/,'🍊'],
@@ -185,6 +390,8 @@ const EMO = [
   [/tortilla|wrap|pita|naan|flatbread/,'🫓'],[/rice/,'🍚'],[/pasta|spaghetti|penne|noodle/,'🍝'],[/oat|cereal/,'🥣'],[/bean|chickpea|lentil|pea/,'🫘'],
   [/honey|syrup/,'🍯'],[/oil/,'🫒'],[/salt/,'🧂'],[/coconut/,'🥥'],[/nut|seed/,'🥜'],[/broth|stock/,'🍲'],[/sauce|paste|vinegar/,'🥫']
 ];
+for (const r of AISLE_RULES) r[1]=U(r[1]);
+for (const r of EMO) r[0]=U(r[0]);
 function aisleOf(key, units){
   if (units && (units.has('can')||units.has('jar'))) return 'Pantry';
   if (key==='pepper' || key==='black pepper') return 'Spices & Seasonings';
@@ -199,6 +406,7 @@ const R_EMO=[[/curry/,'🍛'],[/chili|chilli/,'🌶️'],[/soup|stew/,'🍲'],[/
   [/pizza/,'🍕'],[/burger/,'🍔'],[/oat|porridge|granola/,'🥣'],[/egg|omelet|frittata|shakshuka/,'🍳'],[/pancake|waffle/,'🥞'],[/shrimp|prawn/,'🍤'],
   [/salmon|fish|cod|tuna/,'🐟'],[/stir.?fry|noodle|ramen|lo mein/,'🍜'],[/rice|bowl/,'🍚'],[/chicken|turkey/,'🍗'],[/beef|steak/,'🥩'],[/pork/,'🥓'],
   [/sandwich|wrap/,'🥪'],[/smoothie/,'🥤'],[/cake|cookie|muffin|brownie/,'🧁'],[/sushi/,'🍣']];
+for (const r of R_EMO) r[0]=U(r[0]);
 function recipeEmoji(r){ if (r.emoji) return r.emoji; const t=(r.title||'').toLowerCase(); for (const [re,e] of R_EMO) if (re.test(t)) return e; return '🍽️'; }
 const TINTS=['#E3EFCB','#F6E1C6','#F3D6CF','#DCE8E6','#EDE3F2','#F4ECC4','#D9E6D2'];
 function photoOf(r){ return (r && r.photo) || ''; }
@@ -382,6 +590,7 @@ async function loadFromServer(){
       if (d.state.plan) S.plan=d.state.plan;
       if (d.state.grocery) S.grocery={checked:d.state.grocery.checked||{}, extras:d.state.grocery.extras||{}};
       if (d.state.settings) S.settings=Object.assign(clone(DEFAULT_SETTINGS), d.state.settings);
+      if (S.settings.lang && S.settings.lang!==LANG) setLang(S.settings.lang);
     }
     if (ensureStart()) persist('plan');
     saveCache(); setSync('ok');
@@ -476,14 +685,77 @@ function macroBlock(r){
   }
   const items=(m.items||[]).filter(x=>x.n);
   return macroTiles(m)+`
-    <div class="mfine">Per serving (recipe makes ${esc(r.servings)}) · fiber ${Math.round(m.fiber||0)}g · estimated from the ingredients, so treat it as a ballpark.
+    <div class="mfine">${m.src==='ebook'? `Per serving (recipe makes ${esc(r.servings)}) · from the ebook.` : `Per serving (recipe makes ${esc(r.servings)}) · fiber ${Math.round(m.fiber||0)}g · estimated from the ingredients, so treat it as a ballpark.`}
       ${stale? `<br><b style="color:var(--warn)">Ingredients changed since this estimate.</b>`:''}
       ${AI_ON? ` <a href="#" data-a="estimate" data-id="${esc(r.id)}">${stale?'Update estimate':'Recalculate'}</a>`:''}
       ${items.length? `<details><summary>How it was estimated</summary>${m.note? `<p>${esc(m.note)}</p>`:''}<table>${items.map(x=>`<tr><td>${esc(x.n)}${x.g? ` · ${Math.round(x.g)}g`:''}</td><td>${Math.round(x.k)} kcal · ${Math.round(x.p)}g P</td></tr>`).join('')}</table><p>Whole recipe totals, before dividing by servings.</p></details>`:''}</div>`;
 }
 
+/* ============ Recipe translation (each person sees recipes in their language) ============ */
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+function detectLang(r){
+  const s=' '+[r.title, ...(r.ingredients||[]), ...(r.steps||[])].join(' ').toLowerCase()+' ';
+  let pt=0, en=0;
+  for (const w of [' de ',' com ',' para ',' ou ',' até ',' uma ',' colher',' chávena',' q.b',' azeite',' cebola',' alho',' frango',' mistura',' junta',' adiciona',' deixa',' minutos',' forno',' taça',' lume',' ovo',' leite ']) if (s.includes(w)) pt++;
+  if (/[ãõçêâ]/.test(s)) pt+=2;
+  for (const w of [' the ',' and ',' with ',' to ',' of ',' cup',' tbsp',' tsp',' minutes',' add ',' stir',' cook',' bake',' until ',' into ',' salt',' oven',' egg',' milk ']) if (s.includes(w)) en++;
+  return pt>en? 'pt' : 'en';
+}
+function recipeLang(r){ return r.lang || (r._dl || (r._dl = detectLang(r))); }
+function contentSig(r){ let s=[r.title,(r.ingredients||[]).join('\n'),(r.steps||[]).join('\n'),r.notes||'',(r.tags||[]).join(',')].join('§'), h=0; for (const c of s) h=(h*31+c.charCodeAt(0))>>>0; return h.toString(36); }
+const TRCACHE = (()=>{ try{ return JSON.parse(localStorage.getItem('prep.trcache')||'{}'); }catch(e){ return {}; } })();
+function saveTrCache(){ try{ localStorage.setItem('prep.trcache', JSON.stringify(TRCACHE)); }catch(e){} }
+const SHOW_ORIGINAL = {};
+function getTr(r, rid){ const t=(r.tr && r.tr[LANG]) || TRCACHE[rid+'|'+LANG]; return t && t.sig===contentSig(r)? t : null; }
+// The recipe as this person should see it: translated when it's in the other language.
+function V(r, rid){
+  if (!r) return r; rid = rid || r.id;
+  if (recipeLang(r)===LANG || SHOW_ORIGINAL[rid]) return r;
+  const t=getTr(r, rid);
+  if (t) return {...r, title:t.title||r.title, ingredients:(t.ingredients&&t.ingredients.length)? t.ingredients : r.ingredients,
+    steps:(t.steps&&t.steps.length)? t.steps : r.steps, notes:t.notes!=null? t.notes : r.notes, tags:t.tags||r.tags, _translated:true};
+  if (AI_ON) queueTr(r, rid);
+  return AI_ON? {...r, _translating:true} : r;
+}
+const TRQ=[], TRQK=new Set(); let trBusy=false, trPauseUntil=0, trOff=false;
+function queueTr(r, rid){ const k=rid+'|'+LANG; if (trOff || TRQK.has(k)) return; TRQK.add(k); TRQ.push({r, rid, lang:LANG, k}); pumpTr(); }
+async function pumpTr(){
+  if (trBusy || !ME.id) return; trBusy=true;
+  while (TRQ.length){
+    if (Date.now()<trPauseUntil) await sleep(trPauseUntil-Date.now());
+    const job=TRQ.shift();
+    if (job.lang!==LANG){ TRQK.delete(job.k); continue; }
+    const r=job.r;
+    try{
+      const res=await api.ai('translate', { to:job.lang, recipe:{ title:r.title||'', ingredients:r.ingredients||[], steps:r.steps||[], notes:r.notes||'', tags:r.tags||[] } });
+      const arr=x=>Array.isArray(x)? x.map(String) : [];
+      const t={ title:String(res.title||r.title||''), ingredients:arr(res.ingredients), steps:arr(res.steps), notes:String(res.notes||''), tags:arr(res.tags).map(x=>x.toLowerCase()), sig:contentSig(r) };
+      const own=S.recipes[job.rid];
+      if (own && contentSig(own)===t.sig){ own.tr=Object.assign({}, own.tr||{}, {[job.lang]:t}); if (!own.lang) own.lang = job.lang==='pt'? 'en' : 'pt'; persist(job.rid); }
+      else { TRCACHE[job.k]=t; saveTrCache(); }
+      TRQK.delete(job.k); refreshAfterTr(job.rid);
+    }catch(e){
+      const msg=String(e && e.message || '');
+      if (e && e.status===429 || /rate|quota/i.test(msg)){ trPauseUntil=Date.now()+60000; TRQ.unshift(job); continue; }
+      if (/unknown task|not configured/i.test(msg)){ trOff=true; TRQ.length=0; TRQK.clear(); toast(LANG==='pt'? 'Para traduzir receitas, atualiza a função de IA (vê o guia).' : 'To translate recipes, update the AI function (see the guide).'); break; }
+      TRQK.delete(job.k);
+    }
+    await sleep(1200);
+  }
+  trBusy=false;
+}
+let trRefreshT;
+function refreshAfterTr(rid){
+  clearTimeout(trRefreshT);
+  trRefreshT=setTimeout(()=>{
+    if (!UI.sheet) render();
+    else if (UI.sheet.kind==='recipe' && UI.sheet.id===rid) sheetRecipe(rid, UI.sheet.sv, true);
+    else if (UI.sheet.kind==='shared' && UI.sheet.rid===rid) sheetShared(UI.sheet.owner, rid, true);
+  }, 250);
+}
+
 /* ============ Grocery list ============ */
-function staplesSet(){ return new Set(String(S.settings.staples||'').split(',').map(x=>normName(x)).filter(Boolean)); }
+function staplesSet(){ return new Set((String(S.settings.staples||'')+', sal, pimenta, água, spray de azeite, sal e pimenta').split(',').map(x=>normName(x)).filter(Boolean)); }
 function weekMeals(wk){
   const week=getWeek(wk,false); const out=[];
   week.days.forEach((list,di)=>list.forEach(e=>{ const r=S.recipes[e.rid]; if (r && !e.leftover) out.push({e,r,di}); }));
@@ -493,10 +765,11 @@ function buildGrocery(wk){
   const meals=weekMeals(wk); const items={};
   for (const {e,r} of meals){
     const factor=(e.servings||r.servings||1)/(r.servings||1);
-    for (const line of (r.ingredients||[])){
+    const vr=V(r);
+    for (const line of (vr.ingredients||[])){
       const p=parseIng(line); if (!p.key) continue;
       const it=items[p.key] || (items[p.key]={key:p.key, name:p.name, parts:{}, noAmt:false, from:new Set(), units:new Set()});
-      it.from.add(r.title);
+      it.from.add(vr.title);
       if (p.unit) it.units.add(p.unit);
       if (p.amt==null){ it.noAmt=true; continue; }
       const a=p.amt*factor, U=p.unit? UNITS[p.unit]:null;
@@ -526,7 +799,7 @@ function render(){
   if (ae && ae.id && main.contains(ae)) f={id:ae.id, s:ae.selectionStart, e:ae.selectionEnd};
   main.innerHTML = UI.tab==='plan'? viewPlan() : UI.tab==='recipes'? viewRecipes() : viewGrocery();
   if (f){ const el=document.getElementById(f.id); if (el){ el.focus(); try{ el.setSelectionRange(f.s,f.e); }catch(e){} } }
-  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.t===UI.tab));
+  document.querySelectorAll('#tabs button').forEach(b=>{ b.classList.toggle('on', b.dataset.t===UI.tab); const l=b.dataset.label||(b.dataset.label=b.lastChild.nodeValue); b.lastChild.nodeValue=LANG==='pt'? tr(l) : l; });
 }
 function ensureWeek(){ if (!UI.week) UI.week=weekKey(new Date()); }
 
@@ -573,10 +846,10 @@ function viewPlan(){
     html+=`<div class="day ${dk===todayKey?'today':''}"><div class="day-h"><div class="d">${DAYS[di].toUpperCase()} <b>${d.getDate()}</b>${di===0?' <span class="pill left">Prep day</span>':''}${dk===todayKey?' <span class="pill">Today</span>':''}</div>${dm}</div>`;
     for (const e of items){
       const r=S.recipes[e.rid];
-      const title=r? r.title : 'Deleted recipe';
+      const title=r? V(r).title : 'Deleted recipe';
       html+=`<div class="entry" data-a="entry" data-di="${di}" data-id="${esc(e.id)}">
         <div class="thumb" style="${artStyle(r&&r.photo,e.rid)}">${r? (r.photo?'':recipeEmoji(r)):'❔'}</div>
-        <div class="t"><b>${esc(title)}</b><small>${esc(e.slot||'Dinner')}${e.leftover? ' <span class="pill left">Leftovers</span>' : ` · ${e.servings} serving${e.servings==1?'':'s'}`}</small></div>
+        <div class="t"><b data-notr>${esc(title)}</b><small>${esc(e.slot||'Dinner')}${e.leftover? ' <span class="pill left">Leftovers</span>' : ` · ${e.servings} serving${e.servings==1?'':'s'}`}</small></div>
         <button class="mini" data-a="swap" data-di="${di}" data-id="${esc(e.id)}" aria-label="Swap">↻</button></div>`;
     }
     html+=`<button class="add-meal" data-a="addMeal" data-di="${di}">＋ Add meal</button></div>`;
@@ -610,12 +883,13 @@ function viewRecipes(){
     if (UI.tag==='★' && !r.fav) return false;
     if (UI.tag && UI.tag!=='★' && !(r.tags||[]).includes(UI.tag)) return false;
     if (!q) return true;
-    return (r.title||'').toLowerCase().includes(q) || (r.tags||[]).some(t=>t.includes(q)) || (r.ingredients||[]).some(i=>i.toLowerCase().includes(q));
-  }).sort((a,b)=>(b.fav?1:0)-(a.fav?1:0) || (a.title||'').localeCompare(b.title||''));
+    const v=V(r);
+    return [r.title, v.title].some(x=>(x||'').toLowerCase().includes(q)) || (r.tags||[]).some(t=>t.includes(q)) || (r.ingredients||[]).concat(v.ingredients||[]).some(i=>i.toLowerCase().includes(q));
+  }).sort((a,b)=>(b.fav?1:0)-(a.fav?1:0) || (V(a).title||'').localeCompare(V(b).title||''));
   if (!list.length) return html+`<div class="empty"><div class="e">🔍</div><p>No recipes match.</p></div>`;
   html+=`<div class="grid">`+list.map(r=>`<button class="rcard" data-a="openRecipe" data-id="${esc(r.id)}">
       <div class="img" style="${artStyle(r.photo,r.id)}">${r.photo?'':recipeEmoji(r)}${r.fav?'<span class="fav">★</span>':''}</div>
-      <div class="body"><b>${esc(r.title)}</b><small>${mealTypes(r).map(typeLabel).join(' · ')} · ${r.time? esc(r.time)+' min':(r.servings||'?')+' serv.'}</small>${r.macros?`<small style="display:block;color:var(--green2);font-weight:700">${macroLine(r.macros)}</small>`:''}</div></button>`).join('')+`</div>`;
+      <div class="body"><b data-notr>${esc(V(r).title)}</b><small>${mealTypes(r).map(typeLabel).join(' · ')} · ${r.time? esc(r.time)+' min':(r.servings||'?')+' serv.'}</small>${r.macros?`<small style="display:block;color:var(--green2);font-weight:700">${macroLine(r.macros)}</small>`:''}</div></button>`).join('')+`</div>`;
   return html;
 }
 
@@ -638,7 +912,7 @@ function viewBook(shared){
     const saved = r.owner!==ME.id && savedFromBook(r.owner,r.rid);
     return `<button class="rcard" data-a="openShared" data-o="${esc(r.owner)}" data-id="${esc(r.rid)}">
       ${(()=>{const ph=photoOf(r,r.owner,r.rid); return `<div class="img" style="${artStyle(ph,r.rid)}">${ph?'':recipeEmoji(r)}${saved?'<span class="fav">✓</span>':''}</div>`;})()}
-      <div class="body"><b>${esc(r.title)}</b><small>by ${esc(nameOf(r.owner))}${r.time? ' · '+esc(r.time)+' min':''}</small>${r.macros && +r.macros.cal? `<small style="display:block;color:var(--green2);font-weight:700">${macroLine({cal:+r.macros.cal,p:+r.macros.p||0})}</small>`:''}</div></button>`;
+      <div class="body"><b data-notr>${esc(V(r, r.rid).title)}</b><small>by ${esc(nameOf(r.owner))}${r.time? ' · '+esc(r.time)+' min':''}</small>${r.macros && +r.macros.cal? `<small style="display:block;color:var(--green2);font-weight:700">${macroLine({cal:+r.macros.cal,p:+r.macros.p||0})}</small>`:''}</div></button>`;
   }).join('')+`</div>`;
   return html;
 }
@@ -655,14 +929,14 @@ function viewGrocery(){
   const total=main_.length+extras.length;
   const done=main_.filter(i=>checked[i.key]).length+extras.filter(x=>checked['x:'+x.id]).length;
   html+=`<details class="meals-cooking"><summary><span>Cooking ${meals.length} meal${meals.length===1?'':'s'}</span><span style="color:var(--muted)">${done}/${total} in cart ▾</span></summary>
-    <ul>${meals.map(m=>`<li>${DAYS[m.di]} · ${esc(m.r.title)} (${m.e.servings} serv.)</li>`).join('')}</ul></details>`;
+    <ul data-notr>${meals.map(m=>`<li>${tr(DAYS[m.di])} · ${esc(V(m.r).title)} (${m.e.servings} ${tr('serv.')})</li>`).join('')}</ul></details>`;
   html+=`<div class="row wrap mt"><button class="btn sm" data-a="copyList">📋 Copy list</button>
     <button class="btn sm ${UI.hideChecked?'primary':''}" data-a="hideChecked">${UI.hideChecked?'Show':'Hide'} checked</button>
     ${done? '<button class="btn ghost sm" data-a="uncheckAll">Uncheck all</button>':''}</div>`;
   const row=(key,emoji,name,sub,qty)=>{
     const on=!!checked[key]; if (on && UI.hideChecked) return '';
     return `<div class="gi ${on?'done':''}" data-a="check" data-k="${esc(key)}"><div class="box">${on?'✓':''}</div><div class="em">${emoji}</div>
-      <div class="nm"><span>${esc(name)}</span>${sub?`<small>${esc(sub)}</small>`:''}</div><div class="q">${esc(qty)}</div></div>`;
+      <div class="nm" data-notr><span>${esc(name)}</span>${sub?`<small>${esc(sub)}</small>`:''}</div><div class="q">${esc(qty)}</div></div>`;
   };
   for (const [aisle] of AISLES){
     let items=main_.filter(i=>i.aisle===aisle).sort((a,b)=>(checked[a.key]?1:0)-(checked[b.key]?1:0) || a.name.localeCompare(b.name));
@@ -691,8 +965,9 @@ function closeSheet(){ sheet.classList.remove('on'); scrim.classList.remove('on'
 
 function stepper(name, val){ return `<span class="stepper"><button type="button" data-a="step" data-n="${name}" data-d="-1">−</button><b id="st-${name}">${val}</b><button type="button" data-a="step" data-n="${name}" data-d="1">＋</button></span>`; }
 
-function sheetRecipe(id, servingsOverride){
-  const r=S.recipes[id]; if (!r) return closeSheet();
+function sheetRecipe(id, servingsOverride, keepScroll){
+  const r0=S.recipes[id]; if (!r0) return closeSheet();
+  const r=V(r0); const scroll=sheet.scrollTop;
   const sv=servingsOverride || r.servings || 1;
   const factor=sv/(r.servings||1);
   const ings=(r.ingredients||[]).map(line=>{
@@ -701,25 +976,31 @@ function sheetRecipe(id, servingsOverride){
     return `<li><b>${esc(fmtAmount(p.amt*factor,p.unit))}</b><span>${esc(stripQty(line,p))}</span></li>`;
   }).join('');
   const steps=(r.steps||[]).map((s,i)=>`<li data-a="stepDone">${esc(s)}</li>`).join('');
+  const langNote = r._translating? `<p class="sub">${LANG==='pt'?'A traduzir…':'Translating…'}</p>`
+    : r._translated? `<p class="sub"><a href="#" data-a="showOrig" data-id="${esc(id)}">${LANG==='pt'?'Ver original':'Show original'}</a></p>`
+    : SHOW_ORIGINAL[id]? `<p class="sub"><a href="#" data-a="showOrig" data-id="${esc(id)}">${LANG==='pt'?'Ver tradução':'Show translation'}</a></p>` : '';
   openSheet(`${r.photo? `<div class="photo-hero" style="${artStyle(r.photo,r.id)}"></div>`:''}<div class="hero">${r.photo?'':`<div class="thumb" style="background:${tint(r.id)}">${recipeEmoji(r)}</div>`}
-      <div><h2 style="margin:0">${esc(r.title)}</h2><div class="meta">${mealTypes(r).map(typeLabel).join(' · ')}${r.time? ' · '+esc(r.time)+' min':''}${(r.tags||[]).length? ' · '+(r.tags||[]).map(esc).join(' · '):''}</div></div></div>
+      <div><h2 style="margin:0" data-notr>${esc(r.title)}</h2><div class="meta">${mealTypes(r).map(typeLabel).join(' · ')}${r.time? ' · '+esc(r.time)+' min':''}${(r.tags||[]).length? ' · '+(r.tags||[]).map(esc).join(' · '):''}</div>${langNote}</div></div>
     <div class="row wrap"><button class="btn primary sm" data-a="planRecipe" data-id="${esc(r.id)}">🗓️ Add to plan</button>
       <button class="btn sm" data-a="fav" data-id="${esc(r.id)}">${r.fav?'★ Favorite':'☆ Favorite'}</button>
       <button class="btn sm" data-a="editRecipe" data-id="${esc(r.id)}">✏️ Edit</button>
       <button class="btn sm" data-a="copyRecipe" data-id="${esc(r.id)}">📋 Copy</button>
-      ${!r.from? (r.shared? `<button class="btn sm" data-a="unshare" data-id="${esc(r.id)}">📚 In book · remove</button>` : `<button class="btn lime sm" data-a="share" data-id="${esc(r.id)}">📚 Share to book</button>`) : ''}</div>
+      ${r.noShare? '' : !r.from? (r.shared? `<button class="btn sm" data-a="unshare" data-id="${esc(r.id)}">📚 In book · remove</button>` : `<button class="btn lime sm" data-a="share" data-id="${esc(r.id)}">📚 Share to book</button>`) : ''}</div>
     ${r.from? `<p class="sub">Saved from ${esc(nameOf(r.from.uid))}'s shared recipes.</p>`:''}
-    <div id="macroZone">${macroBlock(r)}</div>
+    ${r.noShare? `<p class="sub">📕 From an ebook — kept private</p>`:''}
+    <div id="macroZone">${macroBlock(r0)}</div>
     <div class="row mt" style="justify-content:space-between"><h3>Ingredients</h3>
       <span class="stepper"><button data-a="scale" data-id="${esc(r.id)}" data-v="${sv-1}">−</button><b>${sv}</b><button data-a="scale" data-id="${esc(r.id)}" data-v="${sv+1}">＋</button></span></div>
-    <ul class="ing">${ings||'<li>No ingredients yet.</li>'}</ul>
-    ${steps? `<h3 class="mt">Steps</h3><ol class="steps">${steps}</ol><p class="sub">Tap a step to mark it done.</p>`:''}
-    ${r.notes? `<h3 class="mt">Notes</h3><p style="white-space:pre-wrap">${esc(r.notes)}</p>`:''}
+    <ul class="ing" data-notr>${ings||`<li>${tr('No ingredients yet.')}</li>`}</ul>
+    ${steps? `<h3 class="mt">Steps</h3><ol class="steps" data-notr>${steps}</ol><p class="sub">Tap a step to mark it done.</p>`:''}
+    ${r.notes? `<h3 class="mt">Notes</h3><p style="white-space:pre-wrap" data-notr>${esc(r.notes)}</p>`:''}
     ${r.source? `<p class="mt"><a href="${esc(safeUrl(r.source))}" target="_blank" rel="noopener">Original source ↗</a></p>`:''}
-    <div class="mt" id="delZone"><button class="btn danger sm" data-a="askDelete" data-id="${esc(r.id)}">Delete recipe</button></div>`, {kind:'recipe', id});
+    <div class="mt" id="delZone"><button class="btn danger sm" data-a="askDelete" data-id="${esc(r.id)}">Delete recipe</button></div>`, {kind:'recipe', id, sv:servingsOverride});
+  if (keepScroll) sheet.scrollTop=scroll;
 }
-function sheetShared(owner, rid){
-  const r=bookList().find(x=>x.owner===owner && x.rid===rid); if (!r) return;
+function sheetShared(owner, rid, keepScroll){
+  const r0=bookList().find(x=>x.owner===owner && x.rid===rid); if (!r0) return;
+  const r=V(r0, rid); const scroll=sheet.scrollTop;
   const mine = owner===ME.id;
   const saved = !mine && savedFromBook(owner, rid);
   const ings=(r.ingredients||[]).map(String).map(line=>{ const p=parseIng(line);
@@ -727,7 +1008,7 @@ function sheetShared(owner, rid){
   const steps=(r.steps||[]).map(s=>`<li data-a="stepDone">${esc(String(s))}</li>`).join('');
   const ph=photoOf(r,owner,rid);
   openSheet(`${ph? `<div class="photo-hero" style="${artStyle(ph,rid)}"></div>`:''}<div class="hero">${ph?'':`<div class="thumb" style="background:${tint(rid)}">${recipeEmoji(r)}</div>`}
-      <div><h2 style="margin:0">${esc(r.title)}</h2><div class="meta">by ${esc(nameOf(owner))} · ${esc(r.servings||'?')} servings${r.time? ' · '+esc(r.time)+' min':''}</div></div></div>
+      <div><h2 style="margin:0" data-notr>${esc(r.title)}</h2><div class="meta">by ${esc(nameOf(owner))} · ${esc(r.servings||'?')} servings${r.time? ' · '+esc(r.time)+' min':''}</div></div></div>
     <div class="row wrap">${mine? `<button class="btn sm" data-a="openRecipe" data-id="${esc(rid)}">Open my recipe</button>`
       : saved? `<button class="btn sm" data-a="openRecipe" data-id="${esc(saved.id)}">✓ Saved · open</button>`
       : `<button class="btn primary sm" data-a="saveShared" data-o="${esc(owner)}" data-id="${esc(rid)}">＋ Save to my recipes</button>`}
@@ -735,24 +1016,28 @@ function sheetShared(owner, rid){
     ${r.macros && +r.macros.cal? macroTiles(r.macros)+`<div class="mfine">Per serving (recipe makes ${esc(r.servings||'?')}) · fiber ${Math.round(+r.macros.fiber||0)}g · estimated from the ingredients.</div>`
       : `<div class="macro-box"><span>No macros yet${mine? '' : ' — they’re estimated when you save a copy'}.</span>${mine && AI_ON? `<button class="btn lime sm" data-a="estimateShared" data-id="${esc(rid)}">✨ Estimate</button>`:''}</div>`}
     ${(r.tags||[]).length? `<p class="meta mt">${(r.tags||[]).map(t=>esc(String(t))).join(' · ')}</p>`:''}
-    <h3 class="mt">Ingredients</h3><ul class="ing">${ings||'<li>No ingredients listed.</li>'}</ul>
-    ${steps? `<h3 class="mt">Steps</h3><ol class="steps">${steps}</ol>`:''}
-    ${r.notes? `<h3 class="mt">Notes</h3><p style="white-space:pre-wrap">${esc(r.notes)}</p>`:''}
+    ${r._translating? `<p class="sub">${LANG==='pt'?'A traduzir…':'Translating…'}</p>`:''}
+    <h3 class="mt">Ingredients</h3><ul class="ing" data-notr>${ings||`<li>${tr('No ingredients listed.')}</li>`}</ul>
+    ${steps? `<h3 class="mt">Steps</h3><ol class="steps" data-notr>${steps}</ol>`:''}
+    ${r.notes? `<h3 class="mt">Notes</h3><p style="white-space:pre-wrap" data-notr>${esc(r.notes)}</p>`:''}
     ${r.source? `<p class="mt"><a href="${esc(safeUrl(r.source))}" target="_blank" rel="noopener">Original source ↗</a></p>`:''}`, {kind:'shared', owner, rid});
+  if (keepScroll) sheet.scrollTop=scroll;
 }
 function stripQty(line,p){
   // show the ingredient text without its leading quantity/unit
   let s=String(line).replace(/^[-–•*▢☐□•✔✓]+\s*/,'');
   if (p.amt==null) return s;
+  const pt=/[ãõçáéíóúâê]|\bde\b|\bcolher|\bchávena|\blata/i.test(s);
+  if (pt){ s=s.replace(/(\d)([½⅓⅔¼¾⅛])/g,'$1 $2'); for (const [re,u] of PT_MEASURES) s=s.replace(re,u); s=s.replace(/^(\d+(?:[.,]\d+)?)\s*(g|kg|ml|l|mg)\b/i,'$1 $2').replace(/\s+/g,' ').trim(); }
   const m=s.match(NUM_RE); if (m){ s=s.slice(m[0].length); const r=s.match(RANGE_RE); if (r) s=s.slice(r[0].length); }
   else s=s.replace(/^(a|an|one)\s+/i,'');
   if (p.unit){
     const w=s.split(' '); const t0=(w[0]||'').toLowerCase().replace(/\.$/,'');
     if ((t0==='fl'||t0==='fluid') && w.length>1) w.splice(0,2); else if (ALIASES[t0]) w.shift();
-    s=w.join(' ').replace(/^of\s+/i,'');
+    s=w.join(' ').replace(/^(of|de|do|da|dos|das)\s+/i,'');
     if (p.unit && !UNITS[p.unit].f){ const re=new RegExp('\\b'+UNITS[p.unit].l+'s?\\b','i'); if (!/^\s*$/.test(s.replace(re,''))) s=s.replace(re,'').replace(/\s+,/,',').replace(/\s+/g,' ').trim(); }
   }
-  return s.trim();
+  return s.trim().replace(/^(de|do|da|dos|das)\s+/i,'');
 }
 function safeUrl(u){ try{ const x=new URL(u); return /^https?:$/.test(x.protocol)? x.href : '#'; }catch(e){ return '#'; } }
 
@@ -813,8 +1098,8 @@ function sheetPicker(di){
 function pickList(q){
   q=(q||'').toLowerCase();
   const type=slotType(UI.pick.slot);
-  const all=Object.values(S.recipes).filter(r=>!q || r.title.toLowerCase().includes(q) || (r.tags||[]).some(t=>t.includes(q)));
-  const typed=all.filter(r=>mealTypes(r).includes(type));
+  const all=Object.values(S.recipes).filter(r=>!q || r.title.toLowerCase().includes(q) || (V(r).title||'').toLowerCase().includes(q) || (r.tags||[]).some(t=>t.includes(q)));
+  const typed=all.filter(r=>fitsSlot(r, UI.pick.slot));
   const showAll=UI.pick.all || !typed.length;
   const list=showAll? all : typed;
   const head = `<div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="meta">${showAll? 'All recipes' : `${typeLabel(type)} recipes · ${typed.length}`}</span>
@@ -822,14 +1107,14 @@ function pickList(q){
   return head + list
     .sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||a.title.localeCompare(b.title))
     .map(r=>`<button class="pick" data-a="pickRecipe" data-id="${esc(r.id)}"><div class="thumb" style="${artStyle(r.photo,r.id)}">${r.photo?'':recipeEmoji(r)}</div>
-      <div><b>${esc(r.title)}</b>${r.fav?' ★':''}<div class="meta">${r.time? esc(r.time)+' min · ':''}${r.macros? macroLine(r.macros)+' · ':''}${(r.tags||[]).slice(0,2).map(esc).join(', ')}</div></div></button>`).join('') || '<p class="meta">No matches.</p>';
+      <div><b data-notr>${esc(V(r).title)}</b>${r.fav?' ★':''}<div class="meta">${r.time? esc(r.time)+' min · ':''}${r.macros? macroLine(r.macros)+' · ':''}${(r.tags||[]).slice(0,2).map(esc).join(', ')}</div></div></button>`).join('') || '<p class="meta">No matches.</p>';
 }
 
 function sheetEntry(di,id){
   const week=getWeek(UI.week,false); const e=week.days[di].find(x=>x.id===id); if (!e) return;
   const r=S.recipes[e.rid];
   UI.entry={di,id};
-  openSheet(`<div class="hero"><div class="thumb" style="${artStyle(r&&r.photo,e.rid)}">${r?(r.photo?'':recipeEmoji(r)):'❔'}</div><div><h2 style="margin:0">${esc(r?r.title:'Deleted recipe')}</h2>
+  openSheet(`<div class="hero"><div class="thumb" style="${artStyle(r&&r.photo,e.rid)}">${r?(r.photo?'':recipeEmoji(r)):'❔'}</div><div><h2 style="margin:0" data-notr>${esc(r?V(r).title:'Deleted recipe')}</h2>
     <div class="meta">${DAYS[di]} · ${esc(e.slot||'Dinner')}${e.leftover?' · leftovers':''}</div></div></div>
     ${e.leftover? `<p class="note">This is leftovers from an earlier cook, so it doesn't add anything to the grocery list.</p>` :
       `<div class="row mt" style="justify-content:space-between"><span class="meta">Servings to cook</span>${stepper('entry', e.servings||1)}</div>`}
@@ -866,6 +1151,7 @@ function sheetPlanRecipe(id){
 function sheetSettings(){
   openSheet(`<h2>Settings</h2>
     <form data-f="saveSettings">
+    <label class="lb">Language</label><select class="field" name="lang"><option value="en" ${LANG==='en'?'selected':''}>English</option><option value="pt" ${LANG==='pt'?'selected':''}>Português</option></select>
     <label class="lb">Your name (shown on recipes you share)</label><input class="field" name="name" value="${esc(ME.name||'')}" maxlength="40">
     <label class="lb">Week starts on (your meal prep day)</label><select class="field" name="weekStart">${DOW_LONG.map((d,i)=>`<option value="${i}" ${i===WS?'selected':''}>${d}</option>`).join('')}</select>
     <label class="lb">Default servings per meal</label><input class="field" type="number" min="1" name="servings" value="${esc(S.settings.servings||2)}" inputmode="numeric">
@@ -874,7 +1160,8 @@ function sheetSettings(){
     <h3 class="mt">Account</h3><p class="note">Signed in as <b>${esc(ME.email)}</b>. Your recipes and plans are private; only recipes you tap “Share to book” on are visible to others.</p>
     <div class="row mt"><button class="btn ghost sm" data-a="signOut">Sign out</button></div>
     <h3 class="mt">Backup</h3><p class="sub">Copy all your data as text, or paste a backup (it's added to what you have). This also moves recipes over from the Claude version of Prep.</p>
-    <div class="row wrap mt"><button class="btn sm" data-a="exportData">📋 Copy backup</button><button class="btn sm" data-a="showImportData">Paste a backup</button></div>
+    <div class="row wrap mt"><button class="btn sm" data-a="exportData">📋 Copy backup</button><button class="btn sm" data-a="showImportData">Paste a backup</button><button class="btn sm" data-a="importFile" id="impFileBtn">📁 Import a file</button></div>
+    <input type="file" id="impFile" accept=".json,application/json" class="hide">
     <div id="impData" class="hide mt"><textarea class="field" id="impDataText" placeholder="Paste backup text"></textarea><button class="btn primary sm mt" data-a="importData" id="impDataBtn">Import</button></div>`, {kind:'settings'});
 }
 function sheetName(){
@@ -911,7 +1198,7 @@ function runAuto(){
   const prev=prevWeekIds(); const inWeek=new Set(week.days.flat().map(e=>e.rid));
   const chosen=[];
   const typeName=slotType(o.slot);
-  const typedAll=Object.values(S.recipes).filter(r=>mealTypes(r).includes(typeName));
+  const typedAll=Object.values(S.recipes).filter(r=>fitsSlot(r, o.slot));
   if (typedAll.length) recipes=typedAll; else toast(`No ${typeLabel(typeName).toLowerCase()} recipes yet — using all recipes.`);
   for (const g of groups){
     let pool=recipes.filter(r=>!chosen.includes(r.id)&&!inWeek.has(r.id));
@@ -932,14 +1219,14 @@ function swapEntry(di,id){
   const recipes=Object.values(S.recipes); if (recipes.length<2){ toast('Add more recipes to swap.'); return; }
   const root = e.leftover? week.days.flat().find(x=>x.id===e.of) || e : e;
   const inWeek=new Set(week.days.flat().map(x=>x.rid));
-  const st=slotType(root.slot||'Dinner'); const sameType=recipes.filter(r=>mealTypes(r).includes(st));
+  const sameType=recipes.filter(r=>fitsSlot(r, root.slot||'Dinner'));
   const base=sameType.filter(r=>r.id!==root.rid).length? sameType : recipes;
   let pool=base.filter(r=>r.id!==root.rid && !inWeek.has(r.id)); if (!pool.length) pool=base.filter(r=>r.id!==root.rid);
   const r=weightedPick(pool, pool.map(x=>scoreFor(x,new Set(),prevWeekIds())));
   week.days.forEach(list=>list.forEach(x=>{ if (x.id===root.id || x.of===root.id) x.rid=r.id; }));
   persist('plan');
   if (UI.sheet && UI.sheet.kind==='entry') sheetEntry(di,id); else render();
-  toast('Swapped for '+r.title);
+  toast('Swapped for '+V(r).title);
 }
 function addEntries(days, rid, slot, servings){
   const week=getWeek(UI.week,true);
@@ -973,6 +1260,7 @@ async function saveRecipeFromForm(form){
   if (AI_ON && r.ingredients.length && (!old.macros || old.macros.sig!==macroSig(r))) estimateMacros(id, true);
 }
 function recipeText(r){
+  r=V(r);
   return `${r.title}\nServes ${r.servings}${r.time? ' · '+r.time+' min':''}\n\nIngredients\n${(r.ingredients||[]).map(i=>'- '+i).join('\n')}\n\nSteps\n${(r.steps||[]).map((s,i)=>(i+1)+'. '+s).join('\n')}${r.notes? '\n\nNotes\n'+r.notes:''}${r.source? '\n\nSource: '+r.source:''}`;
 }
 async function copyText(t, label){
@@ -984,10 +1272,10 @@ async function copyText(t, label){
 }
 function groceryText(){
   const {list}=buildGrocery(UI.week); const checked=S.grocery.checked[UI.week]||{}; const extras=S.grocery.extras[UI.week]||[];
-  let out=`Groceries · ${weekLabel(UI.week)}\n`;
+  let out=`${tr('Groceries')} · ${weekLabel(UI.week)}\n`;
   for (const [aisle] of AISLES){
     const items=list.filter(i=>!i.staple && i.aisle===aisle && !checked[i.key]); if (!items.length) continue;
-    out+=`\n${aisle}\n`+items.map(i=>`☐ ${i.name}${i.qty? ' — '+i.qty:''}`).join('\n')+'\n';
+    out+=`\n${tr(aisle)}\n`+items.map(i=>`☐ ${i.name}${i.qty? ' — '+i.qty:''}`).join('\n')+'\n';
   }
   const ex=extras.filter(x=>!checked['x:'+x.id]); if (ex.length) out+=`\nExtras\n`+ex.map(x=>'☐ '+x.text).join('\n')+'\n';
   return out.trim();
@@ -1130,6 +1418,9 @@ const A={
   estimateAll:async t=>{ const ids=Object.values(S.recipes).filter(r=>(r.ingredients||[]).length && (!r.macros || r.macros.sig!==macroSig(r))).map(r=>r.id);
     t.disabled=true; let n=0; for (const id of ids){ t.textContent=`Estimating ${++n} of ${ids.length}…`; await estimateMacros(id, true); }
     render(); toast('Macros estimated'); },
+  showOrig:t=>{ const id=t.dataset.id; SHOW_ORIGINAL[id]=!SHOW_ORIGINAL[id]; sheetRecipe(id, UI.sheet&&UI.sheet.sv, true); },
+  lang:t=>{ const v=t.dataset.v; setLang(v); S.settings.lang=LANG; if (ME.id){ persist('settings'); render(); } else showSignin(UI.signinStep||'email', UI.signinEmail); },
+  importFile:()=>{ const inp=$('#impFile'); if (inp) inp.click(); },
   rtab:t=>{ UI.rtab=t.dataset.v; UI.tag=''; render(); },
   bookBy:t=>{ UI.bookBy=t.dataset.v; render(); },
   share:t=>{ const r=S.recipes[t.dataset.id]; if (!r) return; r.shared=true; persist(r.id); sheetRecipe(r.id); toast('Shared — friends can see it in the book'); },
@@ -1169,31 +1460,42 @@ const A={
   showImportData:()=>$('#impData').classList.remove('hide'),
   importData:async t=>{
     let j; try{ j=JSON.parse($('#impDataText').value); }catch(e){ toast('That doesn’t look like a backup.'); return; }
-    t.disabled=true; t.textContent='Importing…';
-    const rs=j.recipes||{}; let n=0; const idMap={};
-    for (const [oldId,r] of Object.entries(rs)){
-      if (!r || !r.title) continue;
-      const exists=Object.values(S.recipes).find(x=>x.title===r.title); if (exists){ idMap[oldId]=exists.id; continue; }
-      const id=uid('r-'); idMap[oldId]=id;
-      let photo=r.photo||'';
-      if (photo.startsWith('data:image/')){ try{ const blob=await (await fetch(photo)).blob(); photo=await api.uploadPhoto(ME.id, blob); }catch(e){ photo=''; } }
-      const { from, ...rest } = r;
-      S.recipes[id]={...rest, id, photo, shared:false}; persist(id); n++;
-      t.textContent=`Importing… ${n}`;
-    }
-    if (j.plan && j.plan.weeks){
-      // plans made in the Claude version used Monday weeks unless they say otherwise
-      const tmp={weeks:clone(j.plan.weeks), start:Number.isInteger(j.plan.start)? j.plan.start : 1};
-      for (const w of Object.values(tmp.weeks)) (w.days||[]).forEach(l=>l.forEach(e=>{ if (idMap[e.rid]) e.rid=idMap[e.rid]; }));
-      const keep=S.plan; S.plan=tmp; const keepG=S.grocery; S.grocery={checked:{},extras:{}};
-      if (tmp.start!==WS) remapWeeks(tmp.start, WS);
-      const imported=S.plan.weeks; S.plan=keep; S.grocery=keepG;
-      for (const [k,w] of Object.entries(imported)) if (!S.plan.weeks[k]) S.plan.weeks[k]=w;
-      persist('plan');
-    }
-    closeSheet(); toast(`Imported ${n} recipe${n===1?'':'s'}`);
+    await importBackup(j, t);
   },
 };
+// Bring recipes (and optionally a plan) in from a backup file or pasted text.
+async function importBackup(j, btn){
+  if (!j || typeof j!=='object' || !j.recipes){ toast('That doesn’t look like a backup.'); return; }
+  if (btn){ btn.disabled=true; btn.textContent='Importing…'; }
+  const keyOf=r=>(r.title||'').trim().toLowerCase()+'|'+String((r.ingredients||[])[0]||'').trim().toLowerCase();
+  const have=new Map(Object.values(S.recipes).map(x=>[keyOf(x), x.id]));
+  const rs=Array.isArray(j.recipes)? Object.fromEntries(j.recipes.map((r,i)=>[r.id||('x'+i), r])) : j.recipes;
+  let n=0; const idMap={};
+  for (const [oldId,r] of Object.entries(rs)){
+    if (!r || !r.title) continue;
+    const ex=have.get(keyOf(r)); if (ex){ idMap[oldId]=ex; continue; }
+    const id=uid('r-'); idMap[oldId]=id;
+    let photo=r.photo||'';
+    if (photo.startsWith('data:image/')){ try{ const blob=await (await fetch(photo)).blob(); photo=await api.uploadPhoto(ME.id, blob); }catch(e){ photo=''; } }
+    const { from, shared, _dl, ...rest } = r;
+    if (Array.isArray(rest.notes)) rest.notes=rest.notes.join('\n');
+    const rec={...rest, id, photo, shared:false, created:rest.created||Date.now()+n};
+    if (rec.macros && !rec.macros.sig) rec.macros.sig=macroSig(rec);
+    S.recipes[id]=rec; have.set(keyOf(rec), id); persist(id); n++;
+    if (btn) btn.textContent=`Importing… ${n}`;
+  }
+  if (j.plan && j.plan.weeks){
+    // plans made in the Claude version used Monday weeks unless they say otherwise
+    const tmp={weeks:clone(j.plan.weeks), start:Number.isInteger(j.plan.start)? j.plan.start : 1};
+    for (const w of Object.values(tmp.weeks)) (w.days||[]).forEach(l=>l.forEach(e=>{ if (idMap[e.rid]) e.rid=idMap[e.rid]; }));
+    const keep=S.plan, keepG=S.grocery, keepA=S.settings.autoDays; S.plan=tmp; S.grocery={checked:{},extras:{}};
+    if (tmp.start!==WS) remapWeeks(tmp.start, WS);
+    const imported=S.plan.weeks; S.plan=keep; S.grocery=keepG; S.settings.autoDays=keepA;
+    for (const [k,w] of Object.entries(imported)) if (!S.plan.weeks[k]) S.plan.weeks[k]=w;
+    persist('plan');
+  }
+  closeSheet(); toast(`Imported ${n} recipe${n===1?'':'s'}`);
+}
 function segOn(t){ t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b===t)); }
 function curEntry(){ if (!UI.entry) return null; const w=getWeek(UI.week,false); return (w.days[UI.entry.di]||[]).find(x=>x.id===UI.entry.id); }
 
@@ -1207,7 +1509,12 @@ document.addEventListener('input', ev=>{
   if (k==='pickQ'){ $('#pickList').innerHTML=pickList(t.value); }
 });
 document.addEventListener('change', async ev=>{
-  const t=ev.target; if (!t.dataset || !t.dataset.photo || !t.files || !t.files[0]) return;
+  const t=ev.target;
+  if (t.id==='impFile' && t.files && t.files[0]){
+    const btn=$('#impFileBtn'); let j=null;
+    try{ j=JSON.parse(await t.files[0].text()); }catch(e){ toast('That doesn’t look like a backup.'); return; }
+    await importBackup(j, btn); return;
+  } if (!t.dataset || !t.dataset.photo || !t.files || !t.files[0]) return;
   const p=$('#photoPrev'); p.textContent='…';
   try{
     const s=await shrinkImage(t.files[0], 1200, 0.8);
@@ -1225,6 +1532,8 @@ document.addEventListener('submit', ev=>{
   if (k==='saveName'){ const name=String(new FormData(f).get('name')||'').trim(); if (!name) return; ME.name=name; api.saveName(ME.id,name).catch(()=>toast('Couldn’t save your name — try again in Settings.')); closeSheet(); }
   if (k==='saveSettings'){ const fd=new FormData(f); const nm=String(fd.get('name')||'').trim(); if (nm && nm!==ME.name){ ME.name=nm; api.saveName(ME.id,nm).catch(()=>{}); }
     S.settings.servings=Math.max(1,parseInt(fd.get('servings'))||2); S.settings.staples=String(fd.get('staples')||'');
+    const lg=String(fd.get('lang')||LANG); if (lg!==LANG){ setLang(lg); }
+    S.settings.lang=LANG;
     const ws=parseInt(fd.get('weekStart')); if (Number.isInteger(ws) && ws!==WS){ S.settings.weekStart=ws; if (ensureStart()){ persist('plan'); persist('grocery'); } }
     persist('settings'); closeSheet(); toast('Settings saved'); }
 });
@@ -1232,7 +1541,7 @@ document.addEventListener('submit', ev=>{
 /* ============ Sign-in & boot ============ */
 const signinEl=$('#signin');
 function showSignin(step, email){
-  document.body.classList.add('signed-out');
+  UI.signinStep=step; document.body.classList.add('signed-out');
   signinEl.innerHTML = step==='code' ? `
     <div class="logo">🥒</div><h1>Check your email</h1>
     <p class="sub">We sent a sign-in email to <b>${esc(email)}</b>. Type the code from it below${'' } — or tap the link in the email.</p>
@@ -1243,7 +1552,8 @@ function showSignin(step, email){
     <div class="logo">🥒</div><h1>Prep</h1><p class="sub">Recipes, weekly meal plans and a grocery list that writes itself.</p>
     <form data-f="sendCode"><label class="lb">Your email</label><input class="field" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="you@example.com">
     <div class="row mt"><button class="btn primary block" type="submit">Email me a sign-in code</button></div></form>
-    <p class="note">No password needed. New here? This also creates your account.</p>`;
+    <p class="note">No password needed. New here? This also creates your account.</p>
+    <p class="sub mt" data-notr><a href="#" data-a="lang" data-v="en">English</a> · <a href="#" data-a="lang" data-v="pt">Português</a></p>`;
 }
 A.signinBack=()=>showSignin('email');
 document.addEventListener('submit', async ev=>{
@@ -1269,6 +1579,7 @@ async function startSession(session){
   await loadFromServer();
 }
 async function boot(){
+  setLang(LANG);
   if (!window.PREP_API && (!CFG.supabaseUrl || !CFG.supabaseAnonKey)){
     document.body.classList.add('signed-out');
     signinEl.innerHTML=`<div class="logo">🥒</div><h1>Almost there</h1><p class="sub">This copy of Prep isn’t connected to its database yet. Fill in <b>config.js</b> with your Supabase URL and anon key (see the setup guide).</p>`;
