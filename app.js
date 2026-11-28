@@ -16,7 +16,8 @@ const PT = {
   // navigation & headers
   'Plan':'Plano','Recipes':'Receitas','Groceries':'Compras','Meal plan':'Plano de refeições','Settings':'Definições',
   '☁︎ Synced':'☁︎ Sincronizado','⏳ Offline':'⏳ Offline','Changes are saved on this phone and will sync when you’re back online':'As alterações ficam guardadas neste telemóvel e sincronizam quando voltares a ter ligação',
-  'This week':'Esta semana','All':'Todas','Favorites':'Favoritas','Added by me':'Adicionadas por mim','Only you':'Só tu','Waiting for approval':'À espera de aprovação','Not approved':'Não aprovada',
+  'This week':'Esta semana','Reason':'Motivo','Reject photo':'Rejeitar foto','Reject recipe':'Rejeitar receita','Why? The person will see this message.':'Porquê? A pessoa vai ver esta mensagem.',
+  'Write a short message (optional)':'Escreve uma mensagem curta (opcional)','Cancel':'Cancelar','Photo rejected':'Foto rejeitada','All':'Todas','Favorites':'Favoritas','Added by me':'Adicionadas por mim','Only you':'Só tu','Waiting for approval':'À espera de aprovação','Not approved':'Não aprovada',
   'Added by':'Adicionada por','Visible to everyone':'Visível para todos','Visible to everyone. If you change it, it goes back for approval.':'Visível para todos. Se a alterares, volta a precisar de aprovação.',
   'Waiting for the admin to approve it. Only you can see it for now.':'À espera que o admin a aprove. Para já, só tu a vês.','Not approved. Fix it and send it again.':'Não foi aprovada. Corrige-a e envia outra vez.',
   'Only you can see this recipe.':'Só tu vês esta receita.','Share with everyone':'Partilhar com todos','It becomes visible after the admin approves it.':'Fica visível depois de o admin aprovar.',
@@ -485,7 +486,7 @@ let BOOK = { rows:[], ready:false, err:'', loading:false };
 let REVIEW = { recipes:[], photos:[], loaded:false };
 const PHOTOS = {};
 // Recipes: everyone sees the admin's recipes and any approved ones; yours can be private, pending or rejected.
-function recipeData(r){ const { photoPreview, owner, status, shared, _dl, ...data } = r; return data; }
+function recipeData(r){ const { photoPreview, owner, status, shared, _dl, reviewNote, ...data } = r; return data; }
 function isMine(r){ return !!r && (!r.owner || r.owner===ME.id); }
 function canWrite(r){ return !!r && (isMine(r) || ME.isAdmin); }
 function isVisible(r){ return !!r && (isMine(r) || r.status==='public'); }
@@ -521,7 +522,7 @@ const api = window.PREP_API || {
   async signOut(){ await sb.auth.signOut(); },
   async loadMine(uid){
     const [rec, st, prof, adm] = await Promise.all([
-      sb.from('recipes').select('id,user_id,data,status').or(`user_id.eq.${uid},status.eq.public`).limit(2000),
+      sb.from('recipes').select('id,user_id,data,status,review_note').or(`user_id.eq.${uid},status.eq.public`).limit(2000),
       sb.from('user_state').select('plan,grocery,settings').eq('user_id', uid).maybeSingle(),
       sb.from('profiles').select('name').eq('id', uid).maybeSingle(),
       sb.from('admins').select('user_id').eq('user_id', uid).maybeSingle(),
@@ -550,9 +551,10 @@ const api = window.PREP_API || {
     if (ids.length){ const p=await sb.from('profiles').select('id,name').in('id', ids); (p.data||[]).forEach(x=>names[x.id]=x.name||''); }
     return { recipes:rec.data||[], photos:ph.data||[], names };
   },
-  async setStatus(id, st){ const { error } = await sb.rpc('admin_set_status', { rid:id, st }); if (error) throw error; },
+  async setStatus(id, st, note){ const { error } = await sb.rpc('admin_set_status', { rid:id, st, note:note||null }); if (error) throw error; },
+  async rejectPhoto(id, note){ const { error } = await sb.from('recipe_photos').update({ status:'rejected', review_note:note||null }).eq('id', id); if (error) throw error; },
   async listPhotos(rid){
-    const { data, error } = await sb.from('recipe_photos').select('id,recipe_id,user_id,url,status,created_at').eq('recipe_id', rid).order('created_at',{ascending:false});
+    const { data, error } = await sb.from('recipe_photos').select('id,recipe_id,user_id,url,status,review_note,created_at').eq('recipe_id', rid).order('created_at',{ascending:false});
     if (error) throw error;
     const ids=[...new Set((data||[]).map(x=>x.user_id))]; const names={};
     if (ids.length){ const p=await sb.from('profiles').select('id,name').in('id', ids); (p.data||[]).forEach(x=>names[x.id]=x.name||''); }
@@ -673,7 +675,7 @@ async function loadFromServer(){
   try{
     const d = await api.loadMine(ME.id);
     ME.name=d.name; ME.isAdmin=d.isAdmin; Object.assign(NAMES, d.names||{});
-    const rec={}; d.recipes.forEach(row=>{ const {shared, ...data}=row.data||{}; rec[row.id]={...data, id:row.id, owner:row.user_id||ME.id, status:row.status||(row.shared?'public':'private')}; });
+    const rec={}; d.recipes.forEach(row=>{ const {shared, ...data}=row.data||{}; rec[row.id]={...data, id:row.id, owner:row.user_id||ME.id, status:row.status||(row.shared?'public':'private'), reviewNote:row.review_note||''}; });
     // keep local edits that haven't reached the server yet
     for (const id of dirty) if (S.recipes[id]) rec[id]=S.recipes[id];
     for (const id of deleted) delete rec[id];
@@ -1200,7 +1202,7 @@ function statusNote(r){
   const st=r.status||'private';
   if (st==='public') return `<p class="sub">🌍 ${tr('Visible to everyone. If you change it, it goes back for approval.')}</p>`;
   if (st==='pending') return `<p class="sub">⏳ ${tr('Waiting for the admin to approve it. Only you can see it for now.')}</p>`;
-  const msg = st==='rejected'? '❌ '+tr('Not approved. Fix it and send it again.') : '🔒 '+tr('Only you can see this recipe.');
+  const msg = st==='rejected'? '❌ '+tr('Not approved. Fix it and send it again.')+(r.reviewNote? `<br><b>${tr('Reason')}:</b> <span data-notr>${esc(r.reviewNote)}</span>`:'') : '🔒 '+tr('Only you can see this recipe.');
   return `<div class="macro-box" style="margin-top:8px"><span>${msg}</span><button class="btn lime sm" data-a="submitRecipe" data-id="${esc(r.id)}">📤 ${tr('Share with everyone')}</button></div>`;
 }
 function viewBook(shared){
@@ -1327,11 +1329,11 @@ function photoZone(rid){
   const add=`<label class="btn sm filebtn">📷 ${tr('Add your photo')}<input type="file" accept="image/*" data-cphoto="${esc(rid)}"></label>`;
   let h=`<div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">📷 ${tr('Photos from others')}</h3>${add}</div>`;
   if (!list) return h+`<p class="note">${tr('Loading…')}</p>`;
-  const shown=list.filter(p=>p.status==='approved' || p.user_id===ME.id || ME.isAdmin);
+  const shown=list.filter(p=>p.status==='approved' || p.user_id===ME.id || (ME.isAdmin && p.status==='pending'));
   if (!shown.length) return h+`<p class="note">${tr('No photos yet. Made it? Add yours — it shows up once the admin approves it.')}</p>`;
   h+=`<div class="cgrid">${shown.map(p=>`<div class="cph"><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener" style="background-image:url('${esc(p.url)}')"></a>
-      <small data-notr>${esc(p.user_id===ME.id? tr('You') : (NAMES[p.user_id]||tr('A friend')))}${p.status!=='approved'? ' · ⏳':''}</small>
-      <div class="row" style="gap:4px;justify-content:center">${ME.isAdmin && p.status!=='approved'? `<button class="mini" data-a="phApprove" data-id="${esc(p.id)}" data-r="${esc(rid)}" title="Approve">✅</button>`:''}
+      <small data-notr>${esc(p.user_id===ME.id? tr('You') : (NAMES[p.user_id]||tr('A friend')))}${p.status==='pending'? ' · ⏳' : p.status==='rejected'? ' · ❌':''}</small>${p.status==='rejected' && p.user_id===ME.id? `<small style="color:var(--warn)" data-notr>${esc(p.review_note||tr('Not approved'))}</small>`:''}
+      <div class="row" style="gap:4px;justify-content:center">${ME.isAdmin && p.status==='pending'? `<button class="mini" data-a="phApprove" data-id="${esc(p.id)}" data-r="${esc(rid)}" title="Approve">✅</button><button class="mini" data-a="rejOpen" data-k="photo" data-id="${esc(p.id)}" data-r="${esc(rid)}" title="Reject">❌</button>`:''}
       ${canWrite(r) && p.status==='approved' && r.photo!==p.url? `<button class="mini" data-a="phMain" data-id="${esc(p.id)}" data-r="${esc(rid)}" title="${esc(tr('Use as main photo'))}">⭐</button>`:''}
       ${ME.isAdmin || p.user_id===ME.id? `<button class="mini" data-a="phDel" data-id="${esc(p.id)}" data-r="${esc(rid)}" title="Remove">🗑</button>`:''}</div></div>`).join('')}</div>`;
   return h;
@@ -1361,10 +1363,28 @@ function sheetReview(){
   h+=`<h3 class="mt">📷 ${tr('Photos')} · ${P.length}</h3>`;
   h+= P.length? `<div class="cgrid">${P.map(p=>{ const r=S.recipes[p.recipe_id]; return `<div class="cph"><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener" style="background-image:url('${esc(p.url)}')"></a>
       <small data-notr>${esc(r? V(r).title : '?')}<br>${esc(NAMES[p.user_id]||'?')}</small>
-      <div class="row" style="gap:4px;justify-content:center"><button class="mini" data-a="phApprove" data-id="${esc(p.id)}" data-r="${esc(p.recipe_id)}" title="Approve">✅</button><button class="mini" data-a="phDel" data-id="${esc(p.id)}" data-r="${esc(p.recipe_id)}" title="Reject">❌</button></div></div>`; }).join('')}</div>` : `<p class="note">${tr('Nothing waiting.')}</p>`;
+      <div class="row" style="gap:4px;justify-content:center"><button class="mini" data-a="phApprove" data-id="${esc(p.id)}" data-r="${esc(p.recipe_id)}" title="Approve">✅</button><button class="mini" data-a="rejOpen" data-k="photo" data-id="${esc(p.id)}" data-r="${esc(p.recipe_id)}" data-back="review" title="Reject">❌</button></div></div>`; }).join('')}</div>` : `<p class="note">${tr('Nothing waiting.')}</p>`;
   h+=`<div class="row mt" style="justify-content:center"><button class="btn ghost sm" data-a="revRefresh">↻ ${tr('Refresh')}</button></div>`;
   openSheet(h, {kind:'review'});
 }
+const REJECT_REASONS={
+  recipe:['Receita não aceite por incoerências gerais.','Faltam quantidades ou ingredientes.','Os passos estão incompletos ou pouco claros.','Esta receita já existe no livro.','Falta uma foto do prato.'],
+  photo:['Foto pouco visível.','A foto não corresponde à receita.','Foto com pouca qualidade ou desfocada.','Já há uma foto parecida.'],
+};
+function sheetReject(kind, id, rid, back){
+  UI.rej={kind, id, rid, back};
+  const what = kind==='photo'? (S.recipes[rid]? V(S.recipes[rid]).title : '') : (((REVIEW.recipes||[]).find(x=>x.id===id)||{}).data||{}).title||'';
+  const ph = kind==='photo'? ((REVIEW.photos||[]).concat(PHOTOS[rid]||[])).find(x=>x.id===id) : null;
+  openSheet(`<h2>❌ ${tr(kind==='photo'?'Reject photo':'Reject recipe')}</h2>
+    <p class="sub" data-notr>${esc(what)}</p>
+    ${ph? `<div class="cph" style="width:120px;margin-top:8px"><a style="background-image:url('${esc(ph.url)}')"></a></div>`:''}
+    <label class="lb">${tr('Why? The person will see this message.')}</label>
+    <div class="tags" style="flex-wrap:wrap" data-notr>${REJECT_REASONS[kind].map((t,i)=>`<button class="tag" data-a="rejPick" data-i="${i}">${esc(t)}</button>`).join('')}</div>
+    <textarea class="field mt" id="rejNote" maxlength="300" placeholder="${esc(tr('Write a short message (optional)'))}"></textarea>
+    <div class="row mt"><button class="btn danger block" data-a="rejGo">❌ ${tr('Reject')}</button></div>
+    <div class="row mt" style="justify-content:center"><button class="btn ghost sm" data-a="rejBack">${tr('Cancel')}</button></div>`, {kind:'reject'});
+}
+function rejectDone(){ const b=UI.rej||{}; if (b.back==='review') sheetReview(); else if (b.kind==='photo' && b.rid && S.recipes[b.rid]){ delete PHOTOS[b.rid]; sheetRecipe(b.rid); } else sheetReview(); }
 function sheetReviewRecipe(id){
   const row=(REVIEW.recipes||[]).find(x=>x.id===id); if (!row) return sheetReview();
   const r=row.data||{};
@@ -1376,7 +1396,7 @@ function sheetReviewRecipe(id){
     <div class="meta">${tr('by')} <span data-notr>${esc(NAMES[row.user_id]||'?')}</span> · ${esc(r.servings||'?')} ${tr('servings')}${r.time? ' · '+esc(r.time)+' min':''} · ${mealTypes(r).map(typeLabel).join(' · ')}</div>
     <div class="row wrap mt"><button class="btn primary sm" data-a="revApprove" data-id="${esc(id)}">✅ ${tr('Approve')}</button>
       <button class="btn sm" data-a="revEdit" data-id="${esc(id)}">✏️ ${tr('Fix it first')}</button>
-      <button class="btn danger sm" data-a="revReject" data-id="${esc(id)}">❌ ${tr('Reject')}</button></div>
+      <button class="btn danger sm" data-a="rejOpen" data-k="recipe" data-id="${esc(id)}" data-back="review">❌ ${tr('Reject')}</button></div>
     <h3 class="mt">Ingredients</h3><ul class="ing" data-notr>${ings||'<li>—</li>'}</ul>
     ${steps? `<h3 class="mt">Steps</h3><ol class="steps" data-notr>${steps}</ol>`:''}
     ${r.notes? `<h3 class="mt">Notes</h3><p style="white-space:pre-wrap" data-notr>${esc(r.notes)}</p>`:''}
@@ -1955,6 +1975,15 @@ const A={
   review:()=>sheetReview(),
   revRefresh:()=>{ refreshReview(); toast(tr('Refreshing…')); },
   revOpen:t=>sheetReviewRecipe(t.dataset.id),
+  rejOpen:t=>sheetReject(t.dataset.k, t.dataset.id, t.dataset.r, t.dataset.back),
+  rejPick:t=>{ const ta=$('#rejNote'); const v=REJECT_REASONS[UI.rej.kind][+t.dataset.i]; ta.value = ta.value.trim()? ta.value.trim()+' '+v : v; t.classList.add('on'); },
+  rejBack:()=>{ const b=UI.rej||{}; if (b.kind==='recipe') sheetReviewRecipe(b.id); else rejectDone(); },
+  rejGo:async t=>{ const b=UI.rej; if (!b) return; const note=($('#rejNote').value||'').trim().slice(0,300); t.disabled=true;
+    try{
+      if (b.kind==='recipe'){ await api.setStatus(b.id,'rejected',note); REVIEW.recipes=REVIEW.recipes.filter(x=>x.id!==b.id); toast(tr('Rejected — only its author sees it')); }
+      else { await api.rejectPhoto(b.id, note); REVIEW.photos=REVIEW.photos.filter(x=>x.id!==b.id); delete PHOTOS[b.rid]; toast(tr('Photo rejected')); }
+      rejectDone();
+    }catch(e){ t.disabled=false; toast(tr('Couldn’t do that — try again.')); } },
   revApprove:async t=>{ const id=t.dataset.id; t.disabled=true; try{ await api.setStatus(id,'public'); REVIEW.recipes=REVIEW.recipes.filter(x=>x.id!==id); toast('✅ '+tr('Approved — everyone can see it now')); sheetReview(); loadFromServer(); }catch(e){ t.disabled=false; toast(tr('Couldn’t do that — try again.')); } },
   revReject:async t=>{ const id=t.dataset.id; if (!t.dataset.sure){ t.dataset.sure='1'; t.textContent=tr('Tap again to reject'); return; } try{ await api.setStatus(id,'rejected'); REVIEW.recipes=REVIEW.recipes.filter(x=>x.id!==id); toast(tr('Rejected — only its author sees it')); sheetReview(); }catch(e){ toast(tr('Couldn’t do that — try again.')); } },
   revEdit:t=>{ const row=REVIEW.recipes.find(x=>x.id===t.dataset.id); if (!row) return; S.recipes[row.id]={...(row.data||{}), id:row.id, owner:row.user_id, status:'pending'}; sheetEditor(S.recipes[row.id]); },
