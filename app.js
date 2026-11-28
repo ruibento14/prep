@@ -16,7 +16,7 @@ const PT = {
   // navigation & headers
   'Plan':'Plano','Recipes':'Receitas','Groceries':'Compras','Meal plan':'Plano de refeições','Settings':'Definições',
   '☁︎ Synced':'☁︎ Sincronizado','⏳ Offline':'⏳ Offline','Changes are saved on this phone and will sync when you’re back online':'As alterações ficam guardadas neste telemóvel e sincronizam quando voltares a ter ligação',
-  'This week':'Esta semana','At home':'Em casa',
+  'This week':'Esta semana','Reminders':'Lembretes','Print':'Imprimir','Nothing left to buy':'Já não falta comprar nada','Maybe at home — check':'Talvez tenhas em casa — confirma','Basics — check':'Básicos — confirma','Cooking this week':'A cozinhar esta semana','Reminders shortcut name':'Nome do atalho dos Lembretes','At home':'Em casa',
   'List what you have and Prep finds recipes you can make — or creates a new one.':'Lista o que tens e o Prep encontra receitas que podes fazer — ou cria uma nova.',
   'e.g. chicken, eggs, spinach':'ex.: frango, ovos, espinafres','Separate several with commas.':'Separa vários com vírgulas.','Nothing listed yet':'Ainda não há nada',
   'Add what’s in your fridge, pantry and freezer. After shopping, you can also add everything you ticked on the grocery list in one tap.':'Adiciona o que tens no frigorífico, na despensa e no congelador. Depois das compras, também podes adicionar tudo o que marcaste na lista de compras com um toque.',
@@ -1166,6 +1166,7 @@ function viewGrocery(){
   html+=`<details class="meals-cooking"><summary><span>Cooking ${meals.length} meal${meals.length===1?'':'s'}</span><span style="color:var(--muted)">${done}/${total} in cart ▾</span></summary>
     <ul data-notr>${meals.map(m=>`<li>${tr(DAYS[m.di])} · ${esc(V(m.r).title)} (${m.e.servings} ${tr('serv.')})</li>`).join('')}</ul></details>`;
   html+=`<div class="row wrap mt"><button class="btn sm" data-a="copyList">📋 Copy list</button>
+    ${isIOS()? `<button class="btn sm" data-a="remList">✅ ${tr('Reminders')}</button>`:''}<button class="btn sm" data-a="printList">🖨️ ${tr('Print')}</button>
     <button class="btn sm ${UI.hideChecked?'primary':''}" data-a="hideChecked">${UI.hideChecked?'Show':'Hide'} checked</button>
     ${done? '<button class="btn ghost sm" data-a="uncheckAll">Uncheck all</button>':''}
     ${done? `<button class="btn sm" data-a="toHome">🏠 ${tr('Put ticked items at home')}</button>`:''}</div>`;
@@ -1463,6 +1464,7 @@ function sheetSettings(){
     <label class="lb">Language</label><select class="field" name="lang"><option value="en" ${LANG==='en'?'selected':''}>English</option><option value="pt" ${LANG==='pt'?'selected':''}>Português</option></select>
     <label class="lb">Your name (shown on recipes you share)</label><input class="field" name="name" value="${esc(ME.name||'')}" maxlength="40">
     <label class="lb">Week starts on (your meal prep day)</label><select class="field" name="weekStart">${DOW_LONG.map((d,i)=>`<option value="${i}" ${i===WS?'selected':''}>${d}</option>`).join('')}</select>
+    <label class="lb">${tr('Reminders shortcut name')}</label><input class="field" name="remShortcut" value="${esc(S.settings.remShortcut||'Prep Compras')}">
     <label class="lb">${tr('Apple Health shortcut name')}</label><input class="field" name="healthShortcut" value="${esc(S.settings.healthShortcut||'Prep Health')}">
     <label class="lb">Default servings per meal</label><input class="field" type="number" min="1" name="servings" value="${esc(S.settings.servings||2)}" inputmode="numeric">
     <label class="lb">Staples you always have (hidden from the main list)</label><input class="field" name="staples" value="${esc(S.settings.staples||'')}">
@@ -1612,6 +1614,40 @@ function groceryText(){
   }
   const ex=extras.filter(x=>!checked['x:'+x.id]); if (ex.length) out+=`\nExtras\n`+ex.map(x=>'☐ '+x.text).join('\n')+'\n';
   return out.trim();
+}
+
+// One line per item, for the Reminders shortcut (skips what you have and what's ticked)
+function remindersLines(){
+  const {list}=buildGrocery(UI.week); const checked=S.grocery.checked[UI.week]||{}; const extras=S.grocery.extras[UI.week]||[];
+  const out=[];
+  for (const [aisle] of AISLES) list.filter(i=>!i.staple && !i.home && i.aisle===aisle && !checked[i.key]).forEach(i=>out.push(`${i.name}${i.qty? ' — '+i.qty:''}`));
+  extras.filter(x=>!checked['x:'+x.id]).forEach(x=>out.push(x.text));
+  return out;
+}
+function sendToReminders(){
+  const lines=remindersLines(); if (!lines.length){ toast(tr('Nothing left to buy')); return; }
+  const name=S.settings.remShortcut||'Prep Compras';
+  location.href=`shortcuts://run-shortcut?name=${encodeURIComponent(name)}&input=text&text=${encodeURIComponent(lines.join('\n'))}`;
+}
+// Printable list: everything, including staples and what you may have at home
+function printGrocery(){
+  const {meals, list}=buildGrocery(UI.week); const extras=S.grocery.extras[UI.week]||[];
+  const item=i=>`<li><span class="bx"></span><span class="n">${esc(i.name)}</span><span class="q">${esc(i.qty||'')}</span></li>`;
+  let h=`<h1>🛒 ${esc(tr('Groceries'))}</h1><p class="w">${esc(tr(relWeek(UI.week)))} · ${esc(weekLabel(UI.week))}</p>`;
+  h+='<div class="cols">';
+  for (const [aisle,emo] of AISLES){
+    const items=list.filter(i=>!i.staple && !i.home && i.aisle===aisle).sort((a,b)=>a.name.localeCompare(b.name)); if (!items.length) continue;
+    h+=`<section><h2>${emo} ${esc(tr(aisle))}</h2><ul>${items.map(item).join('')}</ul></section>`;
+  }
+  if (extras.length) h+=`<section><h2>📝 Extras</h2><ul>${extras.map(x=>item({name:x.text})).join('')}</ul></section>`;
+  const home=list.filter(i=>i.home), stp=list.filter(i=>i.staple && !i.home);
+  if (home.length) h+=`<section><h2>🏠 ${esc(tr('Maybe at home — check'))}</h2><ul>${home.map(item).join('')}</ul></section>`;
+  if (stp.length) h+=`<section><h2>🧂 ${esc(tr('Basics — check'))}</h2><ul>${stp.map(item).join('')}</ul></section>`;
+  h+='</div>';
+  if (meals.length) h+=`<div class="meals"><h2>🍳 ${esc(tr('Cooking this week'))}</h2><p>${meals.map(m=>esc(tr(DAYS[m.di])+' · '+V(m.r).title+' ('+m.e.servings+')')).join(' &nbsp;•&nbsp; ')}</p></div>`;
+  let el=$('#print'); if (!el){ el=document.createElement('div'); el.id='print'; el.setAttribute('data-notr',''); document.body.appendChild(el); }
+  el.innerHTML=h;
+  setTimeout(()=>window.print(), 60);
 }
 
 /* ---- Import helpers ---- */
@@ -1841,6 +1877,8 @@ const A={
   hideChecked:()=>{ UI.hideChecked=!UI.hideChecked; render(); },
   uncheckAll:()=>{ S.grocery.checked[UI.week]={}; persist('grocery'); render(); },
   copyList:()=>copyText(groceryText(),'List copied — paste it into Notes or a text'),
+  remList:()=>sendToReminders(),
+  printList:()=>printGrocery(),
   exportData:()=>copyText(JSON.stringify({app:'prep-meal-planner', v:1, recipes:S.recipes, plan:S.plan, settings:S.settings}),'Backup copied'),
   showImportData:()=>$('#impData').classList.remove('hide'),
   importData:async t=>{
@@ -1937,7 +1975,7 @@ document.addEventListener('submit', ev=>{
     downloadFile(`prep-${UI.week}.ics`, buildICS(UI.week, UI.cal), 'text/calendar'); toast(tr('Calendar file ready')); return; }
   if (k==='saveName'){ const name=String(new FormData(f).get('name')||'').trim(); if (!name) return; ME.name=name; api.saveName(ME.id,name).catch(()=>toast('Couldn’t save your name — try again in Settings.')); closeSheet(); }
   if (k==='saveSettings'){ const fd=new FormData(f); const nm=String(fd.get('name')||'').trim(); if (nm && nm!==ME.name){ ME.name=nm; api.saveName(ME.id,nm).catch(()=>{}); }
-    S.settings.servings=Math.max(1,parseInt(fd.get('servings'))||2); S.settings.staples=String(fd.get('staples')||''); S.settings.healthShortcut=String(fd.get('healthShortcut')||'Prep Health').trim()||'Prep Health';
+    S.settings.servings=Math.max(1,parseInt(fd.get('servings'))||2); S.settings.staples=String(fd.get('staples')||''); S.settings.healthShortcut=String(fd.get('healthShortcut')||'Prep Health').trim()||'Prep Health'; S.settings.remShortcut=String(fd.get('remShortcut')||'Prep Compras').trim()||'Prep Compras';
     const lg=String(fd.get('lang')||LANG); if (lg!==LANG){ setLang(lg); }
     S.settings.lang=LANG;
     const ws=parseInt(fd.get('weekStart')); if (Number.isInteger(ws) && ws!==WS){ S.settings.weekStart=ws; if (ensureStart()){ persist('plan'); persist('grocery'); } }

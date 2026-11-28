@@ -170,6 +170,24 @@ body.signed-out .app, body.signed-out .tabs{display:none}
 .mt{margin-top:12px}
 .sub{color:var(--muted);font-size:14px;margin:2px 0 0}
 a{color:var(--green2)}
+#print{display:none}
+@media print{
+  body>*:not(#print){display:none!important}
+  body{background:#fff!important}
+  #print{display:block;color:#000;font:12pt -apple-system,Helvetica,Arial,sans-serif;padding:0}
+  #print h1{font-size:20pt;margin:0}
+  #print .w{margin:2px 0 12px;color:#444}
+  #print .cols{columns:2;column-gap:28px}
+  #print section{break-inside:avoid;margin:0 0 12px}
+  #print h2{font-size:12pt;margin:0 0 4px;border-bottom:1px solid #999;padding-bottom:2px}
+  #print ul{list-style:none;margin:0;padding:0}
+  #print li{display:flex;gap:8px;align-items:baseline;padding:3px 0;border-bottom:1px dotted #ccc}
+  #print .bx{width:11px;height:11px;border:1.5px solid #000;border-radius:2px;flex:none;transform:translateY(1px)}
+  #print .n{flex:1}
+  #print .q{color:#333;white-space:nowrap}
+  #print .meals{margin-top:10px;font-size:10pt;color:#333}
+  @page{margin:14mm}
+}
 </style>
 </head>
 <body>
