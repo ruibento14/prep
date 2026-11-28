@@ -134,7 +134,7 @@ const PT_RX = [
   [/^Estimating (\d+) of (\d+)…$/, 'A estimar $1 de $2…'],
   [/^(\d+) min · (\d+) servings$/, '$1 min · $2 porções'],
   [/^(\d+) servings?$/, (m,n)=>`${n} porç${n==='1'?'ão':'ões'}`],
-  [/^Per serving \(recipe makes (.+)\) · from the ebook\.$/, 'Por porção (a receita rende $1) · do ebook.'],
+  [/^Per serving \(recipe makes (.+)\)\.$/, 'Por porção (a receita rende $1).'],
   [/^([^·]+?) · (.+)$/, (m,a,b)=>{ const x=tr(a.trim()), y=tr(b); return (x!==a.trim()||y!==b)? `${x} · ${y}` : m; }],
 ];
 const PT_LC = {}; for (const k in PT) PT_LC[k.toLowerCase()] = PT[k];
@@ -685,7 +685,7 @@ function macroBlock(r){
   }
   const items=(m.items||[]).filter(x=>x.n);
   return macroTiles(m)+`
-    <div class="mfine">${m.src==='ebook'? `Per serving (recipe makes ${esc(r.servings)}) · from the ebook.` : `Per serving (recipe makes ${esc(r.servings)}) · fiber ${Math.round(m.fiber||0)}g · estimated from the ingredients, so treat it as a ballpark.`}
+    <div class="mfine">${m.src && m.src!=='ai'? `Per serving (recipe makes ${esc(r.servings)}).` : `Per serving (recipe makes ${esc(r.servings)}) · fiber ${Math.round(m.fiber||0)}g · estimated from the ingredients, so treat it as a ballpark.`}
       ${stale? `<br><b style="color:var(--warn)">Ingredients changed since this estimate.</b>`:''}
       ${AI_ON? ` <a href="#" data-a="estimate" data-id="${esc(r.id)}">${stale?'Update estimate':'Recalculate'}</a>`:''}
       ${items.length? `<details><summary>How it was estimated</summary>${m.note? `<p>${esc(m.note)}</p>`:''}<table>${items.map(x=>`<tr><td>${esc(x.n)}${x.g? ` · ${Math.round(x.g)}g`:''}</td><td>${Math.round(x.k)} kcal · ${Math.round(x.p)}g P</td></tr>`).join('')}</table><p>Whole recipe totals, before dividing by servings.</p></details>`:''}</div>`;
@@ -1470,10 +1470,26 @@ async function importBackup(j, btn){
   const keyOf=r=>(r.title||'').trim().toLowerCase()+'|'+String((r.ingredients||[])[0]||'').trim().toLowerCase();
   const have=new Map(Object.values(S.recipes).map(x=>[keyOf(x), x.id]));
   const rs=Array.isArray(j.recipes)? Object.fromEntries(j.recipes.map((r,i)=>[r.id||('x'+i), r])) : j.recipes;
-  let n=0; const idMap={};
+  let n=0; const idMap={}; const used=new Set();
   for (const [oldId,r] of Object.entries(rs)){
     if (!r || !r.title) continue;
-    const ex=have.get(keyOf(r)); if (ex){ idMap[oldId]=ex; continue; }
+    let ex=have.get(keyOf(r));
+    if (!ex && j.mode==='update'){
+      const t=(r.title||'').trim().toLowerCase();
+      const same=Object.values(S.recipes).filter(x=>(x.title||'').trim().toLowerCase()===t && !used.has(x.id));
+      if (same.length===1) ex=same[0].id;
+    }
+    if (ex) used.add(ex);
+    if (ex && j.mode==='update'){
+      // replace the content of a recipe you already have (keeps it on your plans)
+      const cur=S.recipes[ex]; const { from, shared, _dl, id:_i, photo:_p, ...rest } = r;
+      if (Array.isArray(rest.notes)) rest.notes=rest.notes.join('\n');
+      if ('photo' in r && !r.photo && cur.photo){ if (isOurPhoto(cur.photo) && cur.photo.includes('/'+ME.id+'/')) api.deletePhoto(cur.photo).catch(()=>{}); cur.photo=''; }
+      Object.assign(cur, rest); delete cur.tr; cur.noShare=false;
+      if (cur.macros) cur.macros.sig=macroSig(cur);
+      persist(ex); idMap[oldId]=ex; n++; if (btn) btn.textContent=`Importing… ${n}`; continue;
+    }
+    if (ex){ idMap[oldId]=ex; continue; }
     const id=uid('r-'); idMap[oldId]=id;
     let photo=r.photo||'';
     if (photo.startsWith('data:image/')){ try{ const blob=await (await fetch(photo)).blob(); photo=await api.uploadPhoto(ME.id, blob); }catch(e){ photo=''; } }
