@@ -1050,7 +1050,8 @@ function sheetHealth(){
   openSheet(`<h2>❤️ ${tr('Apple Health')}</h2>
     <p class="sub">${tr('Logs the macros of a day’s planned meals (one serving each) into Apple Health, through the Shortcuts app.')}</p>
     <div class="list mt">${rows || `<p class="note">${tr('No planned meals with macros this week.')}</p>`}</div>
-    <p class="note">${tr('First time: create the “Prep Health” shortcut on your iPhone (see the guide). Log each day once, ideally at the end of the day — logging twice adds it twice.')}</p>`, {kind:'health'});
+    <p class="note">${tr('First time: create the “Prep Health” shortcut on your iPhone (see the guide). Log each day once, ideally at the end of the day — logging twice adds it twice.')}</p>
+    <div class="row mt" style="justify-content:center"><button class="btn sm" data-a="help" data-v="health">❓ ${L2('Como configurar e resolver erros','How to set it up and fix errors')}</button></div>`, {kind:'health'});
 }
 
 /* ============ At home (fridge / pantry / freezer) ============ */
@@ -1266,6 +1267,8 @@ function viewPlan(){
       <small>${servings} servings · ${filled}/7 days planned</small><div class="bar"><i style="width:${Math.round(filled/7*100)}%"></i></div></div>
       <div style="display:flex;flex-direction:column;gap:6px"><button class="btn lime sm" data-a="autoplan">✨ Auto-plan</button>
       ${meals.length? `<button class="btn sm" style="background:rgba(255,255,255,.12);color:#fff;box-shadow:none" data-a="tab" data-t="grocery">🛒 List</button>`:''}</div></div>`;
+  if ((isIOS() || /Android/i.test(navigator.userAgent)) && !isStandalone() && !(()=>{ try{ return localStorage.getItem('prep.a2hs.hide'); }catch(e){ return 1; } })())
+    html+=`<div class="macro-box a2hs" style="margin:0 0 10px"><span>📱 ${L2('Põe o Prep no ecrã principal para o abrires como uma app.','Add Prep to your home screen to open it like an app.')}</span><span style="display:flex;gap:6px"><button class="btn lime sm" data-a="help" data-v="home">${L2('Ver como','Show me')}</button><button class="mini" data-a="a2hsHide" aria-label="Close">✕</button></span></div>`;
   const urgent=expiringItems(3);
   if (urgent.length) html+=`<div class="macro-box" style="margin:0 0 10px"><span>⏰ ${urgent.length} ${tr(urgent.length===1?'ingredient at home is running out':'ingredients at home are running out')}: <span data-notr>${esc(urgent.slice(0,3).map(x=>x.name).join(', '))}${urgent.length>3?'…':''}</span></span><button class="btn lime sm" data-a="tab" data-t="home">${tr('See recipes')}</button></div>`;
   html+=weekMacros(week);
@@ -1387,7 +1390,7 @@ function viewGrocery(){
   html+=`<details class="meals-cooking"><summary><span>Cooking ${meals.length} meal${meals.length===1?'':'s'}</span><span style="color:var(--muted)">${done}/${total} in cart ▾</span></summary>
     <ul data-notr>${meals.map(m=>`<li>${tr(DAYS[m.di])} · ${esc(V(m.r).title)} (${m.e.servings} ${tr('serv.')})</li>`).join('')}</ul></details>`;
   html+=`<div class="row wrap mt"><button class="btn sm" data-a="copyList">📋 Copy list</button>
-    ${isIOS()? `<button class="btn sm" data-a="remList">✅ ${tr('Reminders')}</button>`:''}<button class="btn sm" data-a="printList">🖨️ ${tr('Print')}</button>
+    ${isIOS()? `<button class="btn sm" data-a="remList">✅ ${tr('Reminders')}</button><button class="btn ghost sm" data-a="help" data-v="compras" aria-label="${esc(L2('Como configurar os Lembretes','How to set up Reminders'))}">❓</button>`:''}<button class="btn sm" data-a="printList">🖨️ ${tr('Print')}</button>
     <button class="btn sm ${UI.hideChecked?'primary':''}" data-a="hideChecked">${UI.hideChecked?'Show':'Hide'} checked</button>
     ${done? '<button class="btn ghost sm" data-a="uncheckAll">Uncheck all</button>':''}
     ${done? `<button class="btn sm" data-a="toHome">🏠 ${tr('Put ticked items at home')}</button>`:''}</div>`;
@@ -1562,7 +1565,7 @@ function inviteError(e){
 const FB_KINDS=[['question','Question','❓'],['suggestion','Suggestion','💡'],['bug','Bug','🐞'],['improvement','Improvement','✨'],['other','Something else','💬']];
 const FB_STATUS={new:['🆕','Received'], in_progress:['🔧','Being looked at'], done:['✅','Resolved']};
 function fbKind(k){ const x=FB_KINDS.find(a=>a[0]===k)||FB_KINDS[4]; return x[2]+' '+tr(x[1]); }
-async function sheetContact(){
+async function sheetContact(prefill){
   UI.fb=UI.fb||{kind:'question'}; UI.fbShot=null;
   const k=UI.fb.kind;
   openSheet(`<h2>💬 ${tr('Contact us')}</h2>
@@ -1571,7 +1574,7 @@ async function sheetContact(){
     <label class="lb">${tr('What is it about?')}</label>
     <div class="tags" style="flex-wrap:wrap">${FB_KINDS.map(([v,l,e])=>`<button type="button" class="tag ${v===k?'on':''}" data-a="fbKind" data-v="${v}">${e} ${tr(l)}</button>`).join('')}</div>
     <label class="lb">${tr('Your message')}</label>
-    <textarea class="field" name="message" required maxlength="2000" rows="5" placeholder="${esc(tr(k==='bug'? 'What happened, and what were you doing just before?' : 'Write your message here'))}"></textarea>
+    <textarea class="field" name="message" required maxlength="2000" rows="5" placeholder="${esc(tr(k==='bug'? 'What happened, and what were you doing just before?' : 'Write your message here'))}">${esc(prefill||'')}</textarea>
     <div class="row mt" style="gap:10px;align-items:center"><label class="btn sm filebtn">📎 <span id="fbShotTxt">${tr('Add a screenshot (optional)')}</span><input type="file" accept="image/*" data-fbshot="1"></label><button type="button" class="btn ghost sm hide" id="fbShotRm" data-a="fbShotRm">${tr('Remove')}</button></div>
     <div class="row mt"><button class="btn primary block" type="submit">${tr('Send')}</button></div></form>
     <h3 class="mt">${tr('Your messages')}</h3><div id="myFb"><p class="note">${tr('Loading…')}</p></div>`, {kind:'contact'});
@@ -1959,7 +1962,7 @@ function sheetSettings(){
     <label class="lb">Default servings per meal</label><input class="field" type="number" min="1" name="servings" value="${esc(S.settings.servings||2)}" inputmode="numeric">
     <label class="lb">Staples you always have (hidden from the main list)</label><input class="field" name="staples" value="${esc(S.settings.staples||'')}">
     <div class="row mt"><button class="btn primary block" type="submit">Save</button></div></form>
-    <div class="row wrap mt" style="gap:8px"><button class="btn sm" data-a="goalsOpen">🎯 ${tr('Macro goals')}</button><button class="btn sm" data-a="news">✨ ${tr('What’s new')}</button><button class="btn sm" data-a="contact">💬 ${tr('Contact us')}</button><button class="btn sm" data-a="invites">🎟️ ${tr('Invite friends')}</button><button class="btn sm" data-a="pwOpen">🔑 ${tr('Password')}</button>
+    <div class="row wrap mt" style="gap:8px"><button class="btn sm" data-a="help">❓ ${L2('Ajuda e dicas','Help & tips')}</button><button class="btn sm" data-a="goalsOpen">🎯 ${tr('Macro goals')}</button><button class="btn sm" data-a="news">✨ ${tr('What’s new')}</button><button class="btn sm" data-a="contact">💬 ${tr('Contact us')}</button><button class="btn sm" data-a="invites">🎟️ ${tr('Invite friends')}</button><button class="btn sm" data-a="pwOpen">🔑 ${tr('Password')}</button>
     ${ME.isAdmin? `<button class="btn sm" data-a="review">🛡️ ${tr('Approvals')}${reviewCount()? ' · '+reviewCount():''}</button><button class="btn sm" data-a="users">👥 ${tr('Users')}</button><button class="btn sm" data-a="inbox">📥 ${tr('Messages')}${REVIEW.fbNew? ' · '+REVIEW.fbNew:''}</button>`:''}</div>
     <h3 class="mt">Account</h3><p class="note">Signed in as <b>${esc(ME.email)}</b>. ${tr('Your plans are private. Recipes you share become visible to everyone once the admin approves them.')}</p>
     <div class="row mt"><button class="btn ghost sm" data-a="signOut">Sign out</button></div>
@@ -2164,10 +2167,89 @@ function applyTemplate(t, mode){
   persist('plan'); closeSheet(); toast(`📋 ${n} ${tr('meals added')}${skipped? ' · '+skipped+' '+tr('skipped (recipe deleted)'):''}`);
 }
 
+/* ============ Help & tips ============ */
+// Each block: [pt, en]. Shortcut links can be set by the admin in config.js:
+// shortcutLinks: { compras: 'https://www.icloud.com/shortcuts/…', health: 'https://www.icloud.com/shortcuts/…' }
+const L2=(pt,en)=> LANG==='pt'? pt : en;
+function isStandalone(){ return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true; }
+function helpSteps(list){ return `<ol class="hsteps">${list.map(x=>`<li>${x}</li>`).join('')}</ol>`; }
+function helpErrors(rows){ return `<div class="herr">${rows.map(([p,f])=>`<div><b>${p}</b><span>${f}</span></div>`).join('')}</div>`; }
+function shortcutGet(which){
+  const link=((CFG.shortcutLinks||{})[which])||'';
+  const name= which==='health'? 'Prep Health' : 'Prep Compras';
+  return `<div class="hget">${link? `<a class="btn primary sm" href="${esc(safeUrl(link))}" target="_blank" rel="noopener">⬇️ ${L2('Adicionar o atalho','Add the shortcut')} “${name}”</a>`
+      : `<button class="btn primary sm" data-a="askShortcut" data-v="${which}">📩 ${L2('Pedir o atalho ao admin','Ask the admin for the shortcut')}</button>`}
+    <span class="meta">${L2('ou cria-o à mão (passos em baixo).','or build it by hand (steps below).')}</span></div>`;
+}
+function helpSections(){
+  const ios=isIOS();
+  return [
+  { id:'home', icon:'📱', title:L2('Pôr o Prep no ecrã principal','Add Prep to your home screen'), body:`
+    <p>${L2('O Prep fica com ícone e abre em ecrã inteiro, como uma app. Não é preciso instalar nada.','Prep gets an icon and opens full screen, like an app. Nothing to install.')}</p>
+    <h4>iPhone / iPad</h4>${helpSteps([
+      L2('Abre o Prep no <b>Safari</b> (não dentro do WhatsApp ou do Instagram).','Open Prep in <b>Safari</b> (not inside WhatsApp or Instagram).'),
+      L2('Toca em <b>Partilhar</b> (quadrado com seta). Nas versões mais recentes do iOS, toca primeiro em <b>⋯</b> no fundo do ecrã.','Tap <b>Share</b> (square with an arrow). On newer iOS, tap <b>⋯</b> at the bottom first.'),
+      L2('Escolhe <b>Adicionar ao ecrã principal</b> e depois <b>Adicionar</b>.','Choose <b>Add to Home Screen</b>, then <b>Add</b>.')])}
+    <h4>Android</h4>${helpSteps([
+      L2('Abre o Prep no <b>Chrome</b>.','Open Prep in <b>Chrome</b>.'),
+      L2('Toca em <b>⋮</b> (canto superior direito).','Tap <b>⋮</b> (top right).'),
+      L2('Escolhe <b>Adicionar ao ecrã principal</b> ou <b>Instalar app</b>.','Choose <b>Add to Home screen</b> or <b>Install app</b>.')])}
+    ${helpErrors([
+      [L2('Não aparece “Adicionar ao ecrã principal”','“Add to Home Screen” isn’t there'), L2('Estás num browser dentro de outra app. Abre o link no Safari (iPhone) ou no Chrome (Android).','You’re in a browser inside another app. Open the link in Safari (iPhone) or Chrome (Android).')],
+      [L2('Pede para entrar outra vez','It asks me to sign in again'), L2('A app do ecrã principal guarda a sessão à parte do browser. Entra uma vez e fica guardado.','The home-screen app keeps its own sign-in. Sign in once and it stays.')]])}` },
+  { id:'compras', icon:'✅', title:L2('Atalho “Prep Compras” (lista nos Lembretes)','“Prep Compras” shortcut (list in Reminders)'), body:`
+    <p>${L2('Só no iPhone. Faz o botão <b>✅ Lembretes</b> da lista de compras pôr cada produto como um lembrete na lista <b>Compras</b>. Um site não pode escrever nos Lembretes diretamente, por isso usa um atalho da app Atalhos.','iPhone only. Makes the grocery list’s <b>✅ Reminders</b> button put each item in the <b>Compras</b> list of the Reminders app. A website can’t write to Reminders directly, so it uses a Shortcuts shortcut.')}</p>
+    ${shortcutGet('compras')}
+    <h4>${L2('Antes de tudo','First')}</h4>${helpSteps([L2('Na app <b>Lembretes</b>, cria uma lista chamada <b>Compras</b> (Adicionar lista).','In the <b>Reminders</b> app, create a list called <b>Compras</b> (Add List).')])}
+    <h4>${L2('Criar à mão (app Atalhos)','Build it by hand (Shortcuts app)')}</h4>${helpSteps([
+      L2('Toca em <b>+</b>, depois no nome em cima → <b>Mudar o nome</b> → escreve <b>Prep Compras</b>.','Tap <b>+</b>, then the name at the top → <b>Rename</b> → type <b>Prep Compras</b>.'),
+      L2('Adiciona <b>Dividir texto</b> (Split Text): Dividir <b>Entrada do atalho</b> por <b>Novas linhas</b>.','Add <b>Split Text</b>: Split <b>Shortcut Input</b> by <b>New Lines</b>.'),
+      L2('Adiciona <b>Repetir com cada</b> (Repeat with Each): em <b>Texto dividido</b>.','Add <b>Repeat with Each</b>: in <b>Split Text</b>.'),
+      L2('Adiciona <b>Adicionar novo lembrete</b> (Add New Reminder) e arrasta-o para <b>dentro</b> do Repetir (entre “Repetir” e “Parar repetição”).','Add <b>Add New Reminder</b> and drag it <b>inside</b> the Repeat (between “Repeat” and “End Repeat”).'),
+      L2('Nessa ação, escolhe só a variável <b>Repetir elemento</b> e a lista <b>Compras</b>.','In that action, pick only the <b>Repeat Item</b> variable and the <b>Compras</b> list.'),
+      L2('Toca em <b>OK</b>. No Prep: Compras → <b>✅ Lembretes</b> → <b>Abrir</b> → <b>Permitir</b>.','Tap <b>Done</b>. In Prep: Groceries → <b>✅ Reminders</b> → <b>Open</b> → <b>Allow</b>.')])}
+    <h4>${L2('Erros comuns','Common problems')}</h4>${helpErrors([
+      [L2('Não acontece nada ao tocar em ✅ Lembretes','Nothing happens when I tap ✅ Reminders'), L2('Abre o Prep no Safari ou pela app do ecrã principal — dentro do WhatsApp/Instagram não funciona.','Open Prep in Safari or from the home-screen app — it doesn’t work inside WhatsApp/Instagram.')],
+      [L2('“Já não falta comprar nada”','“Nothing left to buy”'), L2('A lista da semana está vazia ou tudo está marcado. Planeia refeições ou desmarca produtos.','This week’s list is empty or everything is ticked. Plan meals or untick items.')],
+      [L2('“Atalho não encontrado”','“Shortcut not found”'), L2('O nome tem de ser exatamente <b>Prep Compras</b> (ou o que puseres em Definições → Nome do atalho dos Lembretes).','The name must be exactly <b>Prep Compras</b> (or what you set in Settings → Reminders shortcut name).')],
+      [L2('Corre mas não aparece nada nos Lembretes','It runs but nothing shows in Reminders'), L2('Definições do iPhone → Privacidade e segurança → <b>Lembretes</b> → <b>Atalhos</b> → <b>Acesso total</b>. Confirma também que a ação escolhe a lista <b>Compras</b>.','iPhone Settings → Privacy & Security → <b>Reminders</b> → <b>Shortcuts</b> → <b>Full Access</b>. Also check the action uses the <b>Compras</b> list.')],
+      [L2('Só aparece um lembrete, ou lembretes com uma linha em branco','Only one reminder, or reminders with a blank line'), L2('A ação “Adicionar novo lembrete” tem de estar dentro do Repetir, e o campo só deve ter a bolha <b>Repetir elemento</b>.','“Add New Reminder” must be inside the Repeat, and its field should hold only the <b>Repeat Item</b> bubble.')],
+      [L2('Continua sem funcionar','Still not working'), L2('Apaga o atalho e cria-o de novo — resolve a maior parte dos casos. Ou pede-o ao admin.','Delete the shortcut and build it again — that fixes most cases. Or ask the admin for it.')]])}` },
+  { id:'health', icon:'❤️', title:L2('Atalho “Prep Health” (macros na app Saúde)','“Prep Health” shortcut (macros in the Health app)'), body:`
+    <p>${L2('Só no iPhone. No Plano, <b>❤️ Apple Health</b> → <b>Registar</b> passa as calorias, a proteína, os hidratos e a gordura desse dia para a app Saúde (uma porção de cada refeição).','iPhone only. In the Plan, <b>❤️ Apple Health</b> → <b>Log</b> sends that day’s calories, protein, carbs and fat to the Health app (one serving of each meal).')}</p>
+    ${shortcutGet('health')}
+    <h4>${L2('Criar à mão (app Atalhos)','Build it by hand (Shortcuts app)')}</h4>${helpSteps([
+      L2('Toca em <b>+</b> e muda o nome para <b>Prep Health</b>.','Tap <b>+</b> and rename it <b>Prep Health</b>.'),
+      L2('Adiciona <b>Obter dicionário de entrada</b> (Get Dictionary from Input): de <b>Entrada do atalho</b>.','Add <b>Get Dictionary from Input</b>: from <b>Shortcut Input</b>.'),
+      L2('Adiciona <b>Obter valor do dicionário</b> (Get Dictionary Value): chave <b>kcal</b>, em <b>Dicionário</b>.','Add <b>Get Dictionary Value</b>: key <b>kcal</b>, in <b>Dictionary</b>.'),
+      L2('Adiciona <b>Registar amostra de Saúde</b> (Log Health Sample): Tipo <b>Energia alimentar</b>, Valor = <b>Valor do dicionário</b>, Data vazia.','Add <b>Log Health Sample</b>: Type <b>Dietary Energy</b>, Value = <b>Dictionary Value</b>, Date empty.'),
+      L2('Repete os passos 3–4 para <b>protein</b> → Proteína, <b>carbs</b> → Hidratos de carbono e <b>fat</b> → Gordura total (em g). Em cada “Obter valor”, o último campo tem de dizer <b>Dicionário</b>.','Repeat steps 3–4 for <b>protein</b> → Protein, <b>carbs</b> → Carbohydrates and <b>fat</b> → Total Fat (in g). In each “Get Value”, the last field must say <b>Dictionary</b>.'),
+      L2('No Prep: Plano → <b>❤️ Apple Health</b> → <b>Registar</b> → <b>Abrir</b> → ativa os 4 tipos → <b>Permitir</b>.','In Prep: Plan → <b>❤️ Apple Health</b> → <b>Log</b> → <b>Open</b> → turn on all 4 types → <b>Allow</b>.')])}
+    <h4>${L2('Erros comuns','Common problems')}</h4>${helpErrors([
+      [L2('“O acesso da aplicação Saúde a … está desativado”','“Health access to … is turned off”'), L2('App <b>Saúde</b> → a tua foto (canto superior direito) → <b>Privacidade</b> → <b>Apps</b> → <b>Atalhos</b> → <b>Ativar todas</b>.','<b>Health</b> app → your photo (top right) → <b>Privacy</b> → <b>Apps</b> → <b>Shortcuts</b> → <b>Turn On All</b>.')],
+      [L2('“Não foi possível converter de Número para Dicionário”','“Couldn’t convert from Number to Dictionary”'), L2('Num dos “Obter valor do dicionário”, o último campo diz “Valor do dicionário”. Toca nele e escolhe <b>Dicionário</b> (o da primeira ação).','One “Get Dictionary Value” reads from “Dictionary Value”. Tap it and pick <b>Dictionary</b> (from the first action).')],
+      [L2('A ação “Registar amostra” não tem o campo Valor','“Log Health Sample” has no Value field'), L2('Muda o Tipo para outro e volta ao certo, ou apaga a ação e adiciona-a de novo.','Change the Type to another and back, or delete the action and add it again.')],
+      [L2('Registou a meio e parou, ou registei duas vezes','It stopped halfway, or I logged twice'), L2('Saúde → Explorar → Nutrição → (Energia alimentar, Proteína…) → <b>Mostrar todos os dados</b> → desliza para apagar o registo a mais. Regista cada dia só uma vez.','Health → Browse → Nutrition → (Dietary Energy, Protein…) → <b>Show All Data</b> → swipe to delete the extra entry. Log each day only once.')],
+      [L2('Não acontece nada / “Atalho não encontrado”','Nothing happens / “Shortcut not found”'), L2('Abre o Prep no Safari ou pela app do ecrã principal, e confirma que o atalho se chama exatamente <b>Prep Health</b>.','Open Prep in Safari or from the home-screen app, and check the shortcut is called exactly <b>Prep Health</b>.')],
+      [L2('Continua sem funcionar','Still not working'), L2('Apaga o atalho e cria-o de novo, ou pede-o ao admin.','Delete the shortcut and build it again, or ask the admin for it.')]])}` },
+  ];
+}
+function sheetHelp(open){
+  const secs=helpSections();
+  openSheet(`<h2>❓ ${L2('Ajuda e dicas','Help & tips')}</h2>
+    <p class="sub">${L2('Toca num tema para ver os passos. Se algo não funcionar, usa <b>💬 Contactar</b> e envia um screenshot.','Tap a topic to see the steps. If something doesn’t work, use <b>💬 Contact us</b> and send a screenshot.')}</p>
+    <div class="help" data-notr>${secs.map(x=>`<details id="help-${x.id}" ${open===x.id?'open':''}><summary>${x.icon} ${x.title}</summary><div class="hbody">${x.body}</div></details>`).join('')}</div>
+    <div class="row mt" style="justify-content:center"><button class="btn sm" data-a="contact">💬 ${tr('Contact us')}</button></div>`, {kind:'help'});
+  if (open) setTimeout(()=>{ const d=$('#help-'+open); if (d) d.scrollIntoView({block:'start'}); }, 60);
+}
+
 /* ============ What's new ============ */
 // Newest first. Add an entry with every release that brings something people should know about.
 // id = release date (YYYY-MM-DD, plus a letter if there are two in one day). Everyone sees each entry once.
 const WHATS_NEW=[
+  { id:'2026-11-28d', items:[
+    ['❓','Ajuda e dicas (Definições → ❓): como pôr o Prep no ecrã principal e como configurar os atalhos dos Lembretes e do Apple Health, com os erros mais comuns e como os resolver. Também podes pedir os atalhos ao admin.','Help & tips (Settings → ❓): how to add Prep to your home screen and set up the Reminders and Apple Health shortcuts, with the most common errors and how to fix them. You can also ask the admin for the shortcuts.'],
+  ]},
   { id:'2026-11-28c', items:[
     ['👩‍🍳','Modo cozinhar: os passos em letra grande, um de cada vez, com temporizadores (“⏱ 20 min ▶”) e o ecrã sempre ligado. Abre uma receita e toca em Modo cozinhar.','Cook mode: big steps, one at a time, with timers (“⏱ 20 min ▶”) and the screen kept on. Open a recipe and tap Cook mode.'],
     ['⭐','Avalia as receitas com estrelas e um comentário curto, e vê o que os outros acharam.','Rate recipes with stars and a short comment, and see what others thought.'],
@@ -2539,6 +2621,10 @@ const A={
   profile:()=>sheetProfile(false),
   invites:()=>sheetInvites(),
   contact:()=>sheetContact(),
+  help:t=>sheetHelp(t && t.dataset && t.dataset.v),
+  a2hsHide:()=>{ try{ localStorage.setItem('prep.a2hs.hide','1'); }catch(e){} render(); },
+  askShortcut:t=>{ const name=t.dataset.v==='health'? 'Prep Health' : 'Prep Compras'; UI.fb={kind:'question'};
+    sheetContact(L2(`Olá! Podes enviar-me o link do atalho “${name}”, por favor?`, `Hi! Could you send me the link to the “${name}” shortcut, please?`)); },
   cook:t=>startCook(t.dataset.id, UI.sheet && UI.sheet.sv),
   cookClose:()=>{ if (COOK && COOK.timers.some(t=>!t.done) && !confirm(tr('A timer is still running. Leave cooking mode?'))) return; stopCook(); },
   cookNext:()=>{ if (!COOK) return; COOK.i++; renderCook(); },
