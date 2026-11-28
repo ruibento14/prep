@@ -29,7 +29,10 @@ const PT = {
   '1 day':'1 dia','2 days':'2 dias','3 days':'3 dias','Keep meals I already planned':'Manter as refeições que já planeei',
   'Favorites come up more often, recipes from last week less often, and it mixes up tags for variety. You can swap any meal after.':'As favoritas aparecem mais vezes, as da semana passada menos, e mistura etiquetas para dar variedade. Podes trocar qualquer refeição depois.',
   'Plan my week':'Planear a minha semana','Add a few recipes first — auto-plan picks from your library.':'Adiciona algumas receitas primeiro — o planeamento escolhe a partir delas.',
-  'Days':'Dias','Cook':'Cozinhar','portion':'porção','portions':'porções','planned':'planeadas','Batch':'Lote','Batch cooking':'Cozinhar em lote',
+  'Days':'Dias','Bkfst':'Peq.-alm.','Tap the meals where you will eat it.':'Toca nas refeições em que vais comer.','already planned meals are marked •':'as já planeadas têm •',
+  'Which meals':'Que refeições','How do you cook?':'Como cozinhas?','Batch cook':'Cozinhar em lote','Cook every day':'Cozinhar todos os dias','Second prep day on':'Segundo dia de prep à',
+  'keeps food fresh':'a comida fica mais fresca','Different recipes this week':'Receitas diferentes esta semana','No recipes yet for':'Ainda não há receitas para',
+  'Favorites come up more often and last week’s recipes less often. Batch-cooked recipes alternate between lunch and dinner so you don’t eat the same thing twice in a day. You can swap or move anything after.':'As favoritas aparecem mais vezes e as da semana passada menos. As receitas em lote alternam entre almoço e jantar para não comeres o mesmo duas vezes no mesmo dia. Depois podes trocar ou mudar qualquer refeição.','Cook':'Cozinhar','portion':'porção','portions':'porções','planned':'planeadas','Batch':'Lote','Batch cooking':'Cozinhar em lote',
   'Cook once & split':'Cozinhar uma vez e dividir','Separate meals':'Refeições separadas','Cook on':'Cozinhar em','Portions to cook':'Porções a cozinhar','recipe makes':'a receita rende',
   'Eat on':'Comer em','Portions per meal':'Porções por refeição','Pick the days you will eat it.':'Escolhe os dias em que vais comer.','of':'de','portions planned':'porções planeadas',
   'left for later':'sobram para depois','more than you will cook':'mais do que vais cozinhar','Each day is cooked separately, so each one goes on the grocery list.':'Cada dia é cozinhado à parte, por isso cada um entra na lista de compras.',
@@ -433,6 +436,14 @@ function getWeek(wk, create){
   if (w && (!Array.isArray(w.days) || w.days.length!==7)) w.days=[[],[],[],[],[],[],[]];
   return w || {days:[[],[],[],[],[],[],[]]};
 }
+const SLOT_SHORT={Breakfast:'Bkfst',Lunch:'Lunch',Dinner:'Dinner',Snack:'Snack'};
+// A days × meals grid of toggles; sel(dayIndex, slot) says which cells are on.
+function mealGrid(action, sel){
+  return `<div class="mgrid"><div></div>${SLOTS.map(s=>`<div class="mh">${tr(SLOT_SHORT[s])}</div>`).join('')}`+
+    DAYS.map((d,i)=>`<div class="md">${d}</div>`+SLOTS.map(s=>`<button type="button" data-a="${action}" data-i="${i}" data-s="${s}" class="mc ${sel(i,s)?'on':''}">${sel(i,s)?'✓':''}</button>`).join('')).join('')+`</div>`;
+}
+function toggleCell(arr, i, s){ const k=i+'|'+s; const j=arr.indexOf(k); if (j<0) arr.push(k); else arr.splice(j,1); }
+function sortCells(arr){ return arr.map(k=>{ const [i,s]=k.split('|'); return {di:+i, s}; }).sort((a,b)=>a.di-b.di || slotIdx(a.s)-slotIdx(b.s)); }
 function slotIdx(s){ if (s==='Prep') return -1; const i=SLOTS.indexOf(s); return i<0?9:i; }
 
 /* ============ Backend (Supabase) ============ */
@@ -1187,32 +1198,41 @@ function sheetEntry(di,id){
     ${actions}`, {kind:'entry'});
 }
 
-function sheetAuto(){
-  const s=S.settings; UI.auto={days:[...(s.autoDays||[1,2,3,4,5])], slot:s.autoSlot||'Dinner', servings:s.servings||2, cover:s.autoCover||1, keep:s.autoKeep!==false};
-  const n=Object.keys(S.recipes).length;
-  openSheet(`<h2>✨ Auto-plan ${weekLabel(UI.week)}</h2>
+function sheetAuto(keep){
+  const s=S.settings;
+  if (!keep || !UI.auto) UI.auto={ days:[...(s.autoDays7||[0,1,2,3,4,5,6])], slots:[...(s.autoSlots||['Breakfast','Lunch','Dinner','Snack'])], servings:s.servings||2,
+    batch:s.autoBatch!==false, prep2:s.autoPrep2!==false, keep:s.autoKeep!==false, variety:Object.assign({breakfast:2, main:4, snack:2}, s.autoVariety||{}) };
+  const o=UI.auto, n=Object.keys(S.recipes).length;
+  const vrow=(k,label)=>`<div class="row" style="justify-content:space-between;margin-top:6px"><span class="meta">${tr(label)}</span>${stepper('v-'+k, o.variety[k])}</div>`;
+  const scroll=sheet.scrollTop;
+  openSheet(`<h2>✨ ${tr('Plan my week')}</h2><p class="sub">${weekLabel(UI.week)}</p>
     ${n? '' : '<p class="note">Add a few recipes first — auto-plan picks from your library.</p>'}
-    <label class="lb">Which days</label><div class="daypick" id="autoDays">${DAYS.map((d,i)=>`<button data-a="autoDay" data-i="${i}" class="${UI.auto.days.includes(i)?'on':''}">${d}</button>`).join('')}</div>
-    <label class="lb">Which meal</label><div class="seg">${SLOTS.map(x=>`<button data-a="autoSlot" data-v="${x}" class="${x===UI.auto.slot?'on':''}">${x}</button>`).join('')}</div>
-    <label class="lb">Meal prep — cook once, eat for…</label><div class="seg">${[1,2,3].map(c=>`<button data-a="autoCover" data-v="${c}" class="${c===UI.auto.cover?'on':''}">${c===1?'1 day':c+' days'}</button>`).join('')}</div>
-    <div class="row mt" style="justify-content:space-between"><span class="meta">Servings per meal</span>${stepper('auto', UI.auto.servings)}</div>
-    <label class="row mt" style="gap:10px;cursor:pointer"><input type="checkbox" id="autoKeep" ${UI.auto.keep?'checked':''} style="width:20px;height:20px"> <span>Keep meals I already planned</span></label>
-    <p class="note">Favorites come up more often, recipes from last week less often, and it mixes up tags for variety. You can swap any meal after.</p>
+    <label class="lb">Which days</label><div class="daypick">${DAYS.map((d,i)=>`<button data-a="autoDay" data-i="${i}" class="${o.days.includes(i)?'on':''}">${d}</button>`).join('')}</div>
+    <label class="lb">${tr('Which meals')}</label><div class="tags" style="padding-top:0">${SLOTS.map(x=>`<button class="tag ${o.slots.includes(x)?'on':''}" data-a="autoSlotT" data-v="${x}">${tr(x)}</button>`).join('')}</div>
+    <div class="row mt" style="justify-content:space-between"><span class="meta">${tr('Portions per meal')}</span>${stepper('auto', o.servings)}</div>
+    <label class="lb">${tr('How do you cook?')}</label><div class="seg"><button data-a="autoBatch" data-v="1" class="${o.batch?'on':''}">🍳 ${tr('Batch cook')}</button><button data-a="autoBatch" data-v="0" class="${!o.batch?'on':''}">${tr('Cook every day')}</button></div>
+    ${o.batch? `<label class="row mt" style="gap:10px;cursor:pointer"><input type="checkbox" id="autoPrep2" ${o.prep2?'checked':''} style="width:20px;height:20px"> <span>${tr('Second prep day on')} ${DOW_LONG[(WS+3)%7]} <small class="meta">(${tr('keeps food fresh')})</small></span></label>`:''}
+    <label class="lb">${tr('Different recipes this week')}</label>
+    ${o.slots.includes('Breakfast')? vrow('breakfast','Breakfast'):''}
+    ${o.slots.some(x=>x==='Lunch'||x==='Dinner')? vrow('main','Lunch/Dinner'):''}
+    ${o.slots.includes('Snack')? vrow('snack','Snack'):''}
+    <label class="row mt" style="gap:10px;cursor:pointer"><input type="checkbox" id="autoKeep" ${o.keep?'checked':''} style="width:20px;height:20px"> <span>Keep meals I already planned</span></label>
+    <p class="note">${tr('Favorites come up more often and last week’s recipes less often. Batch-cooked recipes alternate between lunch and dinner so you don’t eat the same thing twice in a day. You can swap or move anything after.')}</p>
     <div class="row mt"><button class="btn primary block" data-a="runAuto" ${n?'':'disabled'}>Plan my week</button></div>`, {kind:'auto'});
+  if (keep) sheet.scrollTop=scroll;
 }
 
 function sheetPlanRecipe(id, keep){
   const r=S.recipes[id]; if (!r) return;
-  if (!keep || !UI.pr || UI.pr.id!==id) UI.pr={id, mode:'batch', cookDay:0, cook:r.servings||4, days:[], slot:S.settings.autoSlot||'Dinner', per:S.settings.servings||1, servings:S.settings.servings||2};
-  const P=UI.pr, planned=P.days.length*P.per;
+  if (!keep || !UI.pr || UI.pr.id!==id) UI.pr={id, mode:'batch', cookDay:0, cook:r.servings||4, cells:[], days:[], slot:S.settings.autoSlot||'Dinner', per:S.settings.servings||1, servings:S.settings.servings||2};
+  const P=UI.pr, planned=P.cells.length*P.per;
   const daypick=(action, sel)=>`<div class="daypick">${DAYS.map((d,i)=>`<button data-a="${action}" data-i="${i}" class="${sel(i)?'on':''}">${d}</button>`).join('')}</div>`;
-  const summary = !P.days.length? `<p class="note">${tr('Pick the days you will eat it.')}</p>`
+  const summary = !P.cells.length? `<p class="note">${tr('Tap the meals where you will eat it.')}</p>`
     : `<p class="note"><b>${planned}</b> ${tr('of')} <b>${P.cook}</b> ${tr('portions planned')}${planned<P.cook? ` · ${P.cook-planned} ${tr('left for later')}` : planned>P.cook? ` · <span style="color:var(--warn)">${tr('more than you will cook')}</span>` : ' ✓'}</p>`;
   const body = P.mode==='batch'? `
     <label class="lb">${tr('Cook on')}</label>${daypick('prCook', i=>i===P.cookDay)}
     <div class="row mt" style="justify-content:space-between"><span class="meta">${tr('Portions to cook')} <small>(${tr('recipe makes')} ${esc(r.servings||'?')})</small></span>${stepper('prc', P.cook)}</div>
-    <label class="lb">${tr('Eat on')}</label>${daypick('prDay', i=>P.days.includes(i))}
-    <label class="lb">${tr('Meal')}</label><div class="seg">${SLOTS.map(x=>`<button data-a="prSlot" data-v="${x}" class="${x===P.slot?'on':''}">${tr(x)}</button>`).join('')}</div>
+    <label class="lb">${tr('Eat on')}</label>${mealGrid('prCell', (i,s)=>P.cells.includes(i+'|'+s))}
     <div class="row mt" style="justify-content:space-between"><span class="meta">${tr('Portions per meal')}</span>${stepper('prp', P.per)}</div>
     ${summary}`
   : `
@@ -1231,15 +1251,15 @@ function sheetPlanRecipe(id, keep){
 function sheetSplit(cookId, keep){
   const week=getWeek(UI.week,true); const f=findEntry(week, cookId); if (!f) return;
   const r=S.recipes[f.e.rid];
-  if (!keep || !UI.split || UI.split.id!==cookId) UI.split={id:cookId, days:[], slot:S.settings.autoSlot||'Dinner', per:S.settings.servings||1};
-  const P=UI.split, used=batchUsed(week,cookId), left=f.e.servings-used, planned=P.days.length*P.per;
+  if (!keep || !UI.split || UI.split.id!==cookId) UI.split={id:cookId, cells:[], per:S.settings.servings||1};
+  const P=UI.split, used=batchUsed(week,cookId), left=f.e.servings-used, planned=P.cells.length*P.per;
+  const taken=new Set(); week.days.forEach((l,d)=>l.forEach(x=>{ if (x.of===cookId) taken.add(d+'|'+x.slot); }));
   const scroll=sheet.scrollTop;
   openSheet(`<h2 data-notr>${esc(r? V(r).title : '')}</h2>
     <p class="sub">🍳 ${tr('Cook')} ${f.e.servings} ${tr('portions')} · ${used} ${tr('already planned')} · <b>${left}</b> ${tr('left')}</p>
-    <label class="lb">${tr('Eat on')}</label><div class="daypick">${DAYS.map((d,i)=>`<button data-a="spDay" data-i="${i}" class="${P.days.includes(i)?'on':''}">${d}</button>`).join('')}</div>
-    <label class="lb">${tr('Meal')}</label><div class="seg">${SLOTS.map(x=>`<button data-a="spSlot" data-v="${x}" class="${x===P.slot?'on':''}">${tr(x)}</button>`).join('')}</div>
+    <label class="lb">${tr('Eat on')} <small style="font-weight:400">(${tr('already planned meals are marked •')})</small></label>${mealGrid('spCell', (i,s)=>P.cells.includes(i+'|'+s)).replace(/data-i="(\d)" data-s="(\w+)" class="mc /g, (m,i,s)=> taken.has(i+'|'+s)? m+'taken ' : m)}
     <div class="row mt" style="justify-content:space-between"><span class="meta">${tr('Portions per meal')}</span>${stepper('spp', P.per)}</div>
-    ${P.days.length? `<p class="note"><b>${planned}</b> ${tr('of')} <b>${left}</b> ${tr('remaining portions')}${planned>left? ` · <span style="color:var(--warn)">${tr('more than you will cook')}</span>`:''}</p>`:''}
+    ${P.cells.length? `<p class="note"><b>${planned}</b> ${tr('of')} <b>${left}</b> ${tr('remaining portions')}${planned>left? ` · <span style="color:var(--warn)">${tr('more than you will cook')}</span>`:''}</p>`:''}
     <div class="row mt"><button class="btn primary block" data-a="spSave">${tr('Add portions')}</button></div>`, {kind:'split'});
   if (keep) sheet.scrollTop=scroll;
 }
@@ -1282,33 +1302,56 @@ function scoreFor(r, usedTags, prevIds){
   const ov=(r.tags||[]).filter(t=>usedTags.has(t)).length; x*=Math.pow(0.6,ov); return x;
 }
 function prevWeekIds(){ const pw=getWeek(addDays(UI.week,-7),false); return new Set(pw.days.flat().map(e=>e.rid)); }
+function readAutoChecks(){ const k=$('#autoKeep'), p=$('#autoPrep2'); if (k) UI.auto.keep=k.checked; if (p) UI.auto.prep2=p.checked; }
 function runAuto(){
-  const o=UI.auto; let recipes=Object.values(S.recipes);
-  if (!recipes.length || !o.days.length){ toast('Pick at least one day.'); return; }
+  const o=UI.auto; const all=Object.values(S.recipes);
+  if (!all.length) return;
+  if (!o.days.length || !o.slots.length){ toast('Pick at least one day.'); return; }
   const week=getWeek(UI.week,true);
-  let days=[...o.days].sort((a,b)=>a-b);
-  if (o.keep) days=days.filter(d=>!week.days[d].some(e=>(e.slot||'Dinner')===o.slot));
-  else days.forEach(d=>{ week.days[d]=week.days[d].filter(e=>(e.slot||'Dinner')!==o.slot); });
-  if (!days.length){ toast('Those days already have a '+o.slot.toLowerCase()+'.'); return; }
-  const groups=[]; for (let i=0;i<days.length;i+=o.cover) groups.push(days.slice(i,i+o.cover));
-  const prev=prevWeekIds(); const inWeek=new Set(week.days.flat().map(e=>e.rid));
-  const chosen=[];
-  const typeName=slotType(o.slot);
-  const typedAll=Object.values(S.recipes).filter(r=>fitsSlot(r, o.slot));
-  if (typedAll.length) recipes=typedAll; else toast(`No ${typeLabel(typeName).toLowerCase()} recipes yet — using all recipes.`);
-  for (const g of groups){
-    let pool=recipes.filter(r=>!chosen.includes(r.id)&&!inWeek.has(r.id));
-    if (!pool.length) pool=recipes.filter(r=>!chosen.includes(r.id));
-    if (!pool.length) pool=recipes;
-    const used=new Set(chosen.flatMap(id=>S.recipes[id].tags||[]));
-    const r=weightedPick(pool, pool.map(x=>scoreFor(x,used,prev)));
-    chosen.push(r.id);
-    const cookId=uid('e');
-    g.forEach((d,i)=>week.days[d].push(i===0? {id:cookId, rid:r.id, slot:o.slot, servings:o.servings*g.length} : {id:uid('e'), rid:r.id, slot:o.slot, servings:o.servings, leftover:true, of:cookId}));
+  const days=[...o.days].sort((a,b)=>a-b);
+  if (!o.keep){
+    days.forEach(d=>{ week.days[d]=week.days[d].filter(e=>!o.slots.includes(e.slot||'Dinner')); });
+    const live=new Set(week.days.flat().map(e=>e.of).filter(Boolean));
+    week.days=week.days.map(l=>l.filter(e=>!e.batch || live.has(e.id) || !e.auto));
   }
-  Object.assign(S.settings,{autoDays:o.days, autoSlot:o.slot, servings:o.servings, autoCover:o.cover, autoKeep:o.keep});
+  const prev=prevWeekIds(); const usedTags=new Set(); const chosenAll=new Set(); let planned=0; const missing=[];
+  const mid=3;  // second prep day = 4th day of the week
+  const groups=[{k:'breakfast', slots:['Breakfast']}, {k:'main', slots:['Lunch','Dinner']}, {k:'snack', slots:['Snack']}];
+  for (const g of groups){
+    const slots=g.slots.filter(x=>o.slots.includes(x)); if (!slots.length) continue;
+    const cells=[]; for (const di of days) for (const sl of slots){ if (o.keep && week.days[di].some(e=>!e.batch && (e.slot||'Dinner')===sl)) continue; cells.push({di, s:sl}); }
+    if (!cells.length) continue;
+    const pool=all.filter(r=>fitsSlot(r, slots[0]));
+    if (!pool.length){ missing.push(tr(slots[0]==='Breakfast'?'Breakfast':slots[0]==='Snack'?'Snack':'Lunch/Dinner')); continue; }
+    const periods = (o.batch && o.prep2)? [cells.filter(c=>c.di<mid), cells.filter(c=>c.di>=mid)].filter(p=>p.length) : [cells];
+    let K=Math.max(1, o.variety[g.k]||1);
+    periods.forEach((cellsP, pi)=>{
+      // recipes for this period: split the variety between periods
+      const kP=Math.max(1, Math.min(cellsP.length, periods.length===1? K : (pi===0? Math.ceil(K/2) : Math.max(1, K-Math.ceil(K/2)))));
+      const picks=[];
+      for (let i=0;i<kP;i++){
+        let cand=pool.filter(r=>!picks.includes(r) && !chosenAll.has(r.id)); if (!cand.length) cand=pool.filter(r=>!picks.includes(r)); if (!cand.length) cand=pool;
+        const r=weightedPick(cand, cand.map(x=>scoreFor(x,usedTags,prev))); picks.push(r); chosenAll.add(r.id); (r.tags||[]).forEach(t=>usedTags.add(t));
+      }
+      // alternate recipes meal by meal (lunch A, dinner B, lunch A…)
+      const byRecipe=picks.map(()=>[]); cellsP.forEach((c,j)=>byRecipe[j%picks.length].push(c));
+      picks.forEach((r,ri)=>{
+        const mine=byRecipe[ri]; if (!mine.length) return;
+        if (o.batch){
+          const cookDay = (o.prep2 && pi===1)? mid : 0;
+          const cookId=uid('e');
+          week.days[cookDay].push({id:cookId, rid:r.id, batch:true, auto:true, slot:'Prep', servings:mine.length*o.servings});
+          mine.forEach(c=>week.days[c.di].push({id:uid('e'), rid:r.id, slot:c.s, servings:o.servings, leftover:true, of:cookId}));
+        } else mine.forEach(c=>week.days[c.di].push({id:uid('e'), rid:r.id, slot:c.s, servings:o.servings}));
+        planned+=mine.length;
+      });
+    });
+  }
+  Object.assign(S.settings,{autoDays7:o.days, autoSlots:o.slots, servings:o.servings, autoBatch:o.batch, autoPrep2:o.prep2, autoKeep:o.keep, autoVariety:o.variety});
   persist('plan'); persist('settings');
-  closeSheet(); toast(`Planned ${chosen.length} meal${chosen.length===1?'':'s'} 🎉`);
+  closeSheet();
+  if (missing.length) toast(`${tr('No recipes yet for')}: ${missing.join(', ')}`);
+  else toast(`Planned ${planned} meal${planned===1?'':'s'} 🎉`);
 }
 function swapEntry(di,id){
   const week=getWeek(UI.week,true); const e=week.days[di].find(x=>x.id===id); if (!e) return;
@@ -1474,15 +1517,16 @@ const A={
   closeSheet:()=>closeSheet(),
   autoplan:()=>sheetAuto(),
   autoDay:t=>{ const i=+t.dataset.i; const a=UI.auto.days; const k=a.indexOf(i); if (k<0) a.push(i); else a.splice(k,1); t.classList.toggle('on'); },
-  autoSlot:t=>{ UI.auto.slot=t.dataset.v; segOn(t); },
-  autoCover:t=>{ UI.auto.cover=+t.dataset.v; segOn(t); },
-  runAuto:()=>{ UI.auto.keep=$('#autoKeep').checked; runAuto(); },
+  autoSlotT:t=>{ const a=UI.auto.slots, v=t.dataset.v, k=a.indexOf(v); if (k<0) a.push(v); else a.splice(k,1); readAutoChecks(); sheetAuto(true); },
+  autoBatch:t=>{ UI.auto.batch=t.dataset.v==='1'; readAutoChecks(); sheetAuto(true); },
+  runAuto:()=>{ readAutoChecks(); runAuto(); },
   step:t=>{ const n=t.dataset.n, d=+t.dataset.d;
     if (n==='pick'){ UI.pick.servings=Math.max(1,UI.pick.servings+d); $('#st-pick').textContent=UI.pick.servings; }
     if (n==='auto'){ UI.auto.servings=Math.max(1,UI.auto.servings+d); $('#st-auto').textContent=UI.auto.servings; }
+    if (n.startsWith('v-')){ const k=n.slice(2); UI.auto.variety[k]=Math.max(1,Math.min(10,(UI.auto.variety[k]||1)+d)); $('#st-'+n).textContent=UI.auto.variety[k]; }
     if (n==='pr'){ UI.pr.servings=Math.max(1,UI.pr.servings+d); $('#st-pr').textContent=UI.pr.servings; }
-    if (n==='prc'){ UI.pr.cook=Math.max(1,UI.pr.cook+d); sheetPlanRecipe(UI.pr.id, true); }
-    if (n==='prp'){ UI.pr.per=Math.max(1,UI.pr.per+d); sheetPlanRecipe(UI.pr.id, true); }
+    if (n==='prc'){ UI.pr.cook=Math.max(1,UI.pr.cook+d); UI.pr.cookTouched=true; sheetPlanRecipe(UI.pr.id, true); }
+    if (n==='prp'){ const P=UI.pr; P.per=Math.max(1,P.per+d); if (!P.cookTouched && P.cells.length) P.cook=P.cells.length*P.per; sheetPlanRecipe(P.id, true); }
     if (n==='spp'){ UI.split.per=Math.max(1,UI.split.per+d); sheetSplit(UI.split.id, true); }
     if (n==='entry'){ const e=curEntry(); if (!e) return; e.servings=Math.max(1,(e.servings||1)+d); persist('plan'); sheetEntry(UI.entry.di, UI.entry.id); }
   },
@@ -1554,20 +1598,23 @@ const A={
   prCook:t=>{ UI.pr.cookDay=+t.dataset.i; sheetPlanRecipe(UI.pr.id, true); },
   prMode:t=>{ UI.pr.mode=t.dataset.v; sheetPlanRecipe(UI.pr.id, true); },
   prSlot:t=>{ UI.pr.slot=t.dataset.v; segOn(t); },
-  prSave:()=>{ const P=UI.pr; if (!P.days.length){ toast('Pick a day'); return; }
+  prCell:t=>{ const P=UI.pr; toggleCell(P.cells, +t.dataset.i, t.dataset.s); if (!P.cookTouched) P.cook=Math.max(1, P.cells.length*P.per || (S.recipes[P.id]||{}).servings || 1); sheetPlanRecipe(P.id, true); },
+  prSave:()=>{ const P=UI.pr;
     if (P.mode==='batch'){
+      if (!P.cells.length){ toast('Pick a day'); return; }
       const week=getWeek(UI.week,true); const cookId=uid('e');
       week.days[P.cookDay].push({id:cookId, rid:P.id, batch:true, slot:'Prep', servings:P.cook});
-      [...P.days].sort((a,b)=>a-b).forEach(d=>week.days[d].push({id:uid('e'), rid:P.id, slot:P.slot, servings:P.per, leftover:true, of:cookId}));
+      sortCells(P.cells).forEach(c=>week.days[c.di].push({id:uid('e'), rid:P.id, slot:c.s, servings:P.per, leftover:true, of:cookId}));
       persist('plan');
-    } else addEntries(P.days, P.id, P.slot, P.servings);
+    } else { if (!P.days.length){ toast('Pick a day'); return; } addEntries(P.days, P.id, P.slot, P.servings); }
     UI.tab='plan'; closeSheet(); toast('Added to your plan'); },
   splitOpen:t=>sheetSplit(t.dataset.id),
   spDay:t=>{ const i=+t.dataset.i; const a=UI.split.days; const k=a.indexOf(i); if (k<0) a.push(i); else a.splice(k,1); sheetSplit(UI.split.id, true); },
   spSlot:t=>{ UI.split.slot=t.dataset.v; segOn(t); },
-  spSave:()=>{ const P=UI.split; if (!P.days.length){ toast('Pick a day'); return; }
+  spCell:t=>{ toggleCell(UI.split.cells, +t.dataset.i, t.dataset.s); sheetSplit(UI.split.id, true); },
+  spSave:()=>{ const P=UI.split; if (!P.cells.length){ toast('Pick a day'); return; }
     const week=getWeek(UI.week,true); const f=findEntry(week, P.id); if (!f) return;
-    [...P.days].sort((a,b)=>a-b).forEach(d=>week.days[d].push({id:uid('e'), rid:f.e.rid, slot:P.slot, servings:P.per, leftover:true, of:P.id}));
+    sortCells(P.cells).forEach(c=>week.days[c.di].push({id:uid('e'), rid:f.e.rid, slot:c.s, servings:P.per, leftover:true, of:P.id}));
     persist('plan'); closeSheet(); toast('Added to your plan'); },
   pickPortion:t=>{ const week=getWeek(UI.week,true); const f=findEntry(week, t.dataset.id); if (!f) return;
     week.days[UI.pick.di].push({id:uid('e'), rid:f.e.rid, slot:UI.pick.slot, servings:UI.pick.servings, leftover:true, of:f.e.id});
